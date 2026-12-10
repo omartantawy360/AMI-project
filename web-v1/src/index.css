@@ -1,0 +1,181 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --font-display: 'Space Grotesk', 'IBM Plex Sans Arabic', 'Cairo', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', 'IBM Plex Sans Arabic', 'Cairo', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --color-void: #0B0F17;
+  --color-void-elevated: #0d0f12;
+  --color-alabaster: #F4F5F7;
+  --color-ink: #0B0F17;
+  --color-arterial: #FF3B30;
+
+  --color-obsidian: #0B0F17;
+  --color-sterile: #F4F5F7;
+  --color-vermilion: #FF3B30;
+  --color-mint: #10B981;
+  --color-stainless: #8E939D;
+}
+
+/* Swiss ECG millimeter grid: 1px lines, 24px pitch, 0.06 opacity + 45deg hairline guides */
+@layer components {
+  .ischa-grid {
+    position: relative;
+    isolation: isolate;
+  }
+  .ischa-grid::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background-image:
+      linear-gradient(to right, rgba(142, 147, 157, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(142, 147, 157, 0.06) 1px, transparent 1px),
+      repeating-linear-gradient(45deg, transparent 0, transparent 239px, rgba(142, 147, 157, 0.06) 239px, rgba(142, 147, 157, 0.06) 240px);
+    background-size: 24px 24px, 24px 24px, auto;
+  }
+  .ischa-grid-light::before {
+    background-image:
+      linear-gradient(to right, rgba(11, 15, 23, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(11, 15, 23, 0.06) 1px, transparent 1px),
+      repeating-linear-gradient(45deg, transparent 0, transparent 239px, rgba(11, 15, 23, 0.06) 239px, rgba(11, 15, 23, 0.06) 240px);
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: #0B0F17;
+    color: #F4F5F7;
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+
+  ::selection {
+    background-color: rgba(255, 59, 48, 0.28);
+    color: #ffffff;
+  }
+}
+
+.tabular-clinical {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle studio radial fade so pitch-black product photographs melt seamlessly into #0B0F17 */
+.hardware-mask {
+  mask-image: radial-gradient(ellipse 78% 78% at 50% 50%, #000 58%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 78% 78% at 50% 50%, #000 58%, transparent 100%);
+}
+
+.photo-edge-fade {
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 84%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 84%, transparent 100%);
+}
+
+/* Custom range slider for precision clinical oscilloscope */
+input[type='range'].clinical-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type='range'].clinical-slider::-webkit-slider-runnable-track {
+  height: 2px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+input[type='range'].clinical-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #FF3B30;
+  border: 2px solid #0B0F17;
+  margin-top: -6px;
+}
+
+input[type='range'].clinical-slider::-moz-range-track {
+  height: 2px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+input[type='range'].clinical-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #FF3B30;
+  border: 2px solid #0B0F17;
+}
+
+@keyframes pulseDot {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  75% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.animate-pulse-dot {
+  animation: pulseDot 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 30s linear infinite;
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 28s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-pulse-dot {
+    animation: none;
+  }
+}

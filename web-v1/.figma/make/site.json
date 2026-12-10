@@ -1,0 +1,14 @@
+{
+  "title": "Ischa — Edge-AI Cardiac Screening",
+  "description": "Explore Ischa, a wearable cardiac screening concept that explains how offline ECG and edge AI can help high-risk patients spot heart attack warning signs sooner.",
+  "icons": {
+    "icon": "/favicon.svg"
+  },
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
