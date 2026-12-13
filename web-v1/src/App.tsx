@@ -3,12 +3,14 @@ import EditorialNavbar from './components/flagship/EditorialNavbar';
 import BlueprintIntro from './components/flagship/BlueprintIntro';
 import HeroRunway3D from './components/flagship/HeroRunway3D';
 import TimeIsMuscleSection from './components/flagship/TimeIsMuscleSection';
+import ManifestoWordwall from './components/flagship/ManifestoWordwall';
 import ClinicalFoldersSection from './components/flagship/ClinicalFoldersSection';
 import LiquidXraySection from './components/flagship/LiquidXraySection';
 import AdaptiveProtocolSection from './components/flagship/AdaptiveProtocolSection';
 import EcgLabSection from './components/flagship/EcgLabSection';
 import BenchmarksSection from './components/flagship/BenchmarksSection';
 import DesignSystemAccordion from './components/flagship/DesignSystemAccordion';
+import TruthWordwall from './components/flagship/TruthWordwall';
 import MonumentalFooter from './components/flagship/MonumentalFooter';
 import { bootFlagshipEngine } from './engine/flagshipEngine';
 
@@ -23,12 +25,14 @@ export default function App() {
       <BlueprintIntro />
       <HeroRunway3D />
       <TimeIsMuscleSection />
+      <ManifestoWordwall />
       <ClinicalFoldersSection />
       <LiquidXraySection />
       <AdaptiveProtocolSection />
       <EcgLabSection />
       <BenchmarksSection />
       <DesignSystemAccordion />
+      <TruthWordwall />
       <MonumentalFooter />
     </>
   );

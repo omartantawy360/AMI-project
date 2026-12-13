@@ -1,94 +1,40 @@
+import ArterialGlimmerVale from './ArterialGlimmerVale';
+
 export default function HeroRunway3D() {
   return (
       <section id="hero-runway" className="relative w-full h-[380vh] bg-carbon text-white">
           <div className="sticky top-0 w-full h-screen overflow-hidden">
 
-            {/* Layer 0: True 3D Volumetric WebGL2 Arterial Horizon + Kawase HDR Bloom */}
-            <canvas id="glimmer-canvas" className="absolute inset-0 w-full h-full block z-0 pointer-events-none"></canvas>
+            {/* Layer 0: Minimal Obsidian Precision WebGL2 Horizon */}
+            <ArterialGlimmerVale />
 
-            {/* Layer 1: Subtle Architectural Watermark & Orbital Ring Behind 3D Bracelet */}
-            <div id="hero-depth-stage" aria-hidden="true">
+            {/* Layer 1: Monumental Typography & Orbital Ring Behind 3D Bracelet */}
+            <div id="hero-depth-stage" aria-hidden="true" className="absolute inset-0 z-[4] pointer-events-none flex flex-col items-center justify-center overflow-hidden select-none transition-opacity duration-500">
               <svg className="hero-orbital-ring" viewBox="0 0 600 600" fill="none">
                 <circle cx="300" cy="300" r="286" stroke="rgba(255,255,255,0.08)" strokeWidth="1" strokeDasharray="3 9" />
-                <circle cx="300" cy="300" r="218" stroke="rgba(255,59,48,0.16)" strokeWidth="1" strokeDasharray="2 14" />
+                <circle cx="300" cy="300" r="218" stroke="rgba(255,59,48,0.18)" strokeWidth="1" strokeDasharray="2 14" />
                 <line x1="90" y1="510" x2="510" y2="90" stroke="rgba(255,59,48,0.20)" strokeWidth="1" />
               </svg>
-              <div id="hero-line-1" className="hero-watermark lowercase">ischa</div>
+              <div className="w-full px-4 sm:px-10 text-center flex flex-col items-center justify-center">
+                <div id="hero-line-1" data-i18n="hero_depth_l1" className="hero-depth-line hero-title-solid will-change-transform">WRIST TO</div>
+                <div id="hero-line-2" className="hero-depth-line will-change-transform flex items-baseline justify-center gap-[0.14em]">
+                  <span data-i18n="hero_depth_l2" className="hero-title-glass">CHEST</span>
+                  <span className="hero-title-v2">V2</span>
+                </div>
+              </div>
             </div>
 
-            {/* Layer 2: Uncropped Studio-Lit Three.js 3D ischa Bracelet */}
+            {/* Layer 2: Uncropped Studio-Lit Three.js 3D ischa Bracelet (z-10, slicing across typography) */}
             <canvas id="three-canvas" className="orbit-enabled"></canvas>
 
-            {/* Layer 3: Beat 0 — Clean Asymmetric Awwwards Hero Composition */}
-            <div className="beat-panel active flex flex-col justify-between px-5 sm:px-10 pt-24 pb-6" data-beat="0">
-              {/* Main Split: Left Editorial Anchor | Right Open 3D Bracelet Showcase */}
-              <div className="max-w-[1440px] w-full mx-auto my-auto grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
-                <div className="lg:col-span-6 space-y-5 sm:space-y-6">
-                  <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/12 backdrop-blur-md font-mono text-[10.5px] tracking-[0.18em] text-white/80">
-                    <span className="w-1.5 h-1.5 rounded-full bg-vermilion animate-pulse"></span>
-                    <span data-i18n="b1_tag">OFFLINE EDGE-AI • ESP32-S3</span>
-                  </div>
-
-                  <h1 className="font-bold text-4xl sm:text-6xl xl:text-[4.65rem] display-track leading-[0.98] text-white">
-                    <span className="block" data-i18n="hero_h1_a">Early heart attack screening.</span>
-                    <span className="block text-white/55 mt-1" data-i18n="hero_h1_b">From wrist to <span className="text-vermilion">chest V2.</span></span>
-                  </h1>
-
-                  <p className="text-sm sm:text-base text-white/60 max-w-md leading-relaxed" data-i18n="hero_manifest_p">
-                    Standalone 3-lead cardiac bracelet running a 589 KB INT8 model offline in 10.33 ms. Zero cloud. Zero phone required.
-                  </p>
-
-                  {/* Clean Action Row */}
-                  <div className="beat-interactive flex flex-wrap items-center gap-3 pt-1">
-                    <a href="#time-is-muscle" className="px-6 py-3 rounded-full bg-white text-ink hover:bg-vermilion hover:text-white font-mono text-xs font-semibold transition-all shadow-[0_12px_32px_rgba(0,0,0,0.35)]">
-                      <span data-i18n="hero_cta_1">Explore Protocol ↓</span>
-                    </a>
-                    <a href="#ecglab" className="px-5 py-3 rounded-full bg-white/[0.06] hover:bg-white/[0.14] border border-white/15 backdrop-blur-md text-white/90 font-mono text-xs font-medium transition-all">
-                      <span data-i18n="hero_cta_2">Live 3-Lead ECG Lab →</span>
-                    </a>
-                  </div>
-
-                  {/* Compact Architectural Telemetry Strip */}
-                  <div className="pt-4 border-t border-white/10 max-w-md grid grid-cols-3 gap-4 font-mono tabular-nums" dir="ltr">
-                    <div>
-                      <div className="text-lg sm:text-xl font-bold text-white leading-none">98.39%</div>
-                      <div className="text-[9.5px] tracking-widest text-white/45 mt-1.5">PTB-XL AUROC</div>
-                    </div>
-                    <div>
-                      <div className="text-lg sm:text-xl font-bold text-mint leading-none">10.33 ms</div>
-                      <div className="text-[9.5px] tracking-widest text-white/45 mt-1.5">INT8 OFFLINE</div>
-                    </div>
-                    <div>
-                      <div className="text-lg sm:text-xl font-bold text-vermilion leading-none">$45–$65</div>
-                      <div className="text-[9.5px] tracking-widest text-white/45 mt-1.5">TARGET RETAIL</div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Right Side Spacer for Unobstructed 3D Bracelet */}
-                <div className="hidden lg:block lg:col-span-6 h-[420px]"></div>
-              </div>
-
-              {/* Bottom Instant Hardware Control Dock + Scroll Cue */}
-              <div className="max-w-[1440px] w-full mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-                <div className="hidden sm:flex items-center gap-2.5 font-mono text-[10px] tracking-[0.2em] text-white/45">
-                  <span className="w-4 h-6 rounded-full border border-white/25 flex justify-center pt-1">
-                    <span className="w-1 h-1.5 rounded-full bg-vermilion mouse-dot"></span>
-                  </span>
-                  <span data-i18n="scroll_txt">SCROLL TO DISSECT</span>
-                </div>
-
-                <div id="hero-dock" className="beat-interactive hero-dock rounded-full p-1.5 flex items-center gap-1" dir="ltr">
-                  <button type="button" data-mode="wrist" className="hero-mode-btn is-active">01 WRIST</button>
-                  <button type="button" data-mode="v2" className="hero-mode-btn">02 V2 FLIP</button>
-                  <button type="button" data-mode="xray" className="hero-mode-btn">03 X-RAY</button>
-                  <span className="w-px h-4 bg-white/15 mx-0.5"></span>
-                  <button type="button" id="btn-hero-pulse" className="hero-mode-btn is-active-red">♥ PULSE</button>
-                </div>
-
-                <div className="hidden lg:block font-mono text-[10px] tracking-[0.18em] text-white/45" dir="ltr">
-                  DRAG 360° TO INSPECT BRACELET
-                </div>
+            {/* Layer 3: Beat 0 — Ultra-Clean Centered Dock Only */}
+            <div className="beat-panel active flex flex-col justify-end items-center px-5 sm:px-10 pb-6" data-beat="0">
+              <div id="hero-dock" className="beat-interactive hero-dock rounded-full p-1.5 flex items-center gap-1" dir="ltr">
+                <button type="button" data-mode="wrist" className="hero-mode-btn is-active">01 WRIST</button>
+                <button type="button" data-mode="v2" className="hero-mode-btn">02 V2 FLIP</button>
+                <button type="button" data-mode="xray" className="hero-mode-btn">03 X-RAY</button>
+                <span className="w-px h-4 bg-white/15 mx-0.5"></span>
+                <button type="button" id="btn-hero-pulse" className="hero-mode-btn is-active-red">♥ PULSE</button>
               </div>
             </div>
 
