@@ -1603,6 +1603,80 @@
     opacity: 0 !important;
   }
 
+  /* ════════════════════════════════════════════════════════════════
+     KEYNOTE DESIGN UPGRADE (Apple + WHOOP + Sequoia + Linear + Swiss)
+     ════════════════════════════════════════════════════════════════ */
+  .slide[data-theme="dark"] {
+    background: radial-gradient(ellipse 90% 65% at 50% 0%, #141B29 0%, #0B0F17 58%, #070A10 100%);
+  }
+  .slide[data-theme="paper"] {
+    background: linear-gradient(180deg, #F6F7F9 0%, #EFF1F5 100%);
+  }
+
+  /* Stage-readable typography upgrades */
+  .s1-stat-label { font-size: 14.5px !important; line-height: 1.45 !important; }
+  .s4-node .name { font-size: 15.5px !important; }
+  .s4-node .desc { font-size: 13px !important; line-height: 1.48 !important; }
+  .s5-callout {
+    background: rgba(15, 21, 34, 0.82) !important;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-left: 3px solid var(--red) !important;
+    border-radius: 12px !important;
+    padding: 16px 20px !important;
+  }
+  .s5-sub { font-size: 13.5px !important; line-height: 1.48 !important; color: rgba(244,245,247,0.72) !important; }
+  .s7-cell {
+    background: #FFFFFF !important;
+    border: 1px solid rgba(11, 15, 23, 0.09) !important;
+    border-radius: 14px !important;
+    padding: 22px 24px !important;
+    box-shadow: 0 8px 28px rgba(11, 15, 23, 0.04);
+  }
+  .s7-ledger { gap: 16px !important; background: transparent !important; border: none !important; }
+  .s7-roc-panel {
+    background: #FFFFFF !important;
+    border: 1px solid rgba(11, 15, 23, 0.09) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 8px 28px rgba(11, 15, 23, 0.04);
+  }
+  .s7-sub { font-size: 13.5px !important; color: rgba(11,15,23,0.68) !important; }
+  .s8-col {
+    border-radius: 16px !important;
+    padding: 28px 28px !important;
+  }
+  .s8-col.monolith {
+    background: linear-gradient(180deg, #171F30 0%, #0E131E 100%) !important;
+    border: 1.5px solid rgba(255, 59, 48, 0.65) !important;
+    box-shadow: 0 24px 64px rgba(255, 59, 48, 0.14), 0 0 0 1px rgba(255,59,48,0.18) inset !important;
+  }
+  .s8-row { font-size: 14.5px !important; padding: 12px 0 !important; }
+
+  /* Slide 03 Hero Coverage Stat Badges */
+  .s2-hero-metric {
+    font-family: var(--font-display); font-size: clamp(1.9rem, 3vw, 2.6rem);
+    font-weight: 700; letter-spacing: -0.03em; line-height: 1; margin: 10px 0 4px;
+  }
+  .s2-side.left { background: #FFFFFF !important; border-radius: 16px 0 0 16px; }
+  .s2-side.right { background: #0D121C !important; color: #F4F5F7 !important; border-radius: 0 16px 16px 0; }
+  .s2-side.right .s2-side-tag { color: var(--mint) !important; }
+  .s2-scanner { border-radius: 16px !important; box-shadow: 0 18px 48px rgba(11,15,23,0.08); }
+
+  /* Slide 06 Linear/Vercel Horizontal AI Pipeline Strip */
+  .s4-pipeline {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 16px; margin-bottom: 12px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.09); border-radius: 10px;
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em;
+  }
+  .s4-pipe-step {
+    display: flex; align-items: center; gap: 8px; color: rgba(244,245,247,0.86); font-weight: 600;
+  }
+  .s4-pipe-step span.idx { color: var(--mint); font-weight: 700; }
+  .s4-pipe-step.alert span.idx { color: var(--red); }
+  .s4-pipe-arrow { color: rgba(244,245,247,0.28); font-weight: 700; }
+
   /* Asymmetric Keynote Title Layout for Slide 01 (zero 3D occlusion) */
   .s0-keynote-left {
     position: relative; z-index: 12;
@@ -2059,6 +2133,7 @@
           <!-- Left: Standard Smartwatch -->
           <div class="s2-side left">
             <div class="s2-side-tag">STANDARD SMARTWATCH · 1-LEAD (LEAD I ONLY)</div>
+            <div class="s2-hero-metric" style="color:var(--red);">~35% MISSED</div>
             <div class="s2-svg-box">
               <svg viewBox="0 0 320 260" fill="none">
                 <!-- Minimalist Swiss Torso Wireframe -->
@@ -2084,23 +2159,24 @@
           <!-- Right: ischa CG-01 3-Lead -->
           <div class="s2-side right">
             <div class="s2-side-tag">ischa CG-01 · 3-LEAD (I + II + PRECORDIAL V2)</div>
+            <div class="s2-hero-metric" style="color:var(--mint);">3-LEAD COVERAGE</div>
             <div class="s2-svg-box">
               <svg viewBox="0 0 320 260" fill="none">
-                <path d="M95 52 C110 38, 210 38, 225 52 L248 92 L228 228 L92 228 L72 92 Z" stroke="#0B0F17" stroke-opacity="0.32" stroke-width="1.5"/>
+                <path d="M95 52 C110 38, 210 38, 225 52 L248 92 L228 228 L92 228 L72 92 Z" stroke="#F4F5F7" stroke-opacity="0.34" stroke-width="1.5"/>
                 <!-- Lead I -->
-                <line x1="46" y1="98" x2="274" y2="98" stroke="#10B981" stroke-width="2"/>
+                <line x1="46" y1="98" x2="274" y2="98" stroke="#10B981" stroke-width="2.2"/>
                 <!-- Lead II Inferior Axis -->
-                <line x1="92" y1="98" x2="208" y2="212" stroke="#10B981" stroke-width="2"/>
+                <line x1="92" y1="98" x2="208" y2="212" stroke="#10B981" stroke-width="2.2"/>
                 <circle cx="208" cy="212" r="5" fill="#10B981"/>
                 <!-- V2 Precordial Anterior Lock -->
-                <circle cx="174" cy="144" r="28" stroke="#10B981" stroke-width="2" fill="rgba(16,185,129,0.12)"/>
+                <circle cx="174" cy="144" r="28" stroke="#10B981" stroke-width="2.2" fill="rgba(16,185,129,0.16)"/>
                 <circle cx="174" cy="144" r="6" fill="#FF3B30"/>
                 <text x="160" y="88" text-anchor="middle" fill="#10B981" font-family="JetBrains Mono" font-size="10" font-weight="700">LEAD I · ACTIVE</text>
-                <text x="174" y="188" text-anchor="middle" fill="#0B0F17" font-family="JetBrains Mono" font-size="10" font-weight="700">V2 ANTERIOR · LOCKED</text>
+                <text x="174" y="188" text-anchor="middle" fill="#F4F5F7" font-family="JetBrains Mono" font-size="10" font-weight="700">V2 ANTERIOR · LOCKED</text>
                 <text x="208" y="232" text-anchor="middle" fill="#10B981" font-family="JetBrains Mono" font-size="9.5" font-weight="700">LEAD II INFERIOR · ACTIVE</text>
               </svg>
             </div>
-            <div class="mono" style="font-size:11px; color:var(--ink);">
+            <div class="mono" style="font-size:12px; color:rgba(244,245,247,0.82);">
               45-second Wrist-to-Chest escalation unlocks anterior &amp; inferior AMI territories.
             </div>
           </div>
@@ -2176,13 +2252,25 @@
       <div class="s4-wrap">
         <div class="s4-head">
           <div>
-            <div class="eyebrow" style="color:var(--red); margin-bottom:8px;">05 // ON-DEVICE MORPHOLOGICAL INTELLIGENCE</div>
+            <div class="eyebrow" style="color:var(--red); margin-bottom:8px;">06 // ON-DEVICE SIGNAL &amp; AI PIPELINE</div>
             <h2 class="s4-title">Optical Inspection of Raw 500 Hz ECG</h2>
           </div>
           <div class="mono" style="font-size:11px; color:var(--white-muted); text-align:right;">
             PRESS SPACE OR CLICK MARKERS TO GLIDE LOUPE<br/>
             <span style="color:var(--red);">LEAD V2 · 25 MM/S · 10 MM/MV</span>
           </div>
+        </div>
+
+        <div class="s4-pipeline">
+          <div class="s4-pipe-step"><span class="idx">01</span> 500 Hz 24-BIT AFE</div>
+          <span class="s4-pipe-arrow">→</span>
+          <div class="s4-pipe-step"><span class="idx">02</span> 0.5–40 Hz ZERO-PHASE</div>
+          <span class="s4-pipe-arrow">→</span>
+          <div class="s4-pipe-step"><span class="idx">03</span> SQI + IMU GATE</div>
+          <span class="s4-pipe-arrow">→</span>
+          <div class="s4-pipe-step"><span class="idx">04</span> 589 KB INT8 CNN</div>
+          <span class="s4-pipe-arrow">→</span>
+          <div class="s4-pipe-step alert"><span class="idx">05</span> 2-OF-3 AMI VOTE</div>
         </div>
 
         <div class="s4-stage" id="s4-stage">
@@ -2236,7 +2324,7 @@
       <div class="s5-wrap">
         <div class="s5-left-meta">
           <div>
-            <div class="eyebrow" style="color:rgba(160,196,255,0.85); margin-bottom:10px;">06 // CAD EXPLODED ARCHITECTURE</div>
+            <div class="eyebrow" style="color:rgba(160,196,255,0.85); margin-bottom:10px;">07 // CAD EXPLODED ARCHITECTURE &amp; BOM</div>
             <h2 class="display" style="font-size:clamp(2rem,3.4vw,2.9rem); font-weight:700; letter-spacing:-0.04em; line-height:1.02;">
               100% Offline<br/>Edge-AI Silicon.
             </h2>
@@ -2338,7 +2426,7 @@
       <div class="s7-wrap">
         <div class="s7-head">
           <div>
-            <div class="eyebrow" style="color:var(--ink-muted); margin-bottom:8px;">08 // CLINICAL VALIDATION LEDGER</div>
+            <div class="eyebrow" style="color:var(--ink-muted); margin-bottom:8px;">09 // CLINICAL VALIDATION LEDGER</div>
             <h2 class="display" style="font-size:clamp(2rem,3.8vw,3.2rem); font-weight:700; letter-spacing:-0.045em;">
               Zero-Leakage Stratified Proof.
             </h2>
@@ -2411,7 +2499,7 @@
     <section class="slide" id="s8" data-theme="dark">
       <div class="s8-wrap">
         <div>
-          <div class="eyebrow" style="color:var(--red); margin-bottom:8px;">09 // COMPETITIVE ARCHITECTURE</div>
+          <div class="eyebrow" style="color:var(--red); margin-bottom:8px;">10 // COMPETITIVE ARCHITECTURE</div>
           <h2 class="display" style="font-size:clamp(2rem,3.8vw,3.2rem); font-weight:700; letter-spacing:-0.045em;">
             Closing the Gap Between Wrist &amp; ER.
           </h2>
