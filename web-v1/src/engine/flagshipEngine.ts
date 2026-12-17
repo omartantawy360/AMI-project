@@ -1440,9 +1440,16 @@ export function bootFlagshipEngine(): void {
           try { fn(); } catch (err) { console.error('[ischa]', err); }
         };
 
+        let threeBooted = false;
+        const bootThreeOnce = () => {
+          if (threeBooted) return;
+          threeBooted = true;
+          safeRun(initThreeBand);
+        };
+        if (skipBtn) skipBtn.addEventListener('click', bootThreeOnce);
+
         safeRun(initNavbar);
         safeRun(initGlimmerHorizon);
-        safeRun(initThreeBand);
         safeRun(initTimeIsMuscle);
         safeRun(initFolders);
         safeRun(initLiquidReveal);
@@ -1453,6 +1460,8 @@ export function bootFlagshipEngine(): void {
         safeRun(initFooter);
         safeRun(initI18n);
         safeRun(playIntro);
+        // Defer heavy Three.js + PMREM compilation until after intro animation settles
+        setTimeout(bootThreeOnce, 2500);
       }
 
       boot();

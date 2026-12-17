@@ -446,6 +446,8 @@ export default function ArterialGlimmerVale({ style }: ArterialGlimmerValeProps)
       const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000));
       prev = now;
       if (!visible || sizeW < 2 || sizeH < 2) return;
+      const ov = document.getElementById('intro-overlay');
+      if (ov && !ov.classList.contains('p5') && !ov.classList.contains('is-gone')) return;
 
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const cw = Math.round(sizeW * dpr);
