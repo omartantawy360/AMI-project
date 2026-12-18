@@ -384,13 +384,13 @@
   .s8-pill.warn { border-color: #D97706; color: #B45309; background: rgba(245, 158, 11, 0.10); }
   .s8-pill.alert { border-color: var(--red); color: #FFFFFF; background: var(--red); }
   .s8-canvas-wrap {
-    flex: 1; position: relative;
+    flex: 1; position: relative; min-height: 0; overflow: hidden;
     background-image:
       linear-gradient(to right, rgba(11, 15, 23, 0.035) 1px, transparent 1px),
       linear-gradient(to bottom, rgba(11, 15, 23, 0.035) 1px, transparent 1px);
     background-size: 28px 28px;
   }
-  #s8-lab-canvas { width: 100%; height: 100%; display: block; }
+  #s8-lab-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .s8-switches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
   .s8-btn {
     background: var(--surface); border: 1px solid var(--hair-strong); padding: 14px 18px;
