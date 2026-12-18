@@ -5,6 +5,10 @@
   "outputDirectory": "web-v1/dist",
   "rewrites": [
     {
+      "source": "/presentation",
+      "destination": "/presentation.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
