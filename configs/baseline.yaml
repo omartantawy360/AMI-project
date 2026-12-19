@@ -1,0 +1,82 @@
+# Wearable AMI Detection - Baseline Configuration (v2.0)
+# Educational biomedical research prototype - not for clinical diagnostics.
+
+project:
+  name: "wearable-ami-detection"
+  version: "0.2.0"
+  random_seed: 42
+  device: "cpu"
+
+ptbxl:
+  raw_dir: "data/raw/ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3"
+  processed_dir: "data/processed"
+  database_csv: "ptbxl_database.csv"
+  scp_statements_csv: "scp_statements.csv"
+
+# Dual sampling rate support (100 Hz for sanity checks/speed, 500 Hz for J-point/ST morphological precision)
+sampling_rates:
+  low_res: 100
+  high_res: 500
+  default: 100
+  duration_seconds: 10.0
+  expected_samples:
+    100: 1000
+    500: 5000
+
+# Zero-phase Butterworth filtering parameters to prevent J-point / ST segment phase distortion
+preprocessing:
+  filter:
+    type: "butterworth"
+    zero_phase: true
+    lowcut: 0.5
+    highcut: 40.0
+    order: 4
+  notch:
+    enabled: false
+    freq: 50.0
+    q: 30.0
+  normalization:
+    method: "standard_scaler"
+    per_channel: true
+
+# Official PTB-XL stratified patient splits guaranteeing zero patient leakage
+splits:
+  strat_fold_col: "strat_fold"
+  patient_id_col: "patient_id"
+  train: [1, 2, 3, 4, 5, 6, 7, 8]
+  val: [9]
+  test: [10]
+
+# Standard and wearable-simulated lead subsets
+lead_subsets:
+  all_12: ["I", "II", "III", "aVR", "aVL", "aVF", "V1", "V2", "V3", "V4", "V5", "V6"]
+  lead_I: ["I"]
+  reduced_3: ["I", "II", "V2"]
+
+# Labeling schemes
+labeling:
+  default_scheme: "acute_mi_ischemia"
+  min_confidence: 50.0
+  schemes:
+    mi_vs_norm:
+      description: "Standard MI superclass vs Normal superclass (excludes non-MI pathologies)"
+      positive_superclass: "MI"
+      negative_superclass: "NORM"
+    mi_vs_all:
+      description: "Standard MI superclass vs All other non-MI records (NORM, STTC, CD, HYP)"
+      positive_superclass: "MI"
+      negative_superclass: "ALL_OTHER"
+    acute_mi_ischemia:
+      description: "Active ST-T/J-point ischemic changes (STE_, STD_, ISC_, INJ_, acute report) vs NORM, strictly excluding purely chronic/old MI"
+      active_st_prefixes: ["STE_", "STD_", "ISC_", "INJ_"]
+      acute_subclass_codes: ["AMI", "INJAS", "INJAL", "INJIN", "INJLA", "ISCA", "ISCI", "ISCLA", "ISCIN"]
+      acute_report_keywords:
+        - "akut"
+        - "acute"
+        - "st-hebung"
+        - "st elevation"
+        - "frisch"
+        - "st-senkung"
+        - "st depression"
+        - "infarkt, akut"
+      chronic_old_mi_codes: ["OLDMI", "IMI", "ASMI", "ALMI", "ILMI", "LMI", "IPLMI", "IPMI"]

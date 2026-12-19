@@ -1,0 +1,84 @@
+# Default configuration for AI-Based Acute Myocardial Infarction (AMI) Detection
+# Educational research prototype - not a clinical diagnostic system.
+
+project:
+  name: "wearable-ami-detection"
+  version: "0.1.0"
+  random_seed: 42
+  device: "cpu"
+
+dataset:
+  # Path to PTB-XL download directory
+  raw_dir: "data/raw/ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3"
+  processed_dir: "data/processed"
+  sampling_rate: 100  # Default 100 Hz (or 500 Hz for high-res records)
+  record_duration_seconds: 10.0
+  expected_samples: 1000  # 10s * 100Hz
+  leads:
+    - "I"
+    - "II"
+    - "III"
+    - "aVR"
+    - "aVL"
+    - "aVF"
+    - "V1"
+    - "V2"
+    - "V3"
+    - "V4"
+    - "V5"
+    - "V6"
+
+preprocessing:
+  apply_bandpass: true
+  lowcut_hz: 0.5
+  highcut_hz: 40.0
+  filter_order: 4
+  apply_notch: false
+  notch_freq_hz: 50.0
+  notch_q: 30.0
+  normalize_per_record: true  # Zero-mean unit-variance per lead to prevent leakage
+  handle_missing: "zero_fill"  # "zero_fill" or "drop"
+  max_missing_ratio: 0.1
+
+labeling:
+  task: "ami_vs_norm"  # Options: "ami_vs_norm", "mi_all_vs_other"
+  positive_label: "MI"
+  negative_label: "NORM"
+  min_confidence: 50.0  # Threshold for scp_codes probability if available
+  # Official PTB-XL 10-fold patient stratification
+  train_folds: [1, 2, 3, 4, 5, 6, 7, 8]
+  val_folds: [9]
+  test_folds: [10]
+
+baseline:
+  model_type: "random_forest"  # "random_forest" or "hist_gradient_boosting"
+  n_estimators: 100
+  max_depth: 10
+  min_samples_split: 5
+  class_weight: "balanced"
+  random_state: 42
+
+cnn:
+  in_channels: 12
+  seq_len: 1000
+  base_channels: 32
+  dropout: 0.3
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  batch_size: 32
+  max_epochs: 25
+  early_stopping_patience: 5
+  decision_threshold: 0.5
+
+evaluation:
+  metrics_dir: "reports/metrics"
+  figures_dir: "reports/figures"
+  save_plots: true
+
+hardware_interface:
+  # Formal specification for future external sensor ingestion (e.g. wrist/chest lead)
+  input_format: "csv"
+  channel_names: ["Lead_I"]
+  sampling_rate_hz: 100
+  signal_unit: "mV"
+  resample_if_needed: true
