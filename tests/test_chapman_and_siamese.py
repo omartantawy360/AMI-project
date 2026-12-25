@@ -170,3 +170,23 @@ def test_mega_ensemble_v2_mock_end_to_end(tmp_path: Path):
     assert summary["feature_dim"] > summary["clinical_feature_count"]
     assert summary["clinical_feature_count"] > 0
 
+
+def test_clinical_blend_v3_mock_end_to_end(tmp_path: Path):
+    from scripts.train_clinical_blend_v3 import (
+        build_arg_parser as build_v3_parser,
+        run_clinical_blend_pipeline,
+    )
+
+    parser = build_v3_parser()
+    args = parser.parse_args(["--mock", "--output-dir", str(tmp_path)])
+    summary = run_clinical_blend_pipeline(args)
+
+    assert Path(summary["artifact_path"]).exists()
+    assert (tmp_path / "reports" / "metrics" / "clinical_blend_v3_metrics.json").exists()
+    w = summary["simplex_weights"]
+    assert abs((w["m1"] + w["m2"] + w["m3"] + w["clinical_xgb"]) - 1.0) < 1e-3
+    assert w["clinical_xgb"] <= 0.40 + 1e-6
+    for cohort in ("ami_vs_norm", "mi_vs_all", "cardiac_only"):
+        assert cohort in summary["results"]
+
+
