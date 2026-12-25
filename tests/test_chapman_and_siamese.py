@@ -190,3 +190,24 @@ def test_clinical_blend_v3_mock_end_to_end(tmp_path: Path):
         assert cohort in summary["results"]
 
 
+def test_4lead_resnet_chapman_mock_end_to_end(tmp_path: Path):
+    from scripts.train_4lead_resnet_chapman_gpu import (
+        build_arg_parser as build_rc_parser,
+        run_resnet_chapman_pipeline,
+    )
+
+    parser = build_rc_parser()
+    args = parser.parse_args(
+        ["--mock", "--base-channels", "8", "--epochs", "1", "--batch-size", "8", "--output-dir", str(tmp_path)]
+    )
+    summary = run_resnet_chapman_pipeline(args)
+
+    assert Path(summary["checkpoint_path"]).exists()
+    assert (tmp_path / "reports" / "metrics" / f"{summary['run_tag']}_metrics.json").exists()
+    assert summary["chapman_data"]["used"] is True
+    assert summary["chapman_data"]["count"] > 0
+    for cohort in ("ami_vs_norm", "mi_vs_all", "cardiac_only"):
+        assert cohort in summary["results"]
+
+
+
