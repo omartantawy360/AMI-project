@@ -118,6 +118,9 @@
 | **`4-Lead Hybrid` (`+ V5`)** | `I, II, V2, V5` | `PTB-XL Fold 10` (`1,369 @Spec96`) | `0.9813` | **`94.38%`** | `88.67%` | **`96.86%`** | **`3.14%`** |
 | **`4-Lead` + `3-Lead` Stacked (`Hard Test`)** | `4-Lead` | `2,147` combined (`Fold 10 + ptbdb`) | `0.9338` | `85.79%` | `84.38%` | `86.18%` | `13.82%` |
 | **Hardest Test: Heart-Disease-Only (No Healthy)** | `4-Lead` | `1,160` cardiac patients only | `0.8787` | `77.07%` | **`84.38%`** | `72.25%` | `27.75%` |
+| **`T4 3-Model Ensemble` (Fair Single-Scan)** | `3L/4L` | `PTB-XL Fold 10` (`1,372 @0.35`) | `0.9749` | `91.18%` | `79.62%` | `96.23%` | `3.77%` |
+| **`T4 3-Model Ensemble` (MI vs All, Fair)** | `3L/4L` | `PTB-XL Fold 10` (`2,055 @0.35`) | **`0.9403`** | `87.83%` | `79.62%` | `89.93%` | `10.07%` |
+| **`T4 3-Model Ensemble` (Cardiac-Only, Fair)** | `3L/4L` | `1,145` cardiac patients only | **`0.8973`** | **`81.22%`** | `79.62%` | **`82.14%`** | **`17.86%`** |
 
 ### 6.3 Clinical Confounder (`STTC / CD / HYP`) False-Positive Reduction (`Fold 10`)
 - **Initial `ami_vs_norm` model (`@0.50`):** `STTC = 61.2%` | `CD = 56.2%` | `HYP = 62.2%`.

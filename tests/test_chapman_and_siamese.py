@@ -151,3 +151,22 @@ def test_kaggle_siamese_pipeline_mock_end_to_end(tmp_path: Path):
     assert summary["chapman_hard_negatives"]["count"] > 0
     assert np.isfinite(summary["export"]["max_logit_diff"])
     assert summary["export"]["max_logit_diff"] < 1.0
+
+
+def test_mega_ensemble_v2_mock_end_to_end(tmp_path: Path):
+    from scripts.train_mega_ensemble_v2 import (
+        build_arg_parser as build_mega_parser,
+        run_mega_ensemble_pipeline,
+    )
+
+    parser = build_mega_parser()
+    args = parser.parse_args(["--mock", "--output-dir", str(tmp_path)])
+    summary = run_mega_ensemble_pipeline(args)
+
+    assert Path(summary["stack_path"]).exists()
+    assert (tmp_path / "reports" / "metrics" / "mega_ensemble_v2_metrics.json").exists()
+    for cohort in ("ami_vs_norm", "mi_vs_all", "cardiac_only"):
+        assert cohort in summary["results"]
+    assert summary["feature_dim"] > summary["clinical_feature_count"]
+    assert summary["clinical_feature_count"] > 0
+
