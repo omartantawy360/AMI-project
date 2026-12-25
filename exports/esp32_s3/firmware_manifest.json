@@ -24,5 +24,15 @@
     "header_file_kb": 2520.76,
     "temperature": 0.400831,
     "threshold_medical": 0.3
+  },
+  "siamese_delta_I_II_V2_100hz": {
+    "header_path": "exports\\\\esp32_s3\\\\cardioguard_siamese_delta_I_II_V2_100hz_int8.h",
+    "npz_path": "models\\\\siamese_delta_I_II_V2_100hz_int8_weights.npz",
+    "tensor_count": 56,
+    "raw_weight_kb": 731.68,
+    "header_file_kb": 3091.37,
+    "temperature": 0.697255,
+    "threshold_medical": 0.475,
+    "max_logit_diff": 0.022011
   }
 }
