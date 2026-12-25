@@ -6,6 +6,7 @@ matplotlib>=3.7.0
 
 # ECG Waveform Reader & PhysioNet Tools
 wfdb>=4.1.0
+h5py>=3.10.0
 
 # Biomedical ECG Processing & Delineation
 neurokit2>=0.2.8
