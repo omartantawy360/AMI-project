@@ -10,5 +10,19 @@
     "tensor_count": 62,
     "raw_weight_kb": 603.04,
     "header_file_kb": 2515.02
+  },
+  "lead_I_hardneg": {
+    "header_path": "exports\\esp32_s3\\cardioguard_lead_I_hardneg_int8.h",
+    "tensor_count": 62,
+    "header_file_kb": 2532.16,
+    "temperature": 0.32526,
+    "threshold_medical": 0.3
+  },
+  "reduced_3lead_hardneg": {
+    "header_path": "exports\\esp32_s3\\cardioguard_reduced_3lead_hardneg_int8.h",
+    "tensor_count": 62,
+    "header_file_kb": 2520.76,
+    "temperature": 0.400831,
+    "threshold_medical": 0.3
   }
 }

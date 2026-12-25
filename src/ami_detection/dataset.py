@@ -1,7 +1,7 @@
 """PyTorch Dataset and DataLoader abstractions for ECG signals."""
 
 from pathlib import Path
-from typing import Callable, Optional, Tuple, Union
+from typing import Callable, List, Optional, Tuple, Union
 import numpy as np
 import pandas as pd
 import torch
