@@ -34,6 +34,8 @@ from ami_detection.utils import check_patient_leakage
 SUPPORTED_SIGNAL_EXTS = (".npy", ".npz", ".mat", ".hea", ".csv", ".txt")
 
 RECORD_ID_ALIASES = (
+    "ecg_row_record",
+    "ecg_med_record",
     "ecg_id",
     "record_id",
     "file_name",
@@ -42,6 +44,12 @@ RECORD_ID_ALIASES = (
     "sample_id",
     "id",
     "name",
+)
+
+VESSEL_FLAG_COLS = (
+    "LM", "PLAD", "MLAD", "DLAD", "DB",
+    "PLCX", "MLCX", "DLCX", "OM",
+    "PRCA", "MRCA", "DRCA",
 )
 
 PATIENT_ID_ALIASES = (
@@ -200,13 +208,23 @@ def inspect_acs_omi_directory(root_dir: Union[str, Path]) -> Dict[str, Any]:
     }
 
 
+def _has_label_columns(df: pd.DataFrame) -> bool:
+    cols_lower = {str(c).strip().lower() for c in df.columns}
+    explicit = {"ami", "stemi", "nstemi", "omi", "ua", "mi", "acs"}
+    return bool(cols_lower & explicit) or (_find_col(list(df.columns), DIAGNOSIS_COL_ALIASES) is not None)
+
+
 def _merge_metadata_tables(tables: List[Tuple[str, pd.DataFrame]]) -> pd.DataFrame:
-    """Select the primary metadata CSV and left-merge additional CSVs if they share record IDs."""
+    """Select the primary labeled metadata CSV and left-merge additional CSVs if they share record IDs."""
     if not tables:
         raise FileNotFoundError("No valid metadata CSV files found in ACS/OMI directory.")
 
-    # Choose the table with the most rows as base (ties broken by more columns)
-    tables_sorted = sorted(tables, key=lambda kv: (len(kv[1]), len(kv[1].columns)), reverse=True)
+    # Prefer labeled tables (e.g. train.csv) over unlabeled tables (e.g. test.csv)
+    tables_sorted = sorted(
+        tables,
+        key=lambda kv: (_has_label_columns(kv[1]), len(kv[1]), len(kv[1].columns)),
+        reverse=True,
+    )
     _, base_df = tables_sorted[0]
     base_df = base_df.copy()
 
@@ -218,6 +236,9 @@ def _merge_metadata_tables(tables: List[Tuple[str, pd.DataFrame]]) -> pd.DataFra
     base_df["__merge_key__"] = base_key
 
     for _, extra in tables_sorted[1:]:
+        if not _has_label_columns(extra) and len(extra) != len(base_df):
+            # Skip unlabeled split tables (such as Figshare test.csv)
+            continue
         extra_id_col = _find_col(list(extra.columns), RECORD_ID_ALIASES)
         if extra_id_col is None:
             continue
@@ -277,8 +298,9 @@ def _infer_labels_from_df(df: pd.DataFrame) -> Tuple[np.ndarray, np.ndarray, np.
     is_omi = np.zeros(n, dtype=np.int64)
     target = np.zeros(n, dtype=np.int64)
 
-    has_explicit_cols = any(k in cols_lower for k in ("stemi", "nstemi", "omi", "ua", "mi", "acs"))
+    has_explicit_cols = any(k in cols_lower for k in ("ami", "stemi", "nstemi", "omi", "ua", "mi", "acs"))
     if has_explicit_cols:
+        ami = _to_binary_flag(df[cols_lower["ami"]]) if "ami" in cols_lower else np.zeros(n, dtype=np.int64)
         stemi = _to_binary_flag(df[cols_lower["stemi"]]) if "stemi" in cols_lower else np.zeros(n, dtype=np.int64)
         nstemi = _to_binary_flag(df[cols_lower["nstemi"]]) if "nstemi" in cols_lower else np.zeros(n, dtype=np.int64)
         omi = _to_binary_flag(df[cols_lower["omi"]]) if "omi" in cols_lower else np.zeros(n, dtype=np.int64)
@@ -299,6 +321,10 @@ def _infer_labels_from_df(df: pd.DataFrame) -> Tuple[np.ndarray, np.ndarray, np.
                 subtype[i] = "OMI"
                 target[i] = 1
                 is_omi[i] = 1
+            elif ami[i]:
+                subtype[i] = "AMI"
+                target[i] = 1
+                is_omi[i] = int(omi[i])
             elif mi[i]:
                 subtype[i] = "MI"
                 target[i] = 1
@@ -370,6 +396,8 @@ def index_acs_omi_dataset(
         raise ValueError(f"No record ID column found in ACS/OMI metadata: {list(meta_df.columns)}")
     pid_col = _find_col(list(meta_df.columns), PATIENT_ID_ALIASES)
     culprit_col = _find_col(list(meta_df.columns), CULPRIT_COL_ALIASES)
+    cols_upper = {str(c).strip().upper(): str(c) for c in meta_df.columns}
+    active_vessel_cols = [cols_upper[v] for v in VESSEL_FLAG_COLS if v in cols_upper]
 
     subtype, is_omi, target = _infer_labels_from_df(meta_df)
     file_map = _build_signal_file_map(root, prefer_raw=prefer_raw)
@@ -386,7 +414,17 @@ def index_acs_omi_dataset(
 
         raw_pid = str(row[pid_col]).strip() if pid_col is not None and pd.notna(row[pid_col]) else raw_rid
         patient_id = raw_pid if raw_pid.startswith("acsomi_") else f"acsomi_{raw_pid}"
-        culprit = str(row[culprit_col]).strip() if culprit_col is not None and pd.notna(row[culprit_col]) else ""
+        if culprit_col is not None and pd.notna(row[culprit_col]):
+            culprit = str(row[culprit_col]).strip()
+        elif active_vessel_cols:
+            hit_vessels = [
+                vc.strip().upper()
+                for vc in active_vessel_cols
+                if pd.notna(row[vc]) and str(row[vc]).strip() not in ("", "0", "0.0", "false", "False")
+            ]
+            culprit = "+".join(hit_vessels)
+        else:
+            culprit = ""
 
         rows.append(
             {

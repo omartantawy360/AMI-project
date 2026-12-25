@@ -199,3 +199,57 @@ def test_eval_multi_cohort_ensemble_mock(tmp_path: Path) -> None:
     assert report_path.exists()
     loaded = json.loads(report_path.read_text(encoding="utf-8"))
     assert loaded["models_loaded"] == ["M5", "M6"]
+
+
+def test_figshare_real_schema_train_and_unlabeled_test_csv(tmp_path: Path) -> None:
+    """Matches exact Figshare ACS/OMI schema: CSV/train.csv + unlabeled CSV/test.csv + row_data/*.hea."""
+    import pandas as pd
+    import wfdb
+    from ami_detection.data_loader import PTBXL_LEAD_NAMES
+    from ami_detection.preprocessing import generate_synthetic_ecg
+
+    root = tmp_path / "acs_real"
+    csv_dir = root / "CSV"
+    raw_dir = root / "row_data"
+    csv_dir.mkdir(parents=True, exist_ok=True)
+    raw_dir.mkdir(parents=True, exist_ok=True)
+
+    # Create 4 WFDB 500 Hz 10s records
+    for idx in range(1, 5):
+        sig = generate_synthetic_ecg(n_channels=12, n_samples=5000, fs=500.0, ami_pattern=(idx <= 2), random_seed=300 + idx)
+        wfdb.wrsamp(
+            record_name=f"{idx:05d}",
+            fs=500,
+            units=["mV"] * 12,
+            sig_name=list(PTBXL_LEAD_NAMES),
+            p_signal=sig.T,
+            fmt=["16"] * 12,
+            write_dir=str(raw_dir),
+        )
+
+    # Unlabeled test.csv (should be ignored in favor of labeled train.csv)
+    pd.DataFrame(
+        [{"Patient_id": "P00099", "ecg_row_record": "00004.dat", "ecg_med_record": "00004.med", "gender": 1, "age": 55, "Time_Interval": 100}]
+    ).to_csv(csv_dir / "test.csv", index=False)
+
+    # Labeled train.csv matching real Figshare column names
+    pd.DataFrame(
+        [
+            {"Patient_id": "P00001", "ecg_row_record": "00001.dat", "ecg_med_record": "00001.med", "AMI": 1, "OMI": 0, "NSTEMI": 0, "STEMI": 0, "UA": 0, "PLAD": 1},
+            {"Patient_id": "P00002", "ecg_row_record": "00002.dat", "ecg_med_record": "00002.med", "AMI": 1, "OMI": 1, "NSTEMI": 0, "STEMI": 1, "UA": 0, "PRCA": 1},
+            {"Patient_id": "P00003", "ecg_row_record": "00003.dat", "ecg_med_record": "00003.med", "AMI": 0, "OMI": 0, "NSTEMI": 0, "STEMI": 0, "UA": 1, "PLAD": 0},
+        ]
+    ).to_csv(csv_dir / "train.csv", index=False)
+
+    df = index_acs_omi_dataset(root, prefer_raw=True)
+    assert len(df) == 3
+    assert list(df["subtype"]) == ["AMI", "STEMI", "UA"]
+    assert list(df["target"]) == [1, 1, 0]
+    assert list(df["culprit_vessel"]) == ["PLAD", "PRCA", ""]
+
+    ds = ACSOMIECGDataset(df, target_fs=500, target_samples=5000, selected_leads=["I", "II", "V2", "V5"])
+    sig, tgt, info = ds[0]
+    assert tuple(sig.shape) == (4, 5000)
+    assert torch.isfinite(sig).all()
+    assert float(tgt.item()) == 1.0
+    assert info["culprit_vessel"] == "PLAD"
