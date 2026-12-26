@@ -638,7 +638,7 @@ def run_multi_cohort_training(args: argparse.Namespace) -> Dict[str, Any]:
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Two-stage balanced multi-cohort 500 Hz trainer.")
     parser.add_argument("--mock", action="store_true", help="Fast offline synthetic end-to-end test.")
-    parser.add_argument("--arch", type=str, default="resnet_se", choices=["resnet_se", "inception1d"])
+    parser.add_argument("--arch", type=str, default="resnet_se", choices=["resnet_se", "inception1d", "xresnet1d101", "code_resnet1d"])
     parser.add_argument("--sampling-mode", type=str, default="soft_balanced", choices=["soft_balanced", "uniform", "weighted"])
     parser.add_argument("--stage2-finetune-epochs", type=int, default=5)
     parser.add_argument("--stage2-lr", type=float, default=1e-4)

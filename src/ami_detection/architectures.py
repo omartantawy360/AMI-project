@@ -207,6 +207,191 @@ class EdgeStudentResNetSE(nn.Module):
         }
 
 
+class AdaptiveConcatPool1d(nn.Module):
+    """Concatenates AdaptiveAvgPool1d(1) and AdaptiveMaxPool1d(1) (`ecg_ptbxl_benchmarking` style)."""
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return torch.cat([x.mean(dim=-1, keepdim=True), x.amax(dim=-1, keepdim=True)], dim=1)
+
+
+class XResNet1DBottleneck(nn.Module):
+    """1D XResNet bottleneck block with SE attention (`helme/ecg_ptbxl_benchmarking` inspired)."""
+
+    expansion = 4
+
+    def __init__(self, in_ch: int, mid_ch: int, stride: int = 1, dropout: float = 0.0):
+        super().__init__()
+        out_ch = mid_ch * self.expansion
+        self.conv1 = nn.Conv1d(in_ch, mid_ch, kernel_size=1, bias=False)
+        self.bn1 = nn.BatchNorm1d(mid_ch)
+        self.conv2 = nn.Conv1d(mid_ch, mid_ch, kernel_size=5, stride=stride, padding=2, bias=False)
+        self.bn2 = nn.BatchNorm1d(mid_ch)
+        self.conv3 = nn.Conv1d(mid_ch, out_ch, kernel_size=1, bias=False)
+        self.bn3 = nn.BatchNorm1d(out_ch)
+        self.se = SEBlock1D(out_ch, reduction=8)
+        self.relu = nn.ReLU(inplace=True)
+        self.drop = nn.Dropout(dropout) if dropout > 0 else nn.Identity()
+
+        if stride != 1 or in_ch != out_ch:
+            layers = []
+            if stride != 1:
+                layers.append(nn.AvgPool1d(kernel_size=2, stride=stride, ceil_mode=True))
+            layers.append(nn.Conv1d(in_ch, out_ch, kernel_size=1, bias=False))
+            layers.append(nn.BatchNorm1d(out_ch))
+            self.downsample: nn.Module = nn.Sequential(*layers)
+        else:
+            self.downsample = nn.Identity()
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        out = self.relu(self.bn1(self.conv1(x)))
+        out = self.drop(self.relu(self.bn2(self.conv2(out))))
+        out = self.se(self.bn3(self.conv3(out)))
+        return self.relu(out + self.downsample(x))
+
+
+class XResNet1D101(nn.Module):
+    """1D XResNet-101 (`[3, 4, 23, 3]`) with SE attention and AdaptiveConcatPool1d."""
+
+    def __init__(
+        self,
+        in_channels: int = 12,
+        base_channels: int = 32,
+        num_classes: int = 1,
+        dropout: float = 0.25,
+    ):
+        super().__init__()
+        self.arch = "xresnet1d101"
+        self.in_channels = int(in_channels)
+        self.base_channels = int(base_channels)
+        self.num_classes = int(num_classes)
+
+        c = base_channels
+        self.stem = nn.Sequential(
+            nn.Conv1d(in_channels, c, kernel_size=5, stride=2, padding=2, bias=False),
+            nn.BatchNorm1d(c),
+            nn.ReLU(inplace=True),
+            nn.Conv1d(c, c, kernel_size=5, stride=1, padding=2, bias=False),
+            nn.BatchNorm1d(c),
+            nn.ReLU(inplace=True),
+            nn.Conv1d(c, c * 2, kernel_size=5, stride=1, padding=2, bias=False),
+            nn.BatchNorm1d(c * 2),
+            nn.ReLU(inplace=True),
+            nn.MaxPool1d(kernel_size=3, stride=2, padding=1),
+        )
+        in_cur = c * 2
+        self.layer1, in_cur = self._make_stage(in_cur, c, blocks=3, stride=1, dropout=dropout * 0.25)
+        self.layer2, in_cur = self._make_stage(in_cur, c * 2, blocks=4, stride=2, dropout=dropout * 0.4)
+        self.layer3, in_cur = self._make_stage(in_cur, c * 4, blocks=23, stride=2, dropout=dropout * 0.5)
+        self.layer4, in_cur = self._make_stage(in_cur, c * 8, blocks=3, stride=2, dropout=dropout * 0.6)
+        self.pool = AdaptiveConcatPool1d()
+        self.head = nn.Sequential(
+            nn.BatchNorm1d(in_cur * 2),
+            nn.Dropout(dropout),
+            nn.Linear(in_cur * 2, 128 if num_classes > 1 else 64),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout * 0.5),
+            nn.Linear(128 if num_classes > 1 else 64, num_classes),
+        )
+
+    @staticmethod
+    def _make_stage(in_ch: int, mid_ch: int, blocks: int, stride: int, dropout: float) -> Tuple[nn.Sequential, int]:
+        layers = [XResNet1DBottleneck(in_ch, mid_ch, stride=stride, dropout=dropout)]
+        out_ch = mid_ch * XResNet1DBottleneck.expansion
+        for _ in range(1, blocks):
+            layers.append(XResNet1DBottleneck(out_ch, mid_ch, stride=1, dropout=dropout))
+        return nn.Sequential(*layers), out_ch
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        h = self.layer4(self.layer3(self.layer2(self.layer1(self.stem(x)))))
+        return self.head(self.pool(h).squeeze(-1))
+
+    def extract_backbone_state_dict(self) -> Dict[str, torch.Tensor]:
+        return {
+            k: v.detach().cpu().clone()
+            for k, v in self.state_dict().items()
+            if k.startswith(BACKBONE_PREFIXES)
+        }
+
+
+class CODEResNetBlock1D(nn.Module):
+    """Wide-kernel (`k=17`) residual block inspired by `antonior92/automatic-ecg-diagnosis`."""
+
+    def __init__(
+        self,
+        in_ch: int,
+        out_ch: int,
+        kernel_size: int = 17,
+        downsample: int = 4,
+        dropout: float = 0.2,
+    ):
+        super().__init__()
+        pad = kernel_size // 2
+        self.downsample = int(downsample)
+        self.conv1 = nn.Conv1d(in_ch, out_ch, kernel_size=kernel_size, stride=1, padding=pad, bias=False)
+        self.bn1 = nn.BatchNorm1d(out_ch)
+        self.relu = nn.ReLU(inplace=True)
+        self.drop = nn.Dropout(dropout)
+        self.conv2 = nn.Conv1d(out_ch, out_ch, kernel_size=kernel_size, stride=self.downsample, padding=pad, bias=False)
+        self.bn2 = nn.BatchNorm1d(out_ch)
+        self.skip_pool = nn.MaxPool1d(kernel_size=self.downsample, stride=self.downsample, ceil_mode=True) if self.downsample > 1 else nn.Identity()
+        self.skip_conv = nn.Conv1d(in_ch, out_ch, kernel_size=1, bias=False) if in_ch != out_ch else nn.Identity()
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        skip = self.skip_conv(self.skip_pool(x))
+        out = self.drop(self.relu(self.bn1(self.conv1(x))))
+        out = self.bn2(self.conv2(out))
+        if out.shape[-1] != skip.shape[-1]:
+            skip = nn.functional.interpolate(skip, size=out.shape[-1], mode="nearest")
+        return self.relu(out + skip)
+
+
+class CODEResNet1D(nn.Module):
+    """Ribeiro (Nature Comm. 2020) `automatic-ecg-diagnosis` inspired 1D wide-kernel ResNet."""
+
+    def __init__(
+        self,
+        in_channels: int = 12,
+        base_channels: int = 32,
+        num_classes: int = 1,
+        dropout: float = 0.25,
+    ):
+        super().__init__()
+        self.arch = "code_resnet1d"
+        self.in_channels = int(in_channels)
+        self.base_channels = int(base_channels)
+        self.num_classes = int(num_classes)
+
+        c = base_channels
+        self.stem = nn.Sequential(
+            nn.Conv1d(in_channels, c, kernel_size=17, stride=1, padding=8, bias=False),
+            nn.BatchNorm1d(c),
+            nn.ReLU(inplace=True),
+        )
+        self.layer1 = CODEResNetBlock1D(c, c * 2, kernel_size=17, downsample=4, dropout=dropout * 0.5)
+        self.layer2 = CODEResNetBlock1D(c * 2, c * 3, kernel_size=17, downsample=4, dropout=dropout * 0.7)
+        self.layer3 = CODEResNetBlock1D(c * 3, c * 4, kernel_size=17, downsample=4, dropout=dropout)
+        self.layer4 = CODEResNetBlock1D(c * 4, c * 6, kernel_size=17, downsample=4, dropout=dropout)
+        self.pool = nn.AdaptiveAvgPool1d(1)
+        hidden = 128 if num_classes > 1 else 64
+        self.head = nn.Sequential(
+            nn.Linear(c * 6, hidden),
+            nn.ReLU(inplace=True),
+            nn.Dropout(dropout),
+            nn.Linear(hidden, num_classes),
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        h = self.layer4(self.layer3(self.layer2(self.layer1(self.stem(x)))))
+        return self.head(self.pool(h).squeeze(-1))
+
+    def extract_backbone_state_dict(self) -> Dict[str, torch.Tensor]:
+        return {
+            k: v.detach().cpu().clone()
+            for k, v in self.state_dict().items()
+            if k.startswith(BACKBONE_PREFIXES)
+        }
+
+
 def build_backbone_model(
     arch: str,
     in_channels: int = 4,
@@ -214,7 +399,7 @@ def build_backbone_model(
     num_classes: int = 1,
     dropout: float = 0.25,
 ) -> nn.Module:
-    """Factory creating `resnet_se`, `inception1d`, or `edge_student` with matching API."""
+    """Factory creating `resnet_se`, `inception1d`, `edge_student`, `xresnet1d101`, or `code_resnet1d`."""
     arch_l = str(arch).strip().lower()
     if arch_l == "inception1d":
         return MultiScaleInception1D(
@@ -225,6 +410,20 @@ def build_backbone_model(
         )
     if arch_l == "edge_student":
         return EdgeStudentResNetSE(
+            in_channels=in_channels,
+            base_channels=base_channels,
+            num_classes=num_classes,
+            dropout=dropout,
+        )
+    if arch_l == "xresnet1d101":
+        return XResNet1D101(
+            in_channels=in_channels,
+            base_channels=base_channels,
+            num_classes=num_classes,
+            dropout=dropout,
+        )
+    if arch_l == "code_resnet1d":
+        return CODEResNet1D(
             in_channels=in_channels,
             base_channels=base_channels,
             num_classes=num_classes,
@@ -248,7 +447,7 @@ def build_backbone_model(
             )
         model.arch = "resnet_se"  # type: ignore[attr-defined]
         return model
-    raise ValueError(f"Unsupported architecture '{arch}'. Choose from: resnet_se, inception1d, edge_student.")
+    raise ValueError(f"Unsupported architecture '{arch}'. Choose from: resnet_se, inception1d, edge_student, xresnet1d101, code_resnet1d.")
 
 
 def _format_c_id(name: str) -> str:

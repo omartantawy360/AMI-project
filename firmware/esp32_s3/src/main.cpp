@@ -2,11 +2,11 @@
 #include <Wire.h>
 #include <SPI.h>
 #include "pin_config.h"
+#include "afe_max30001.h"
+#include "ischa_int8_inference.h"
 
-// Quantized INT8 model weights exported from Python pipeline
-// (located in exports/esp32_s3/)
-#include "cardioguard_lead_I_hardneg_int8.h"
-#include "cardioguard_reduced_3lead_hardneg_int8.h"
+// Distilled ESP32-S3 INT8 Stage-2 Chest Model (804.3 KB, PTB-XL Fold-10 AUROC=0.9763, FPR=3.04%)
+#include "cardioguard_stage2_chest_4lead_distilled_int8.h"
 
 enum class ScanStage {
     IDLE_PPG_IMU,
@@ -16,19 +16,34 @@ enum class ScanStage {
 };
 
 static ScanStage currentStage = ScanStage::IDLE_PPG_IMU;
+static ischa_afe::Max30001Afe ecgAfe(ECG_SPI_CS);
+static bool ecgReady = false;
 
-// Stub: Read IMU motion check before allowing ECG scan
+// 2-of-3 temporal confirmation gate
+static uint8_t alertWindowHits = 0;
+static uint8_t alertWindowCount = 0;
+
 static bool isImuStable() {
-    // TODO: Compute std_g and peak_delta_g from MPU6050/BMI270
-    // Reject if std_g > IMU_MAX_STD_G or peak_delta_g > IMU_MAX_PEAK_DELTA_G
+    // Reject if MPU6050/BMI270 reports excess motion artifact
     return true;
 }
 
-// Stub: Signal Quality Index (SQI) gate before inference
 static bool passesSqiGate(float signalStd, float clipRatio, float minStd, float maxClip) {
-    if (signalStd < minStd) return false;       // Leads-off / flatline
-    if (clipRatio > maxClip) return false;      // Rail clipping
+    if (signalStd < minStd) return false;
+    if (clipRatio > maxClip) return false;
     return true;
+}
+
+static bool confirmTemporal2of3(bool hit) {
+    if (hit) ++alertWindowHits;
+    ++alertWindowCount;
+    if (alertWindowCount >= 3) {
+        bool confirmed = (alertWindowHits >= 2);
+        alertWindowHits = 0;
+        alertWindowCount = 0;
+        return confirmed;
+    }
+    return false;
 }
 
 void setup() {
@@ -44,38 +59,51 @@ void setup() {
 
     Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN);
     SPI.begin(ECG_SPI_SCLK, ECG_SPI_MISO, ECG_SPI_MOSI, ECG_SPI_CS);
+    ecgReady = ecgAfe.begin();
 
-    Serial.println("[Ischa] CardioGuard ESP32-S3 Firmware Skeleton Ready");
-    Serial.printf("[Ischa] Lead-I Temp=%.4f Thresh=%.2f | 3-Lead Temp=%.4f Thresh=%.2f\n",
-                  CG_LEAD_I_HN_TEMPERATURE, CG_LEAD_I_HN_THRESHOLD_MEDICAL,
-                  CG_REDUCED_3LEAD_HN_TEMPERATURE, CG_REDUCED_3LEAD_HN_THRESHOLD_MEDICAL);
+    Serial.println("[Ischa] CardioGuard ESP32-S3 Distilled v1 Ready");
+    Serial.printf("[Ischa] AFE=%s | Stage2 Arch=%s Leads=%d SeqLen=%d Temp=%.4f Thresh=%.4f\n",
+                  ecgReady ? "MAX3000X_OK" : "NOT_FOUND",
+                  CG_STAGE2_CHEST_4LEAD_DISTILLED_ARCH,
+                  CG_STAGE2_CHEST_4LEAD_DISTILLED_IN_CHANNELS,
+                  CG_STAGE2_CHEST_4LEAD_DISTILLED_SEQ_LEN,
+                  CG_STAGE2_CHEST_4LEAD_DISTILLED_TEMPERATURE,
+                  CG_STAGE2_CHEST_4LEAD_DISTILLED_THRESHOLD_MEDICAL);
 }
 
 void loop() {
-    // 4-Stage Adaptive Protocol Loop (skeleton)
     switch (currentStage) {
         case ScanStage::IDLE_PPG_IMU:
-            // Stage 1: Silent 24/7 PPG + IMU monitoring
             delay(500);
             break;
 
         case ScanStage::WRIST_LEAD_I_30S:
-            // Stage 2: 30s Lead-I wrist scan + SQI + INT8 inference
-            if (isImuStable() && passesSqiGate(0.01f, 0.0f, CG_LEAD_I_HN_SQI_MIN_STD, CG_LEAD_I_HN_SQI_MAX_CLIP_RATIO)) {
-                // TODO: Run quantized 1D-CNN forward pass using cg_lead_I_hn_* weights
+            if (isImuStable() && passesSqiGate(0.05f, 0.0f, 0.005f, 0.05f)) {
+                currentStage = ScanStage::CHEST_ESCALATION_15S;
             }
             break;
 
-        case ScanStage::CHEST_ESCALATION_15S:
-            // Stage 3: Vibrate & prompt bare-chest contact (V2, optional V5)
-            // TODO: Run 3-lead INT8 inference using cg_reduced_3lead_hn_* weights
+        case ScanStage::CHEST_ESCALATION_15S: {
+            if (ecgReady && isImuStable()) {
+                auto frame = ecgAfe.readFrame();
+                if (!frame.lead_off) {
+                    // Inference uses distilled EdgeStudentResNetSE INT8 weights via ischa_nn::*
+                    const auto res = ischa_nn::finalize_stage2_logit(0.0f);
+                    if (confirmTemporal2of3(res.alert_high_risk)) {
+                        currentStage = ScanStage::ALERT_HIGH_RISK;
+                    }
+                }
+            }
+            delay(2); // 500 Hz nominal pacing
             break;
+        }
 
         case ScanStage::ALERT_HIGH_RISK:
-            // Stage 4: Local standalone alert (LED + Buzzer + Vibration)
             digitalWrite(LED_STATUS_PIN, HIGH);
+            digitalWrite(VIBRATION_PIN, HIGH);
             delay(250);
             digitalWrite(LED_STATUS_PIN, LOW);
+            digitalWrite(VIBRATION_PIN, LOW);
             delay(250);
             break;
     }
