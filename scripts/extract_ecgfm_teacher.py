@@ -61,22 +61,36 @@ def _preload_12lead_ptbxl(df: Any, ptbxl_dir: Path, fs: int, seq_len: int, tag: 
         target_samples=seq_len, selected_leads=ECG_FM_LEAD_ORDER,
     )
     arr = np.empty((len(ds), 12, seq_len), dtype=np.float16)
+    bad = 0
     for i in range(len(ds)):
-        sig, _, _ = ds[i]
-        arr[i] = sig.numpy().astype(np.float16)
+        try:
+            sig, _, _ = ds[i]
+            arr[i] = sig.numpy().astype(np.float16)
+        except Exception:
+            arr[i] = 0.0
+            bad += 1
         if (i + 1) % 3000 == 0 or (i + 1) == len(ds):
             print(f"  [{tag}] Loaded {i + 1}/{len(ds)} records", flush=True)
+    if bad > 0:
+        print(f"  [!] [{tag}] Zero-filled {bad}/{len(ds)} unreadable/corrupted records", flush=True)
     return arr
 
 
 def _preload_12lead_acs(df: Any, fs: int, seq_len: int, tag: str) -> np.ndarray:
     ds = ACSOMIECGDataset(df, target_fs=fs, target_samples=seq_len, selected_leads=ECG_FM_LEAD_ORDER)
     arr = np.empty((len(ds), 12, seq_len), dtype=np.float16)
+    bad = 0
     for i in range(len(ds)):
-        sig, _, _ = ds[i]
-        arr[i] = sig.numpy().astype(np.float16)
+        try:
+            sig, _, _ = ds[i]
+            arr[i] = sig.numpy().astype(np.float16)
+        except Exception:
+            arr[i] = 0.0
+            bad += 1
         if (i + 1) % 3000 == 0 or (i + 1) == len(ds):
             print(f"  [{tag}] Loaded {i + 1}/{len(ds)} records", flush=True)
+    if bad > 0:
+        print(f"  [!] [{tag}] Zero-filled {bad}/{len(ds)} unreadable/corrupted records", flush=True)
     return arr
 
 

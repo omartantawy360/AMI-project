@@ -132,22 +132,36 @@ def predict_spec_logits(spec: Dict[str, Any], X_f16: np.ndarray, device: torch.d
 def _preload_ptbxl(df: Any, ptbxl_dir: Path, leads: List[str], fs: int, seq_len: int, tag: str = "PTB-XL") -> np.ndarray:
     ds = PTBXLECGDataset(df, ptbxl_dir, sampling_rate=fs, expected_channels=12, target_samples=seq_len, selected_leads=leads)
     arr = np.empty((len(ds), len(leads), seq_len), dtype=np.float16)
+    bad = 0
     for i in range(len(ds)):
-        sig, _, _ = ds[i]
-        arr[i] = sig.numpy().astype(np.float16)
+        try:
+            sig, _, _ = ds[i]
+            arr[i] = sig.numpy().astype(np.float16)
+        except Exception:
+            arr[i] = 0.0
+            bad += 1
         if (i + 1) % 3000 == 0 or (i + 1) == len(ds):
             print(f"  [{tag} {len(leads)}L {fs}Hz] Loaded {i + 1}/{len(ds)} records", flush=True)
+    if bad > 0:
+        print(f"  [!] [{tag} {len(leads)}L {fs}Hz] Zero-filled {bad}/{len(ds)} unreadable/corrupted records", flush=True)
     return arr
 
 
 def _preload_acs(df: Any, leads: List[str], fs: int, seq_len: int, tag: str = "ACS/OMI") -> np.ndarray:
     ds = ACSOMIECGDataset(df, target_fs=fs, target_samples=seq_len, selected_leads=leads)
     arr = np.empty((len(ds), len(leads), seq_len), dtype=np.float16)
+    bad = 0
     for i in range(len(ds)):
-        sig, _, _ = ds[i]
-        arr[i] = sig.numpy().astype(np.float16)
+        try:
+            sig, _, _ = ds[i]
+            arr[i] = sig.numpy().astype(np.float16)
+        except Exception:
+            arr[i] = 0.0
+            bad += 1
         if (i + 1) % 3000 == 0 or (i + 1) == len(ds):
             print(f"  [{tag} {len(leads)}L {fs}Hz] Loaded {i + 1}/{len(ds)} records", flush=True)
+    if bad > 0:
+        print(f"  [!] [{tag} {len(leads)}L {fs}Hz] Zero-filled {bad}/{len(ds)} unreadable/corrupted records", flush=True)
     return arr
 
 
