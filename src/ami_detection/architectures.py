@@ -195,9 +195,16 @@ class EdgeStudentResNetSE(nn.Module):
             nn.Linear(48, num_classes),
         )
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    @property
+    def emb_dim(self) -> int:
+        return self.base_channels * 4
+
+    def extract_embedding(self, x: torch.Tensor) -> torch.Tensor:
         h = self.layer4(self.layer3(self.layer2(self.layer1(self.stem(x)))))
-        return self.head(self.pool(h).squeeze(-1))
+        return self.pool(h).squeeze(-1)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.head(self.extract_embedding(x))
 
     def extract_backbone_state_dict(self) -> Dict[str, torch.Tensor]:
         return {
