@@ -86,13 +86,13 @@ export default function HeroCinema({ onOpenDossier }: HeroCinemaProps) {
               </span>
               <span className="tabular-clinical text-[11px] sm:text-[12px] tracking-[0.08em] uppercase text-[#F4F5F7]/85">
                 {t(
-                  'Edge-AI Cardiac Screening • Validated on PTB-XL & External ptbdb',
-                  'فحص القلب بالذكاء الاصطناعي المدمج • مُختبر على PTB-XL (1,369 فحصاً مستقلاً)'
+                  'Edge-AI Cardiac Screening • Validated on PTB-XL & ACS/OMI Angiography (v4)',
+                  'فحص القلب بالذكاء الاصطناعي المدمج • مُختبر على PTB-XL وقسطرة ACS/OMI (النسخة v4)'
                 )}
               </span>
             </div>
             <span className="hidden md:inline tabular-clinical text-[11px] tracking-[0.1em] uppercase text-[#F4F5F7]/45">
-              ESP32-S3 · 589 KB INT8 · 500 Hz
+              ESP32-S3 · 324 KB INT8 · 500 Hz
             </span>
           </div>
         </div>
@@ -146,36 +146,36 @@ export default function HeroCinema({ onOpenDossier }: HeroCinemaProps) {
           >
             <p className="font-display text-[clamp(1.45rem,2.9vw,2.55rem)] leading-[1.25] tracking-[-0.03em] text-[#F4F5F7]/92 max-w-[820px] mb-12 lg:mb-16">
               {t(
-                'ischa combines medical-grade ECG sensing, Zero-Phase signal processing, and a 589 KB Edge-AI model to screen for Acute Myocardial Infarction (AMI) offline in 10.3 ms — at 7x lower cost than commercial smartwatches.',
-                'يجمع نظام ischa بين استشعار تخطيط القلب الطبي، ومعالجة الإشارات الخالية من تشويه الطور، ونموذج ذكاء اصطناعي مدمج بحجم 589 KB لفحص الجلطة القلبية الحادة بدون إنترنت خلال 10.3 مللي ثانية — بتكلفة أقل بـ 7 مرات من الساعات التجارية.'
+                'ischa v4 distills a 10-teacher council (ECGFounder 10M + ECG-FM 800k + CODE-ResNet1D + XResNet1D101) into a 324 KB INT8 Edge-AI suite on ESP32-S3 — achieving 95.2% STEMI recall, 2.08% conformal FPR, culprit artery localization (LAD 0.818 / RCA 0.800), and r = 0.948 Virtual 12-Lead reconstruction.',
+                'يقطّر نظام ischa v4 مجلساً من 10 نماذج (منها ECGFounder 10M وECG-FM 800k) داخل حزمة مدمجة بحجم 324 KB INT8 تعمل أوفلاين على ESP32-S3 — محققاً 95.2% رصد جلطة حادة STEMI وخطأ 2.08% مع بوابة الثقة Conformal وتحديد الشريان المسدود وبناء رسم قلب 12 قطب بتطابق 94.8%.'
               )}
             </p>
 
-            {/* 4 Verified Headline Metrics — Unboxed Hairline Architectural Strip */}
+            {/* 4 Verified v4 Headline Metrics — Unboxed Hairline Architectural Strip */}
             <div className="grid grid-cols-2 lg:grid-cols-4 border-t border-white/[0.14]">
               {[
                 {
-                  value: '93.5%',
-                  label: t('Sensitivity', 'نسبة الاكتشاف (الحساسية)'),
-                  sub: t('3-Lead Hybrid Fusion', 'دمج 3 قنوات هجين'),
+                  value: '95.2%',
+                  label: t('STEMI Recall (v4)', 'رصد الجلطة الحادة (STEMI)'),
+                  sub: t('200 / 210 DSA · NSTEMI 73.5%', 'قسطرة 200 من 210 · الصامتة 73.5%'),
                   accent: true,
                 },
                 {
-                  value: '96.0%',
-                  label: t('Specificity', 'استبعاد السليم (النوعية)'),
-                  sub: t('Only 4% False Alarms', 'إنذارات كاذبة 4% فقط'),
+                  value: '0.9806',
+                  label: t('10-Teacher Council', 'مجلس الـ 10 معلّمين'),
+                  sub: t('Edge INT8 0.9786 · Conformal 2.1% FPR', 'الشريحة 0.9786 · غلط 2.1% مع Conformal'),
                   accent: false,
                 },
                 {
-                  value: '10.3 ms',
-                  label: t('Latency', 'زمن التحليل'),
-                  sub: t('Offline On-Device ESP32-S3', 'محلياً على شريحة ESP32-S3'),
+                  value: 'r = 0.948',
+                  label: t('Virtual 12-Lead', 'رسم قلب 12 قطب افتراضي'),
+                  sub: t('Median 0.985 · LAD 0.818 / RCA 0.800', 'الوسيط 0.985 · تحديد الشريان LAD/RCA'),
                   accent: false,
                 },
                 {
-                  value: '$45–$55',
-                  label: t('Target Price', 'السعر المستهدف'),
-                  sub: t('~$22 Mass BOM', 'تكلفة إنتاج ~$22'),
+                  value: '324 KB',
+                  label: t('INT8 Weights (ESP32-S3)', 'حجم الأوزان على الشريحة'),
+                  sub: t('INT8 Δ=0.00017 · 100% Safety Gates', '100% اجتياز بوابات الأمان'),
                   accent: false,
                 },
               ].map((m, idx) => (

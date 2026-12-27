@@ -49,7 +49,12 @@
     "header_path": "exports\\esp32_s3\\cardioguard_stage2_chest_4lead_distilled_int8.h",
     "npz_path": "models\\edge_student_distilled_I_II_V2_V5_500hz_int8.npz",
     "arch": "edge_student",
-    "leads": ["I", "II", "V2", "V5"],
+    "leads": [
+      "I",
+      "II",
+      "V2",
+      "V5"
+    ],
     "sampling_rate_hz": 500,
     "seq_len": 5000,
     "header_file_kb": 804.3,
@@ -60,8 +65,8 @@
     "metrics_ptbxl_fold10_int8": {
       "ami_vs_norm_auroc": 0.9763,
       "ami_vs_norm_fpr": 0.0304,
-      "ami_vs_norm_delta_auroc": 0.00002,
-      "mi_vs_all_auroc": 0.9380,
+      "ami_vs_norm_delta_auroc": 2e-05,
+      "mi_vs_all_auroc": 0.938,
       "cardiac_only_auroc": 0.8903
     },
     "metrics_acs_omi_test_int8": {
@@ -74,20 +79,101 @@
     "header_path": "exports\\esp32_s3\\cardioguard_resnet_se_multicohort_I_500hz_int8.h",
     "npz_path": "models\\resnet_se_multicohort_I_500hz_int8.npz",
     "arch": "resnet_se",
-    "leads": ["I"],
+    "leads": [
+      "I"
+    ],
     "sampling_rate_hz": 500,
     "seq_len": 5000,
     "header_file_kb": 2402.47,
     "max_logit_diff": 0.070782,
     "metrics_ptbxl_fold10": {
-      "ami_vs_norm_auroc": 0.8650,
+      "ami_vs_norm_auroc": 0.865,
       "ami_vs_norm_sens_at_035": 0.9233,
       "mi_vs_all_auroc": 0.7796,
       "cardiac_only_auroc": 0.6716
     },
     "metrics_acs_omi_test": {
       "auroc": 0.7732,
-      "sens_at_035": 0.9150
+      "sens_at_035": 0.915
     }
+  },
+  "stage2_chest_4lead_distilled_v4": {
+    "header_path": "exports\\esp32_s3\\cardioguard_stage2_chest_4lead_v4_int8.h",
+    "arch": "edge_student",
+    "base_channels": 32,
+    "leads": [
+      "I",
+      "II",
+      "V2",
+      "V5"
+    ],
+    "sampling_rate_hz": 500,
+    "seq_len": 5000,
+    "raw_weight_kb": 324.41,
+    "header_file_kb": 1362.14,
+    "temperature": 1.891253,
+    "threshold_fpr4": 0.4539,
+    "max_logit_diff": 0.025554,
+    "council_10teacher_auroc": {
+      "ptbxl_ami_vs_norm_auroc": 0.9806,
+      "ptbxl_mi_vs_all_auroc": 0.9417,
+      "acs_omi_auroc": 0.867
+    },
+    "metrics_ptbxl_fold10_int8": {
+      "ami_vs_norm_auroc": 0.9786,
+      "ami_vs_norm_sens_at_035": 0.8945,
+      "ami_vs_norm_fpr_at_fpr4": 0.0325,
+      "delta_auroc_int8": 0.000173,
+      "mi_vs_all_auroc": 0.9373,
+      "cardiac_only_auroc": 0.8859
+    },
+    "metrics_acs_omi_test_int8": {
+      "auroc": 0.8587,
+      "stemi_recall_at_035": 0.9429,
+      "nstemi_recall_at_035": 0.7249
+    }
+  },
+  "stage1_wrist_1lead_distilled_v4": {
+    "header_path": "exports\\esp32_s3\\cardioguard_stage1_wrist_1lead_v4_int8.h",
+    "arch": "edge_student",
+    "base_channels": 32,
+    "leads": [
+      "I"
+    ],
+    "sampling_rate_hz": 500,
+    "seq_len": 5000,
+    "raw_weight_kb": 323.19,
+    "header_file_kb": 1370.41,
+    "temperature": 2.008506,
+    "threshold_fpr4": 0.524,
+    "metrics_ptbxl_fold10_int8": {
+      "ami_vs_norm_auroc": 0.9144,
+      "mi_vs_all_auroc": 0.8154
+    },
+    "metrics_acs_omi_test_int8": {
+      "auroc": 0.7989
+    },
+    "adaptive_2tier_auroc": 0.8955
+  },
+  "ischa_v4_clinical_modules": {
+    "multimodal_fusion_header": "exports\\esp32_s3\\ischa_multimodal_fusion_v4.h",
+    "multimodal_stemi_recall_at_035": 0.9524,
+    "multimodal_nstemi_recall_at_035": 0.7354,
+    "conformal_gate_header": "exports\\esp32_s3\\ischa_conformal_gate_v4.h",
+    "conformal_p_low": 0.2861,
+    "conformal_p_high": 0.5794,
+    "conformal_ami_vs_norm_decisive_pct": 92.49,
+    "conformal_ami_vs_norm_selective_sens": 0.9042,
+    "conformal_ami_vs_norm_selective_fpr": 0.0208,
+    "personal_baseline_header": "exports\\esp32_s3\\ischa_personal_delta_v3_int8.h",
+    "personal_baseline_real_same_patient_auroc": 0.9152,
+    "culprit_artery_header": "exports\\esp32_s3\\ischa_culprit_artery_v4_int8.h",
+    "culprit_lad_auroc_int8": 0.8179,
+    "culprit_rca_auroc_int8": 0.8003,
+    "culprit_lcx_auroc_int8": 0.7414,
+    "culprit_vf_vt_auroc_int8": 0.7166,
+    "arrhythmia_coscreen_header": "exports\\esp32_s3\\ischa_arrhythmia_coscreen_v4_int8.h",
+    "arrhythmia_conduction_auroc_int8": 0.8683,
+    "virtual_12lead_mean_precordial_r": 0.9475
   }
 }

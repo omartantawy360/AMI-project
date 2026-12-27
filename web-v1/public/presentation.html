@@ -809,9 +809,9 @@
         <!-- Step 1: 3 Ultra-Lean Footprint Columns -->
         <div class="s7-cols build" data-step="1">
           <div class="s7-col">
-            <div class="eyebrow">MODEL SIZE</div>
-            <div class="display" style="font-size:44px; font-weight:700; margin:10px 0 6px;">589 KB</div>
-            <div style="font-size:13.5px; color:var(--slate);">Quantized INT8 TFLite Micro model (&lt;0.3% AUROC delta).</div>
+            <div class="eyebrow">MODEL SIZE (v4)</div>
+            <div class="display" style="font-size:44px; font-weight:700; margin:10px 0 6px;">324 KB</div>
+            <div style="font-size:13.5px; color:var(--slate);">v4 INT8 4-Lead weights (Δ = 0.00017) + Culprit Artery (9.5 KB) + Conformal (0.72 KB).</div>
           </div>
           <div class="s7-col">
             <div class="eyebrow mint">MEMORY</div>
@@ -894,24 +894,24 @@
           <div class="s9-ledger-grid">
             <div class="s9-nums">
               <div class="s9-cell">
-                <div class="eyebrow red">PTB-XL FOLD 10 AUROC</div>
-                <div class="display" style="font-size:54px; font-weight:700; color:var(--red);">98.39%</div>
-                <div style="font-size:13px; color:var(--slate);">Patient-disjoint held-out test set.</div>
+                <div class="eyebrow red">10-TEACHER COUNCIL (PTB-XL F10)</div>
+                <div class="display" style="font-size:54px; font-weight:700; color:var(--red);">98.06%</div>
+                <div style="font-size:13px; color:var(--slate);">Edge INT8 0.9786 • Conformal: 90.4% Sens / 2.08% FPR.</div>
               </div>
               <div class="s9-cell">
-                <div class="eyebrow mint">EXTERNAL SENSITIVITY</div>
-                <div class="display" style="font-size:54px; font-weight:700; color:var(--mint);">93.48%</div>
-                <div style="font-size:13px; color:var(--slate);">Zero-shot unseen external AMI cohort.</div>
+                <div class="eyebrow mint">STEMI ANGIOGRAPHY RECALL</div>
+                <div class="display" style="font-size:54px; font-weight:700; color:var(--mint);">95.24%</div>
+                <div style="font-size:13px; color:var(--slate);">200 / 210 ACS/OMI • NSTEMI 73.54% (139/189).</div>
               </div>
               <div class="s9-cell">
-                <div class="eyebrow">CLINICAL CORPUS</div>
-                <div class="display" style="font-size:50px; font-weight:700;">21,799</div>
-                <div style="font-size:13px; color:var(--slate);">12-lead ECG records • Zero-leakage split.</div>
+                <div class="eyebrow">VIRTUAL 12-LEAD &amp; CULPRIT ARTERY</div>
+                <div class="display" style="font-size:48px; font-weight:700;">r = 0.948</div>
+                <div style="font-size:13px; color:var(--slate);">V1–V6 median r = 0.985 • LAD 0.818 / RCA 0.800 AUROC.</div>
               </div>
               <div class="s9-cell">
-                <div class="eyebrow mint">PIPELINE VERIFICATION</div>
-                <div class="display" style="font-size:50px; font-weight:700; color:var(--mint);">56 / 56</div>
-                <div style="font-size:13px; color:var(--slate);">Automated Pytest DSP &amp; INT8 checks passing.</div>
+                <div class="eyebrow mint">SAFETY GATES &amp; BASELINE</div>
+                <div class="display" style="font-size:50px; font-weight:700; color:var(--mint);">100%</div>
+                <div style="font-size:13px; color:var(--slate);">SQI / IMU / 2-of-3 • Real same-patient AUROC 0.9152.</div>
               </div>
             </div>
 
@@ -924,7 +924,7 @@
                 <path class="s9-roc-path" id="s9-roc-curve" d="M 38 216 C 40 78, 46 30, 82 24 C 138 19, 230 18, 318 18"/>
                 <circle cx="56" cy="34" r="9" fill="none" stroke="#FF3B30" stroke-width="1.3"/>
                 <circle cx="56" cy="34" r="3.5" fill="#FF3B30"/>
-                <text x="72" y="38" fill="#FF3B30" font-family="JetBrains Mono" font-size="11" font-weight="700">AUROC 0.9839</text>
+                <text x="72" y="38" fill="#FF3B30" font-family="JetBrains Mono" font-size="11" font-weight="700">AUROC 0.9806</text>
                 <text x="178" y="238" text-anchor="middle" fill="#5A6270" font-family="JetBrains Mono" font-size="9.5">FALSE POSITIVE RATE</text>
               </svg>
               <div class="mono" style="font-size:11px; color:var(--slate);">HIGH-SENSITIVITY OPERATING POINT PRIORITIZES ZERO MISSED STEMI</div>
@@ -971,7 +971,7 @@
                 <div class="s9-row"><span>Connectivity</span><strong style="color:var(--mint);">100% Offline (10.33 ms)</strong></div>
                 <div class="s9-row"><span>Cost</span><strong style="color:var(--red);">$45–$65 BOM</strong></div>
               </div>
-              <div class="mono" style="font-size:11px; color:var(--mint); font-weight:700;">98.39% AUROC • EARLY DECISION-SUPPORT</div>
+              <div class="mono" style="font-size:11px; color:var(--mint); font-weight:700;">0.9806 COUNCIL • 95.2% STEMI • CONFORMAL 2.1% FPR • V12L r=0.948</div>
             </div>
           </div>
         </div>
@@ -1069,9 +1069,9 @@
     { title: 'Hardware Reveal: CG-01', steps: 3, show3D: true, note: 'Meet CG-01: 46x22mm brushed 316L bezel, 500 Hz ECG + MAX30102 PPG, and a 180-degree flip revealing the concentric 316L V2 chest electrode — built for a $45–$65 BOM.' },
     { title: '2-Stage Adaptive Protocol', steps: 3, show3D: false, note: '80.2% of scans resolve instantly in 30 seconds on the wrist. Only the 19.8% ambiguous gray-zone triggers a silent haptic prompt for a 15-second bare-chest V2 touch.' },
     { title: 'How AI Sees AMI (500 Hz)', steps: 4, show3D: false, note: 'Our model inspects raw 500 Hz morphology: ST-segment elevation, hyperacute T-waves, and pathological Q-waves, backed by a 24/7 MAX30102 optical PPG pre-scan guard.' },
-    { title: 'Edge-AI & Silicon', steps: 3, show3D: false, note: 'Everything runs offline on an ESP32-S3: 589 KB INT8 model, <96 KB RAM arena, 10.33 ms latency, zero cloud and zero phone dependency.' },
+    { title: 'Edge-AI & Silicon', steps: 3, show3D: false, note: 'Everything runs offline on an ESP32-S3: 324 KB INT8 v4 weights (Δ=0.00017), 9.5 KB culprit artery head, 0.72 KB conformal gate, zero cloud dependency.' },
     { title: 'Live ECG Stage Console', steps: 1, show3D: false, note: 'Live stage demo: switch between [A] Normal Sinus, [S] Ambiguous Gray-Zone haptic trigger, and [D] 3-Lead Anterior STEMI detection.' },
-    { title: 'Validation & Why ischa Wins', steps: 2, show3D: false, note: '98.39% AUROC on PTB-XL Fold 10, 93.48% external sensitivity, 56/56 tests passing. Step 2 compares Smartwatch vs Hospital 12-Lead vs ischa CG-01.' },
+    { title: 'Validation & Why ischa Wins', steps: 2, show3D: false, note: 'v4 verified: 98.06% 10-teacher council (ECGFounder 10M + ECG-FM), 95.24% STEMI recall, 73.54% NSTEMI, Conformal 90.4% Sens / 2.08% FPR, LAD 0.818 / RCA 0.800, Virtual 12-Lead r=0.948, and 100% safety gates.' },
     { title: 'Phase 2 Vision & Finale', steps: 2, show3D: true, note: 'Phase 2 scales onto MIMIC-IV Waveform for 5–15 minute pre-symptomatic prediction. Spin the 3D CG-01 band live during Q&A.' },
   ];
 

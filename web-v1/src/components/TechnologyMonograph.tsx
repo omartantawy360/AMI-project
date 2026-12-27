@@ -35,8 +35,8 @@ export default function TechnologyMonograph() {
           <div className="lg:col-span-4">
             <p className="text-[15px] leading-relaxed text-[#0B0F17]/65">
               {t(
-                "Inspect ischa's live 500 Hz signal pipeline directly below — engineered from first principles to preserve ischemic ST-segment morphology on a 589 KB Edge-AI chip.",
-                'افحص معالجة الإشارة الحية عند تردد 500 Hz بالأسفل — مصممة للحفاظ على شكل قطعة ST الحقيقي وتشغيل نموذج بحجم 589 KB على الشريحة.'
+                "Inspect ischa v4's live 500 Hz signal pipeline directly below — engineered from first principles to preserve ischemic ST-segment morphology in 324 KB INT8 weights on ESP32-S3.",
+                'افحص معالجة الإشارة الحية لـ ischa v4 عند تردد 500 Hz بالأسفل — مصممة للحفاظ على شكل قطعة ST الحقيقي وتشغيل أوزان بحجم 324 KB INT8 على شريحة ESP32-S3.'
               )}
             </p>
           </div>
@@ -55,15 +55,15 @@ export default function TechnologyMonograph() {
               },
               {
                 id: 'gradcam' as LabMode,
-                kicker: '500 Hz HYBRID + 1D GRAD-CAM',
-                title: '1D-CNN + 149 Median Beat Features',
-                metric: '0.9839 AUROC',
+                kicker: '10-TEACHER COUNCIL + ECGFOUNDER 10M',
+                title: 'Distilled 4-Lead + Conformal + Multi-Task',
+                metric: '0.9806 Council',
               },
               {
                 id: 'noise' as LabMode,
-                kicker: 'NOISE-RESILIENT STRESS TEST',
-                title: 'Motion · Baseline Wander · EMG',
-                metric: '0.9711 @ 5 dB SNR',
+                kicker: '7-BENCHMARK SAFETY STRESS TEST',
+                title: 'SQI · Flatline · EMG · Drift · IMU',
+                metric: '100% Gate Pass',
               },
             ].map((tab) => {
               const active = labMode === tab.id;
@@ -177,7 +177,7 @@ export default function TechnologyMonograph() {
                 <>
                   <div>
                     <span className="tabular-clinical text-[11px] uppercase tracking-[0.1em] text-[#FF3B30] block mb-1">
-                      Real-World Artifact Stress Test · 0.9711 AUROC @ 5 dB SNR
+                      6-Benchmark Stress Test · 100% SQI / IMU / 2-of-3 Safety Gates
                     </span>
                     <p className="text-[14px] text-[#F4F5F7]/70 max-w-[620px]">
                       Drag the stress slider to inject motion artifacts, baseline wander, and
@@ -230,8 +230,8 @@ export default function TechnologyMonograph() {
                     ? 'STATUS: CAUSAL PHASE SHIFT DISTORTING J-POINT'
                     : 'STATUS: ZERO-PHASE θ(ω) = 0 VERIFIED'
                   : labMode === 'gradcam'
-                    ? '500 Hz HYBRID FUSION: 0.9839 AUROC · QRS + ST-T SALIENCY'
-                    : 'ROBUSTNESS: 0.9711 AUROC AT 5 dB SNR'}
+                    ? '10-TEACHER COUNCIL: 0.9806 AUROC · STEMI 95.2% · CONFORMAL 2.08% FPR · V12L r=0.948'
+                    : 'SAFETY GATES: 100% CLEAN/FLATLINE/EMG/DRIFT/50HZ/IMU/2-OF-3'}
               </span>
             </div>
           </div>
@@ -262,35 +262,35 @@ export default function TechnologyMonograph() {
                 Edge Hardware &amp; Scientific Rigor
               </span>
               <h3 className="font-display text-[30px] sm:text-[38px] font-medium tracking-[-0.035em] leading-[1.08] text-[#0B0F17]">
-                589 KB Offline Intelligence. Verified Without Data Leakage.
+                324 KB Offline Intelligence. Multi-Task Clinical Suite.
               </h3>
             </div>
 
             <div className="border-t border-[#0B0F17]/15 divide-y divide-[#0B0F17]/12">
               {[
                 {
-                  key: 'TinyML Edge-First',
-                  metric: '589 KB INT8 · 10.33 ms',
+                  key: 'TinyML Edge-First (v4)',
+                  metric: '324 KB INT8 · Δ = 0.00017',
                   detail:
-                    'Runs completely offline on ESP32-S3 paired with a 24-bit MAX30001 / ADS1292R ECG analog front-end. Zero cloud dependency or network latency.',
+                    'Runs completely offline on ESP32-S3 with MAX30001 + esp-nn SIMD. Chest 4-Lead (324 KB) + Wrist 1-Lead (323 KB) + Personal Baseline Delta (32 KB) + Conformal Gate (0.72 KB).',
                 },
                 {
-                  key: '500 Hz Hybrid Fusion',
-                  metric: '0.9839 AUROC',
+                  key: '10-Teacher Council + Conformal Gate',
+                  metric: '0.9806 Council · 2.08% FPR',
                   detail:
-                    'Combines 1D-CNN deep waveform embeddings with 149 engineered Median Beat clinical features (J+40/60/80ms, ST slope, T/R ratio).',
+                    'Distills ECG-FM (32.0%), ECGFounder 10M (24.8%), CODE-ResNet1D (17.1%), ResNet-SE, Inception1D & Clinical XGBoost. Conformal Gate delivers 90.4% Sens / 97.9% Spec on 92.5% decisive scans.',
                 },
                 {
-                  key: 'Noise Resilience',
-                  metric: '0.9711 @ 5 dB SNR',
+                  key: 'DSA Angiography & Culprit Artery',
+                  metric: '95.2% STEMI · LAD 0.818 / RCA 0.800',
                   detail:
-                    'Stress-tested against motion artifacts, baseline wander, and muscle EMG noise to maintain real-world wrist & chest accuracy.',
+                    'Evaluated on n=2,691 held-out angiography records: STEMI recall 95.24% (200/210), NSTEMI 73.54% (139/189), plus 9.5 KB INT8 culprit artery localization & VF/VT watch (84.8% Sens).',
                 },
                 {
-                  key: 'Zero-Leakage PTB-XL Rigor',
-                  metric: 'Fold 10 + ptbdb · 56/56 pytest',
+                  key: 'Virtual 12-Lead & Personal Baseline',
+                  metric: 'V12L r = 0.948 · Real Patient 0.915',
                   detail:
-                    'Validated on official PTB-XL v1.0.3 (21,799 records, 18,869 patients) with strict patient-level isolation on held-out Fold 10 and 50/50 passing automated pytest checks.',
+                    'Companion Virtual 12-Lead reconstructs V1/V3/V4/V6 at mean Pearson r = 0.9475 (median 0.968–0.989); Personal Baseline hits 0.9152 AUROC (97.3% Sens) on real longitudinal patients + 100% Safety Gates.',
                 },
               ].map((row) => (
                 <div key={row.key} className="py-6 grid grid-cols-1 sm:grid-cols-12 gap-3 items-baseline">

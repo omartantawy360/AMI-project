@@ -64,27 +64,27 @@ const ROWS: BenchmarkEntry[] = [
     offlineEdge: 'No AMI clearance',
   },
   {
-    id: 'ischa-hybrid',
-    device: 'ischa (Wrist → Chest Hybrid)',
-    note: '80% resolved on wrist · 20% V2 touch',
-    leads: 'Adaptive 1 → 3',
-    sensitivity: '83.4% (80% wrist-only)',
-    sensitivityBar: 83.4,
-    specificity: '96.0%',
-    price: '$45–$55',
-    offlineEdge: 'Yes (10.3 ms)',
+    id: 'ischa-v4-council',
+    device: 'ischa v4 (10-Teacher Council)',
+    note: 'ECGFounder 10M + ECG-FM 800k + CODE-ResNet1D + XResNet1D101 (server reference)',
+    leads: '12L → 4L Council',
+    sensitivity: '0.9806 AMI/Norm · 0.9417 MI/All',
+    sensitivityBar: 98.1,
+    specificity: '0.8670 ACS/OMI (DSA)',
+    price: 'Research',
+    offlineEdge: 'Teacher -> Distilled',
     tier: 'adaptive',
   },
   {
-    id: 'ischa-full',
-    device: 'ischa (Full 3-Lead Fusion)',
-    note: '500 Hz 1D-CNN + 149 Median Beat features',
-    leads: '3 Leads (I, II, V2)',
-    sensitivity: '88.7%–93.5% (0.9839 AUROC)',
-    sensitivityBar: 90.8,
-    specificity: '94.8%–97.8%',
+    id: 'ischa-v4',
+    device: 'ischa v4 (Edge-AI + Conformal + Multi-Task)',
+    note: '324 KB INT8 · Conformal 90.4% Sens / 2.08% FPR · Culprit LAD 0.818 · V12L r=0.948',
+    leads: '4 Leads (I, II, V2, V5)',
+    sensitivity: '95.2% STEMI · 73.5% NSTEMI',
+    sensitivityBar: 95.2,
+    specificity: '97.9% Conformal (92.5% cov.)',
     price: '$45–$55',
-    offlineEdge: 'Yes (589 KB)',
+    offlineEdge: 'Yes (324 KB INT8)',
     tier: 'flagship',
   },
 ];
@@ -109,7 +109,7 @@ export default function BenchmarkMonograph() {
           </div>
           <div className="lg:col-span-4 lg:text-right">
             <span className="tabular-clinical text-[11px] uppercase tracking-[0.1em] text-[#0B0F17]/55">
-              HELD-OUT PTB-XL FOLD 10 · N = 1,369
+              PTB-XL FOLD 10 (N=2,055) · ACS/OMI (N=2,691)
             </span>
           </div>
         </div>
@@ -232,7 +232,7 @@ export default function BenchmarkMonograph() {
                 Actual Python Pipeline Diagnostic Artifacts
               </span>
               <h3 className="font-display text-xl font-medium text-[#0B0F17] mt-1">
-                PTB-XL Fold 10 & External ptbdb Plots (56/56 Pytest Passing)
+                PTB-XL Fold 10 &amp; ACS/OMI Angiography Plots (v4 INT8 Δ = 0.00017)
               </h3>
             </div>
             <div className="flex flex-wrap gap-1.5">
