@@ -70,6 +70,9 @@ def explain_ami_prediction(
     lead_names: Sequence[str] = ("I", "II", "V2", "V5"),
     baseline_ecg_4l: Optional[np.ndarray] = None,
     threshold: float = 0.45,
+    culprit_probs: Optional[Dict[str, float]] = None,
+    arrhythmia_probs: Optional[Dict[str, float]] = None,
+    conformal_status: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Produce deterministic territory-aware clinical explanations for a scan."""
     leads = [str(l) for l in lead_names]
@@ -132,16 +135,17 @@ def explain_ami_prediction(
         terr_ar = LEAD_TERRITORY_AR.get(lead, "موضعي")
 
         j_amp = _safe_float(curr_feats.get(f"{lead}_j_amp"), 0.0)
-        st_40 = _safe_float(curr_feats.get(f"{lead}_st_40"), 0.0)
-        st_60 = _safe_float(curr_feats.get(f"{lead}_st_60"), 0.0)
-        st_80 = _safe_float(curr_feats.get(f"{lead}_st_80"), 0.0)
+        st_40 = _safe_float(curr_feats.get(f"{lead}_st40", curr_feats.get(f"{lead}_st_40", 0.0)), 0.0)
+        st_60 = _safe_float(curr_feats.get(f"{lead}_st60", curr_feats.get(f"{lead}_st_60", 0.0)), 0.0)
+        st_80 = _safe_float(curr_feats.get(f"{lead}_st80", curr_feats.get(f"{lead}_st_80", 0.0)), 0.0)
         st_slope = _safe_float(curr_feats.get(f"{lead}_st_slope"), 0.0)
         t_r_ratio = _safe_float(curr_feats.get(f"{lead}_t_r_ratio"), 0.0)
         qrs_ptp = _safe_float(curr_feats.get(f"{lead}_qrs_ptp"), 0.0)
 
         delta_st60: Optional[float] = None
-        if base_feats and f"{lead}_st_60" in base_feats:
-            delta_st60 = round(st_60 - _safe_float(base_feats.get(f"{lead}_st_60"), 0.0), 4)
+        if base_feats and (f"{lead}_st60" in base_feats or f"{lead}_st_60" in base_feats):
+            base_st60 = base_feats.get(f"{lead}_st60", base_feats.get(f"{lead}_st_60", 0.0))
+            delta_st60 = round(st_60 - _safe_float(base_st60, 0.0), 4)
 
         per_lead[lead] = {
             "j_amp": round(j_amp, 4),
@@ -185,6 +189,56 @@ def explain_ami_prediction(
         reasons_en.append(f"Low heart rate / bradycardia ({hr_bpm:.0f} bpm)")
         reasons_ar.append(f"تباطؤ في معدل ضربات القلب ({hr_bpm:.0f} نبضة/دقيقة)")
 
+    culprit_summary: Optional[Dict[str, Any]] = None
+    if culprit_probs:
+        artery_scores = {
+            k: round(_safe_float(v, 0.0), 4)
+            for k, v in culprit_probs.items()
+            if k in ("LAD", "LCx", "RCA")
+        }
+        vf_vt_score = round(_safe_float(culprit_probs.get("VF_VT"), 0.0), 4)
+        top_art = max(artery_scores.items(), key=lambda kv: kv[1]) if artery_scores else ("", 0.0)
+        culprit_summary = {
+            "probs": {k: round(_safe_float(v, 0.0), 4) for k, v in culprit_probs.items()},
+            "top_artery": top_art[0] if top_art[1] >= 0.45 else None,
+            "top_prob": top_art[1] if top_art[0] else 0.0,
+            "vf_vt_watch": bool(vf_vt_score >= 0.45),
+        }
+        if prob >= thr and top_art[0] and top_art[1] >= 0.45:
+            reasons_en.append(
+                f"Suspected culprit artery: {top_art[0]} ({top_art[1]*100:.0f}%)"
+            )
+            reasons_ar.append(
+                f"اشتباه الشريان المسدود: {top_art[0]} ({top_art[1]*100:.0f}%)"
+            )
+        if vf_vt_score >= 0.45:
+            reasons_en.append(
+                f"Elevated lethal arrhythmia risk watch: VF/VT ({vf_vt_score*100:.0f}%)"
+            )
+            reasons_ar.append(
+                f"تحذير ارتفاع خطر اضطراب النبض الخطير: VF/VT ({vf_vt_score*100:.0f}%)"
+            )
+
+    arrhythmia_summary: Optional[Dict[str, Any]] = None
+    if arrhythmia_probs:
+        arr_clean = {k: round(_safe_float(v, 0.0), 4) for k, v in arrhythmia_probs.items()}
+        afib_p = _safe_float(arrhythmia_probs.get("AFIB_AFLT"), 0.0)
+        arrhythmia_summary = {
+            "probs": arr_clean,
+            "afib_detected": bool(afib_p >= 0.50),
+        }
+        if afib_p >= 0.50:
+            reasons_en.append(
+                f"AFib/AFlutter co-screen positive ({afib_p*100:.0f}%)"
+            )
+            reasons_ar.append(
+                f"رصد محتمل للرفرفة الأذينية AFib/AFlutter ({afib_p*100:.0f}%)"
+            )
+
+    if conformal_status == "UNCERTAIN_RETAKE":
+        reasons_en.insert(0, "Uncertain scan — hold still 10s and retake")
+        reasons_ar.insert(0, "قياس غير حاسم — يرجى الثبات 10 ثوانٍ وإعادة الفحص")
+
     if not reasons_en:
         if prob >= thr:
             reasons_en.append(
@@ -197,7 +251,7 @@ def explain_ami_prediction(
             reasons_en.append("No significant ST/T deviation detected across analyzed leads.")
             reasons_ar.append("لم يتم رصد تغيّرات ملحوظة في قطعة ST أو موجة T عبر الأقطاب.")
 
-    return {
+    result: Dict[str, Any] = {
         "model_prob": round(prob, 4),
         "threshold": round(thr, 4),
         "risk_tier": tier,
@@ -212,3 +266,10 @@ def explain_ami_prediction(
         },
         "per_lead_summary": per_lead,
     }
+    if conformal_status is not None:
+        result["conformal_status"] = conformal_status
+    if culprit_summary is not None:
+        result["culprit_artery"] = culprit_summary
+    if arrhythmia_summary is not None:
+        result["arrhythmia_coscreen"] = arrhythmia_summary
+    return result

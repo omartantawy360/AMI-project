@@ -116,9 +116,9 @@ def extract_context_matrix(
             continue
         try:
             feats = extract_median_beat_features(sig, fs=float(fs), lead_names=leads)
-            st40s = [float(feats.get(f"{l}_st_40", 0.0)) for l in leads]
-            st60s = [float(feats.get(f"{l}_st_60", 0.0)) for l in leads]
-            st80s = [float(feats.get(f"{l}_st_80", 0.0)) for l in leads]
+            st40s = [float(feats.get(f"{l}_st40", feats.get(f"{l}_st_40", 0.0))) for l in leads]
+            st60s = [float(feats.get(f"{l}_st60", feats.get(f"{l}_st_60", 0.0))) for l in leads]
+            st80s = [float(feats.get(f"{l}_st80", feats.get(f"{l}_st_80", 0.0))) for l in leads]
             tr_ratios = [float(feats.get(f"{l}_t_r_ratio", 0.0)) for l in leads]
             slopes = [float(feats.get(f"{l}_st_slope", 0.0)) for l in leads]
 
@@ -184,6 +184,7 @@ class MultimodalContextFusion:
         X_va: np.ndarray,
         y_va: np.ndarray,
         seed: int = 42,
+        va_norm_mask: Optional[np.ndarray] = None,
     ) -> Dict[str, Any]:
         """Tune L2 C strictly on validation AUROC; prevent any degradation vs ECG-only."""
         X_tr_clean = np.nan_to_num(np.asarray(X_tr, dtype=np.float32), nan=0.0, posinf=0.0, neginf=0.0)
@@ -252,7 +253,12 @@ class MultimodalContextFusion:
         va_raw_logits = self.predict_raw_logits(X_va_clean)
         self.temperature = float(fit_temperature_scaler(va_raw_logits, y_va_bin.astype(np.float32)))
         va_cal_probs = apply_temperature_scaling(va_raw_logits, self.temperature)
-        self.threshold_fpr4 = _find_spec_threshold(y_va_bin, va_cal_probs, min_spec=0.96)
+        if va_norm_mask is not None and int(np.sum(va_norm_mask)) > 0:
+            self.threshold_fpr4 = _find_spec_threshold(
+                y_va_bin[va_norm_mask], va_cal_probs[va_norm_mask], min_spec=0.96
+            )
+        else:
+            self.threshold_fpr4 = _find_spec_threshold(y_va_bin, va_cal_probs, min_spec=0.96)
 
         return {
             "ecg_only_val_auroc": round(ecg_va_auc, 4) if np.isfinite(ecg_va_auc) else None,

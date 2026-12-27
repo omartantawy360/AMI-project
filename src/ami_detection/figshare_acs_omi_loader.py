@@ -80,6 +80,10 @@ CULPRIT_COL_ALIASES = (
     "location",
 )
 
+AGE_COL_ALIASES = ("age", "patient_age", "age_years")
+SEX_COL_ALIASES = ("sex", "gender", "patient_sex")
+VF_VT_COL_ALIASES = ("vf_vt", "vfvt", "ventricular_fibrillation", "vf", "vt")
+
 
 def _find_col(columns: List[str], aliases: Tuple[str, ...]) -> Optional[str]:
     lower_map = {str(c).strip().lower(): str(c) for c in columns}
@@ -396,6 +400,9 @@ def index_acs_omi_dataset(
         raise ValueError(f"No record ID column found in ACS/OMI metadata: {list(meta_df.columns)}")
     pid_col = _find_col(list(meta_df.columns), PATIENT_ID_ALIASES)
     culprit_col = _find_col(list(meta_df.columns), CULPRIT_COL_ALIASES)
+    age_col = _find_col(list(meta_df.columns), AGE_COL_ALIASES)
+    sex_col = _find_col(list(meta_df.columns), SEX_COL_ALIASES)
+    vf_vt_col = _find_col(list(meta_df.columns), VF_VT_COL_ALIASES)
     cols_upper = {str(c).strip().upper(): str(c) for c in meta_df.columns}
     active_vessel_cols = [cols_upper[v] for v in VESSEL_FLAG_COLS if v in cols_upper]
 
@@ -426,6 +433,20 @@ def index_acs_omi_dataset(
         else:
             culprit = ""
 
+        age_val = float("nan")
+        if age_col is not None and pd.notna(row[age_col]):
+            try:
+                age_val = float(row[age_col])
+            except Exception:
+                age_val = float("nan")
+        sex_val = ""
+        if sex_col is not None and pd.notna(row[sex_col]):
+            sex_val = str(row[sex_col]).strip()
+        vf_vt_val = 0
+        if vf_vt_col is not None and pd.notna(row[vf_vt_col]):
+            s_vf = str(row[vf_vt_col]).strip().lower()
+            vf_vt_val = 1 if s_vf in ("1", "1.0", "true", "yes", "y", "pos", "positive") else 0
+
         rows.append(
             {
                 "record_id": Path(raw_rid).stem.strip(),
@@ -435,6 +456,9 @@ def index_acs_omi_dataset(
                 "is_omi": int(is_omi[i]),
                 "target": int(target[i]),
                 "culprit_vessel": culprit,
+                "age": age_val,
+                "sex": sex_val,
+                "vf_vt": int(vf_vt_val),
                 "fs": float(default_fs),
             }
         )
@@ -444,7 +468,10 @@ def index_acs_omi_dataset(
     if missing_files > 0:
         print(f"[!] ACS/OMI indexer: {missing_files} metadata rows had no matching waveform file on disk.", flush=True)
 
-    columns = ["record_id", "patient_id", "file_path", "subtype", "is_omi", "target", "culprit_vessel", "fs"]
+    columns = [
+        "record_id", "patient_id", "file_path", "subtype", "is_omi",
+        "target", "culprit_vessel", "age", "sex", "vf_vt", "fs",
+    ]
     return pd.DataFrame(rows, columns=columns)
 
 
@@ -707,6 +734,9 @@ def create_synthetic_acs_omi_dataset(
                     "OMI": omi,
                     "UA": ua,
                     "culprit_vessel": vessel,
+                    "VF_VT": 1 if (stemi == 1 and p % 10 == 0) else 0,
+                    "age": 50 + (p % 30),
+                    "sex": 1 if (p % 2 == 0) else 0,
                 }
             )
 
