@@ -94,9 +94,44 @@
     "macro_artery_auroc_int8": 0.7865
   },
   "arrhythmia_coscreen_v4": {
+    "raw_weight_kb": 9.52,
+    "macro_auroc_int8": 0.923,
+    "max_logit_diff": 0.126137,
+    "afib_aflt": {
+      "n_pos_test": 144,
+      "auroc_fp32": 0.9274,
+      "auroc_int8": 0.9274,
+      "sens": 0.8681,
+      "spec": 0.8561,
+      "threshold": 0.54
+    },
+    "tachy": {
+      "n_pos_test": 81,
+      "auroc_fp32": 0.9689,
+      "auroc_int8": 0.9689,
+      "sens": 0.9383,
+      "spec": 0.8799,
+      "threshold": 0.22
+    },
+    "brady": {
+      "n_pos_test": 60,
+      "auroc_fp32": 0.9267,
+      "auroc_int8": 0.9263,
+      "sens": 0.85,
+      "spec": 0.8882,
+      "threshold": 0.32
+    },
+    "conduction": {
+      "n_pos_test": 418,
+      "auroc_fp32": 0.869,
+      "auroc_int8": 0.8692,
+      "sens": 0.7512,
+      "spec": 0.8204,
+      "threshold": 0.51
+    },
     "conduction_n_pos_test": 418,
-    "conduction_auroc_int8": 0.8683,
-    "note": "PTB-XL rhythm codes (AFIB/TACHY/BRADY) had conf=0.0 in v4 training; fixed in multitask_heads_v4.py awaiting Kaggle rerun."
+    "conduction_auroc_int8": 0.8692,
+    "note": "Fixed PTB-XL conf=0.0 rhythm codes verified on held-out Fold 10 (pillar3_rhythm_and_retake_report_v4.json)."
   },
   "virtual_12lead_v4": {
     "mean_precordial_r": 0.9475,
