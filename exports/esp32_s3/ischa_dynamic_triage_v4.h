@@ -1,0 +1,148 @@
+/* Ischa v4 Dynamic Triage Layer: ST-Trend (dST/dt) + Severity Grade (0-3)
+ *
+ * Pure C99, header-only, zero heap allocation, < 2 KB code footprint on ESP32-S3.
+ * Note: Heuristic research triage layer intended to complement (not replace)
+ *       the trained Ischa v4 INT8 models. Not clinically validated standalone.
+ */
+#ifndef ISCHA_DYNAMIC_TRIAGE_V4_H
+#define ISCHA_DYNAMIC_TRIAGE_V4_H
+
+#include <math.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* Dynamic ST-Trend states */
+#define ISCHA_TREND_INSUFFICIENT 0
+#define ISCHA_TREND_STABLE       1  /* Likely chronic / fixed baseline offset */
+#define ISCHA_TREND_EVOLVING     2  /* Dynamic ischemic evolution detected    */
+#define ISCHA_TREND_ACUTE_SURGE  3  /* Rapid ST progression                   */
+
+/* Thresholds (mV / minute) */
+#define ISCHA_TREND_EVOLVING_MV_PER_MIN 0.015f
+#define ISCHA_TREND_SURGE_MV_PER_MIN    0.050f
+
+/* Sclarovsky-Birnbaum-inspired ischemia severity grades */
+#define ISCHA_GRADE_0_NONE       0  /* No significant acute ST/T pattern      */
+#define ISCHA_GRADE_1_HYPERACUTE 1  /* Hyperacute T-wave (T/R >= 1.0)         */
+#define ISCHA_GRADE_2_ST_ELEV    2  /* Clear ST elevation, no QRS distortion  */
+#define ISCHA_GRADE_3_QRS_DIST   3  /* ST elevation + terminal QRS distortion */
+
+typedef struct {
+    float st60_mv[3];
+    float t_sec[3];
+    uint8_t count;
+    uint8_t head;
+} IschaStTrendState;
+
+typedef struct {
+    int trend_state;
+    float dst_dt_mv_per_min;
+    int severity_grade;
+    int escalation_boost;  /* 1 if evolving/surge or Grade >= 2 */
+} IschaDynamicTriageResult;
+
+static inline void ischa_st_trend_init(IschaStTrendState *s) {
+    for (int i = 0; i < 3; ++i) {
+        s->st60_mv[i] = 0.0f;
+        s->t_sec[i] = 0.0f;
+    }
+    s->count = 0;
+    s->head = 0;
+}
+
+static inline void ischa_st_trend_push(IschaStTrendState *s, float st60_mv, float timestamp_sec) {
+    s->st60_mv[s->head] = st60_mv;
+    s->t_sec[s->head] = timestamp_sec;
+    s->head = (uint8_t)((s->head + 1) % 3);
+    if (s->count < 3) {
+        s->count++;
+    }
+}
+
+/* Compute linear slope dST/dt in mV/min from buffered clean readings. */
+static inline int ischa_st_trend_eval(const IschaStTrendState *s, float *out_slope_mv_per_min) {
+    if (s->count < 2) {
+        if (out_slope_mv_per_min) *out_slope_mv_per_min = 0.0f;
+        return ISCHA_TREND_INSUFFICIENT;
+    }
+
+    float sum_t = 0.0f, sum_y = 0.0f;
+    float t0 = s->t_sec[(s->head + 3 - s->count) % 3];
+    for (uint8_t k = 0; k < s->count; ++k) {
+        uint8_t idx = (uint8_t)((s->head + 3 - s->count + k) % 3);
+        float tm = (s->t_sec[idx] - t0) / 60.0f;  /* minutes */
+        sum_t += tm;
+        sum_y += s->st60_mv[idx];
+    }
+
+    float mean_t = sum_t / (float)s->count;
+    float mean_y = sum_y / (float)s->count;
+    float num = 0.0f, den = 0.0f;
+    for (uint8_t k = 0; k < s->count; ++k) {
+        uint8_t idx = (uint8_t)((s->head + 3 - s->count + k) % 3);
+        float tm = (s->t_sec[idx] - t0) / 60.0f;
+        float dt = tm - mean_t;
+        num += dt * (s->st60_mv[idx] - mean_y);
+        den += dt * dt;
+    }
+
+    float slope = (den > 1e-6f) ? (num / den) : 0.0f;
+    if (out_slope_mv_per_min) *out_slope_mv_per_min = slope;
+
+    float abs_slope = fabsf(slope);
+    if (abs_slope >= ISCHA_TREND_SURGE_MV_PER_MIN) return ISCHA_TREND_ACUTE_SURGE;
+    if (abs_slope >= ISCHA_TREND_EVOLVING_MV_PER_MIN) return ISCHA_TREND_EVOLVING;
+    return ISCHA_TREND_STABLE;
+}
+
+/* Estimate ischemia severity grade (0-3) from median-beat morphology.
+ *   st60_mv:         ST-segment level 60ms after J-point (mV)
+ *   t_to_r_ratio:    T-wave amplitude / R-wave amplitude
+ *   j_to_r_ratio:    J-point elevation / R-wave amplitude (for QRS distortion)
+ *   is_precordial:   1 for V2/V5 (higher ST threshold 0.15 mV), 0 for I/II (0.10 mV)
+ */
+static inline int ischa_severity_grade_eval(
+    float st60_mv,
+    float t_to_r_ratio,
+    float j_to_r_ratio,
+    int is_precordial
+) {
+    float st_thr = is_precordial ? 0.15f : 0.10f;
+    if (st60_mv >= st_thr) {
+        if (j_to_r_ratio >= 0.50f) {
+            return ISCHA_GRADE_3_QRS_DIST;
+        }
+        return ISCHA_GRADE_2_ST_ELEV;
+    }
+    if (t_to_r_ratio >= 1.00f && st60_mv >= 0.02f) {
+        return ISCHA_GRADE_1_HYPERACUTE;
+    }
+    return ISCHA_GRADE_0_NONE;
+}
+
+static inline IschaDynamicTriageResult ischa_dynamic_triage_eval(
+    const IschaStTrendState *trend_state,
+    float st60_mv,
+    float t_to_r_ratio,
+    float j_to_r_ratio,
+    int is_precordial
+) {
+    IschaDynamicTriageResult res;
+    res.dst_dt_mv_per_min = 0.0f;
+    res.trend_state = ischa_st_trend_eval(trend_state, &res.dst_dt_mv_per_min);
+    res.severity_grade = ischa_severity_grade_eval(st60_mv, t_to_r_ratio, j_to_r_ratio, is_precordial);
+    res.escalation_boost = (
+        res.trend_state >= ISCHA_TREND_EVOLVING ||
+        res.severity_grade >= ISCHA_GRADE_2_ST_ELEV
+    ) ? 1 : 0;
+    return res;
+}
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* ISCHA_DYNAMIC_TRIAGE_V4_H */
