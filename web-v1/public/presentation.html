@@ -922,7 +922,7 @@
               <div class="s9-cell">
                 <div class="eyebrow red">10-TEACHER COUNCIL (PTB-XL F10)</div>
                 <div class="display" style="font-size:54px; font-weight:700; color:var(--red);">98.06%</div>
-                <div style="font-size:13px; color:var(--slate);">Edge INT8 0.9786 • Conformal: 90.4% Sens / 2.08% FPR.</div>
+                <div style="font-size:13px; color:var(--slate);">Edge INT8 0.9786 • Base+Conf α=0.02: 97.0% Sens / 0.32% FPR (5.6% retake).</div>
               </div>
               <div class="s9-cell">
                 <div class="eyebrow mint">STEMI ANGIOGRAPHY RECALL</div>
@@ -979,10 +979,10 @@
               <div>
                 <div class="eyebrow mint" style="margin-bottom:4px;">AFTER · FULL ISCHA v4 SYSTEM (+44 KB LAYERS)</div>
                 <div class="display" style="font-size:22px; font-weight:700; margin-bottom:10px; color:var(--ink);">All Engineering Layers Active</div>
-                <div class="s9-ab-row"><span class="s9-ab-label">AMI vs Norm (+Conformal 0.72 KB)</span><span class="s9-ab-val">90.42% · <span style="color:var(--mint);">2.08% FPR</span><span class="s9-delta">-59% ERR</span></span></div>
-                <div class="s9-ab-row"><span class="s9-ab-label">MI vs All (+Conf / Baseline)</span><span class="s9-ab-val">90.4–96.6% · 9.9→5.4%<span class="s9-delta">-44 to -70%</span></span></div>
-                <div class="s9-ab-row"><span class="s9-ab-label">Cardiac-Only (+Conf / Baseline)</span><span class="s9-ab-val">90.4–96.6% · 21.7→9.3%<span class="s9-delta">-35 to -72%</span></span></div>
-                <div class="s9-ab-row"><span class="s9-ab-label">STTC / CD / HYP (+Baseline 32 KB)</span><span class="s9-ab-val">16.9–19.8% (0.915 real)<span class="s9-delta">~50% CUT</span></span></div>
+                <div class="s9-ab-row"><span class="s9-ab-label">AMI vs Norm (+Base+Conf α=0.02)</span><span class="s9-ab-val">96.99% · <span style="color:var(--mint);">0.32% FPR</span><span class="s9-delta">-94% ERR</span></span></div>
+                <div class="s9-ab-row"><span class="s9-ab-label">MI vs All (+Base+Conf α=0.02)</span><span class="s9-ab-val">96.99% · <span style="color:var(--mint);">1.11% FPR</span><span class="s9-delta">-94% ERR</span></span></div>
+                <div class="s9-ab-row"><span class="s9-ab-label">Cardiac-Only (+Base+Conf α=0.02)</span><span class="s9-ab-val">96.99% · <span style="color:var(--mint);">2.15% FPR</span><span class="s9-delta">-94% ERR</span></span></div>
+                <div class="s9-ab-row"><span class="s9-ab-label">STTC / CD / HYP (+Conf α=0.02)</span><span class="s9-ab-val">1.7–4.3% (real 6.9% / 28% ret)<span class="s9-delta">-89 to -94%</span></span></div>
                 <div class="s9-ab-row"><span class="s9-ab-label">DSA Angiography (+Multimodal ST)</span><span class="s9-ab-val">95.24% / 73.54%<span class="s9-delta">200 / 210</span></span></div>
                 <div class="s9-ab-row"><span class="s9-ab-label">2-Tier + Safety Gates + Multi-Task</span><span class="s9-ab-val">0.8955 · 100% Gates<span class="s9-delta">V12L r=.948</span></span></div>
               </div>
@@ -991,7 +991,7 @@
           </div>
           <div class="s9-ab-foot">
             <span>ENGINEERING IMPACT: +44 KB TOTAL OVERHEAD ON ESP32-S3</span>
-            <span style="color:#10B981;">-59% HEALTHY FPR · ~50% CHRONIC FPR CUT · 95.24% STEMI</span>
+            <span style="color:#10B981;">-94% HEALTHY &amp; CARDIAC FPR · 5.6–11.9% RETAKE · 95.24% STEMI</span>
           </div>
         </div>
 
