@@ -1,0 +1,118 @@
+{
+  "version": "4.1-conformal002",
+  "project": "Ischa v4 Ultimate (CardioGuard Band)",
+  "source_of_truth_notes": "All metrics are retrospective, zero-patient-leakage held-out test results (PTB-XL Fold 10 + ACS/OMI DSA). Real same-patient longitudinal metrics (n=355) are reported separately from full-set simulated-drift metrics.",
+  "conformal_active": {
+    "source": "personal_baseline_original_v4",
+    "alpha_pos": 0.02,
+    "alpha_neg": 0.02,
+    "p_low": 0.2365,
+    "p_high": 0.7398,
+    "temperature": 1.373191,
+    "ami_vs_norm": {
+      "n": 1372,
+      "decisive_pct": 94.39,
+      "retake_pct": 5.61,
+      "sens": 0.9699,
+      "fpr": 0.0032,
+      "acc": 0.9892
+    },
+    "mi_vs_all": {
+      "n": 2055,
+      "decisive_pct": 92.6,
+      "retake_pct": 7.4,
+      "sens": 0.9699,
+      "fpr": 0.0111,
+      "acc": 0.9853
+    },
+    "cardiac_only": {
+      "n": 1145,
+      "decisive_pct": 88.91,
+      "retake_pct": 11.09,
+      "sens": 0.9699,
+      "fpr": 0.0215,
+      "acc": 0.9754
+    },
+    "confounders_fpr": {
+      "STTC": 0.0172,
+      "CD": 0.0218,
+      "HYP": 0.0432
+    },
+    "real_same_patient_n355": {
+      "n": 355,
+      "n_pos": 37,
+      "n_neg": 318,
+      "auroc": 0.9152,
+      "decisive_pct": 71.83,
+      "retake_pct": 28.17,
+      "sens": 0.9091,
+      "fpr": 0.0687
+    }
+  },
+  "conformal_stage2_standalone": {
+    "alpha_pos": 0.08,
+    "alpha_neg": 0.08,
+    "p_low": 0.2861,
+    "p_high": 0.5794,
+    "ami_vs_norm_decisive_pct": 92.49,
+    "ami_vs_norm_sens": 0.9042,
+    "ami_vs_norm_fpr": 0.0208
+  },
+  "council_10teacher": {
+    "ptbxl_ami_vs_norm_auroc": 0.9806,
+    "ptbxl_mi_vs_all_auroc": 0.9417,
+    "acs_omi_auroc": 0.867
+  },
+  "stage2_4l_v4": {
+    "raw_weight_kb": 324.41,
+    "temperature": 1.891253,
+    "threshold_fpr4": 0.4539,
+    "delta_auroc_int8": 0.000173,
+    "ptbxl_ami_vs_norm_auroc": 0.9786,
+    "ptbxl_mi_vs_all_auroc": 0.9373,
+    "ptbxl_cardiac_only_auroc": 0.8859,
+    "acs_omi_auroc": 0.8587,
+    "stemi_recall_raw": 0.9429,
+    "nstemi_recall_raw": 0.7249
+  },
+  "stage1_wrist_v4": {
+    "raw_weight_kb": 323.19,
+    "ptbxl_ami_vs_norm_auroc": 0.9144,
+    "ptbxl_mi_vs_all_auroc": 0.8154,
+    "acs_omi_auroc": 0.7989,
+    "adaptive_2tier_auroc": 0.8955
+  },
+  "multimodal_v4": {
+    "stemi_recall": 0.9524,
+    "nstemi_recall": 0.7354
+  },
+  "culprit_artery_v4": {
+    "lad_auroc_int8": 0.8179,
+    "rca_auroc_int8": 0.8003,
+    "lcx_auroc_int8": 0.7414,
+    "vf_vt_auroc_int8": 0.7166,
+    "macro_artery_auroc_int8": 0.7865
+  },
+  "arrhythmia_coscreen_v4": {
+    "conduction_n_pos_test": 418,
+    "conduction_auroc_int8": 0.8683,
+    "note": "PTB-XL rhythm codes (AFIB/TACHY/BRADY) had conf=0.0 in v4 training; fixed in multitask_heads_v4.py awaiting Kaggle rerun."
+  },
+  "virtual_12lead_v4": {
+    "mean_precordial_r": 0.9475,
+    "v1_r": 0.9371,
+    "v3_r": 0.9343,
+    "v4_r": 0.952,
+    "v6_r": 0.9664
+  },
+  "firmware_headers": [
+    "cardioguard_stage2_chest_4lead_v4_int8.h",
+    "cardioguard_stage1_wrist_1lead_v4_int8.h",
+    "ischa_personal_delta_v3_int8.h",
+    "ischa_culprit_artery_v4_int8.h",
+    "ischa_arrhythmia_coscreen_v4_int8.h",
+    "ischa_multimodal_fusion_v4.h",
+    "ischa_conformal_gate_v4.h",
+    "ischa_dynamic_triage_v4.h"
+  ]
+}

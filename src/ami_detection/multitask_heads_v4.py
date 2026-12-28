@@ -400,7 +400,12 @@ def train_and_eval_culprit_artery_head(
 
 
 def build_arrhythmia_targets(df: pd.DataFrame, min_confidence: float = 50.0) -> np.ndarray:
-    """Map PTB-XL `scp_codes` -> (N, 4) float32 [AFIB_AFLT, TACHY, BRADY, CONDUCTION]."""
+    """Map PTB-XL `scp_codes` -> (N, 4) float32 [AFIB_AFLT, TACHY, BRADY, CONDUCTION].
+
+    NOTE: PTB-XL stores rhythm codes (AFIB/AFLT/STACH/SVTAC/PSVT/SBRAD) with
+    confidence = 0.0 (binary presence), whereas diagnostic conduction codes carry
+    confidence >= 50.0.
+    """
     n = len(df)
     Y = np.zeros((n, len(ARRHYTHMIA_CLASSES)), dtype=np.float32)
     if "scp_codes" not in df.columns:
@@ -408,14 +413,15 @@ def build_arrhythmia_targets(df: pd.DataFrame, min_confidence: float = 50.0) -> 
     for i, scps in enumerate(df["scp_codes"].tolist()):
         if not isinstance(scps, dict):
             continue
-        active = {str(k).strip().upper() for k, conf in scps.items() if float(conf) >= min_confidence}
-        if active & _AFIB_CODES:
+        present = {str(k).strip().upper() for k in scps.keys()}
+        active_diag = {str(k).strip().upper() for k, conf in scps.items() if float(conf) >= min_confidence}
+        if present & _AFIB_CODES:
             Y[i, 0] = 1.0
-        if active & _TACHY_CODES:
+        if present & _TACHY_CODES:
             Y[i, 1] = 1.0
-        if active & _BRADY_CODES:
+        if present & _BRADY_CODES:
             Y[i, 2] = 1.0
-        if active & _CONDUCTION_CODES:
+        if active_diag & _CONDUCTION_CODES:
             Y[i, 3] = 1.0
     return Y
 

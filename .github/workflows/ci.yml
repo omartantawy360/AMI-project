@@ -1,0 +1,65 @@
+name: Ischa v4 CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest
+      - name: Verify single-source-of-truth manifest
+        run: python scripts/sync_manifest.py --check
+      - name: Run unit tests
+        run: pytest -q
+
+  c99-compile-and-parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install minimal parity dependencies
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq gcc
+          pip install --quiet numpy torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Syntax-check all C99 headers
+        run: |
+          for h in exports/esp32_s3/ischa_conformal_gate_v4.h \
+                   exports/esp32_s3/ischa_dynamic_triage_v4.h \
+                   exports/esp32_s3/ischa_culprit_artery_v4_int8.h \
+                   exports/esp32_s3/ischa_arrhythmia_coscreen_v4_int8.h \
+                   exports/esp32_s3/ischa_personal_delta_v3_int8.h \
+                   firmware/esp32_s3/main/ischa_inference_v4.h; do
+            echo "Checking $h"
+            gcc -std=c99 -fsyntax-only -Wall -Wextra -Iexports/esp32_s3 -Ifirmware/esp32_s3/main -x c "$h"
+          done
+      - name: Verify bit-exact C99 vs PyTorch parity
+        run: python scripts/verify_c99_parity_v4.py --n-samples 5 --require-c99
+
+  web-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web-v1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: web-v1/package-lock.json
+      - run: npm ci
+      - run: npm run build
