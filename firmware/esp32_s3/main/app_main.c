@@ -26,6 +26,7 @@ static const char *TAG = "ISCHA_V4";
 static IschaStTrendState g_st_trend;
 static int g_ami_history[3] = {0, 0, 0};
 static int g_hist_idx = 0;
+static int g_consecutive_retakes = 0;
 
 /* Allocate in PSRAM/heap on real ESP32-S3 target (3 x 320 KB = 960 KB scratch). */
 static float *g_buf_a = NULL;
@@ -41,35 +42,50 @@ static int temporal_2of3_confirm(int is_ami_flag) {
 static void run_screening_cycle_full(
     const float *ecg_4x5000,
     const float emb_base[ISCHA_STAGE2_EMB_DIM],
-    float st60_mv, float tr_ratio, float jr_ratio, float ts_sec
+    float st_i, float st_ii, float st_v2, float st_v5,
+    float tr_ratio, float jr_ratio, float ts_sec,
+    int patient_has_symptoms
 ) {
     IschaV4ScreenResult res;
     int64_t t0 = esp_timer_get_time();
 
     ischa_full_v4_screen(
         ecg_4x5000, emb_base, &g_st_trend,
-        st60_mv, tr_ratio, jr_ratio, ts_sec,
+        st_v2, tr_ratio, jr_ratio, ts_sec,
         g_buf_a, g_buf_b, g_buf_skip, &res
     );
 
-    int urgent_alert = 0;
+    int confirmed_2of3 = 0;
     if (res.conformal_status == ISCHA_CONFORMAL_AMI) {
-        urgent_alert = temporal_2of3_confirm(1);
+        g_consecutive_retakes = 0;
+        confirmed_2of3 = temporal_2of3_confirm(1);
     } else if (res.conformal_status == ISCHA_CONFORMAL_NORMAL) {
-        urgent_alert = temporal_2of3_confirm(0);
+        g_consecutive_retakes = 0;
+        confirmed_2of3 = temporal_2of3_confirm(0);
+    } else {
+        g_consecutive_retakes++;
     }
 
+    IschaClinicalSafetyDecision safety = ischa_clinical_safety_eval(
+        res.conformal_status, g_consecutive_retakes, patient_has_symptoms,
+        confirmed_2of3, res.culprit_probs[3], ischa_culprit_v4_thresholds[3],
+        st_i, st_ii, st_v2, st_v5
+    );
+
     int64_t dt_ms = (esp_timer_get_time() - t0) / 1000;
-    const char *status_str = (res.conformal_status == ISCHA_CONFORMAL_AMI) ? "AMI" :
-                             (res.conformal_status == ISCHA_CONFORMAL_RETAKE) ? "RETAKE_10S" : "NORMAL";
+    const char *alert_str =
+        (safety.alert_level == ISCHA_ALERT_EMERGENCY_SIREN) ? "EMERGENCY_SIREN_CALL_123" :
+        (safety.alert_level == ISCHA_ALERT_URGENT_EVAL)     ? "URGENT_ER_EVAL_12L_TROPONIN" :
+        (safety.alert_level == ISCHA_ALERT_RETAKE_10S)      ? "RETAKE_10S" :
+                                                              "NO_CLEAR_AMI_TROPONIN_WARN";
 
     ESP_LOGI(
         TAG,
-        "s2_logit=%.3f | base_p=%.3f -> %s | LAD=%.2f RCA=%.2f LCx=%.2f | dST/dt=%.4f (st=%d) | G=%d | 2of3=%d | %lld ms",
-        res.stage2_logit, res.delta_prob, status_str,
+        "s2=%.3f | base_p=%.3f -> %s | LAD=%.2f RCA=%.2f LCx=%.2f | VF_VT_note=%d | diff=%d | recheck=%dm | G=%d | %lld ms",
+        res.stage2_logit, res.delta_prob, alert_str,
         res.culprit_probs[0], res.culprit_probs[2], res.culprit_probs[1],
-        res.triage.dst_dt_mv_per_min, res.triage.trend_state,
-        res.triage.severity_grade, urgent_alert, (long long)dt_ms
+        safety.vf_vt_er_report_note, safety.diff_flag, safety.serial_recheck_min,
+        res.triage.severity_grade, (long long)dt_ms
     );
 }
 
@@ -88,7 +104,7 @@ void app_main(void) {
 
     if (g_buf_a && g_buf_b && g_buf_skip && ecg_buf) {
         /* Smoke-test the full INT8 inference engine end-to-end on boot */
-        run_screening_cycle_full(ecg_buf, emb_base, 0.02f, 0.45f, 0.08f, 0.0f);
+        run_screening_cycle_full(ecg_buf, emb_base, 0.0f, 0.0f, 0.02f, 0.0f, 0.45f, 0.08f, 0.0f, 0);
     } else {
         ESP_LOGE(TAG, "Scratch buffer allocation failed (enable PSRAM in sdkconfig)");
     }

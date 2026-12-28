@@ -80,6 +80,42 @@ def test_dynamic_triage_all_states_and_grades() -> None:
     assert evaluate_dynamic_triage(t, 0.01, 0.4, 0.0, True).severity_grade == GRADE_0_NONE
 
 
+def test_clinical_safety_policy_and_differentials() -> None:
+    from ami_detection.dynamic_triage_v4 import (
+        ALERT_EMERGENCY_SIREN,
+        ALERT_NO_CLEAR_AMI_TROPONIN_WARN,
+        ALERT_RETAKE_10S,
+        ALERT_URGENT_EVAL,
+        DIFF_CONSIDER_PERICARDITIS,
+        DIFF_CONSIDER_POSTERIOR,
+        VIRTUAL_12L_ADVISORY_TAG,
+        evaluate_clinical_safety_policy,
+    )
+
+    # 1. Never reassure "NORMAL" — always warn about Troponin / ECG-silent NSTEMI
+    d0 = evaluate_clinical_safety_policy(0, 0, True, False, 0.80, vf_vt_thr=0.24)
+    assert d0.alert_level == ALERT_NO_CLEAR_AMI_TROPONIN_WARN
+    assert "Troponin" in d0.patient_message_en and "Troponin" in d0.patient_message_ar
+    assert d0.serial_recheck_min == 15
+    assert d0.vf_vt_er_report_note is False  # no standalone VF/VT alarm fatigue
+    assert d0.virtual_12l_tag == VIRTUAL_12L_ADVISORY_TAG
+
+    # 2. First asymptomatic retake -> RETAKE_10S; 2nd retake or symptomatic -> URGENT_EVAL
+    assert evaluate_clinical_safety_policy(1, 1, False, False, 0.10).alert_level == ALERT_RETAKE_10S
+    assert evaluate_clinical_safety_policy(1, 2, False, False, 0.10).alert_level == ALERT_URGENT_EVAL
+    assert evaluate_clinical_safety_policy(1, 1, True, False, 0.10).alert_level == ALERT_URGENT_EVAL
+
+    # 3. Confirmed AMI (2-of-3) -> EMERGENCY_SIREN + silent VF/VT ER note when prob >= thr
+    d_em = evaluate_clinical_safety_policy(2, 0, True, True, 0.65, vf_vt_thr=0.24, st_v2=-0.15)
+    assert d_em.alert_level == ALERT_EMERGENCY_SIREN
+    assert d_em.vf_vt_er_report_note is True
+    assert d_em.diff_flag == DIFF_CONSIDER_POSTERIOR
+
+    # 4. Diffuse STE across all 4 leads -> consider Pericarditis
+    d_p = evaluate_clinical_safety_policy(2, 0, False, False, 0.10, st_i=0.12, st_ii=0.10, st_v2=0.14, st_v5=0.11)
+    assert d_p.diff_flag == DIFF_CONSIDER_PERICARDITIS
+
+
 def test_arrhythmia_rhythm_codes_conf_zero_fix() -> None:
     """PTB-XL stores rhythm codes (AFIB/AFLT/STACH/SBRAD) with conf=0.0 while diagnostic codes carry >=50."""
     df = pd.DataFrame({

@@ -30,6 +30,27 @@ extern "C" {
 #define ISCHA_GRADE_2_ST_ELEV    2  /* Clear ST elevation, no QRS distortion  */
 #define ISCHA_GRADE_3_QRS_DIST   3  /* ST elevation + terminal QRS distortion */
 
+/* Differential / reciprocal clinical flags (heuristic advisory notes) */
+#define ISCHA_DIFF_NONE                  0
+#define ISCHA_DIFF_CONSIDER_POSTERIOR    1  /* Isolated V2 ST depression -> get V7-V9 */
+#define ISCHA_DIFF_CONSIDER_PERICARDITIS 2  /* Diffuse STE in all 4 leads, no recip.  */
+
+/* 3-Tier Clinical Alert Policy (anti-alarm-fatigue + anti-retake-loop) */
+#define ISCHA_ALERT_NO_CLEAR_AMI_TROPONIN_WARN 0  /* Never say "normal/healthy"! */
+#define ISCHA_ALERT_RETAKE_10S                 1  /* Max 2 consecutive retakes   */
+#define ISCHA_ALERT_URGENT_EVAL                2  /* Symptomatic or retake-loop  */
+#define ISCHA_ALERT_EMERGENCY_SIREN            3  /* Conformal AMI + 2-of-3      */
+
+#define ISCHA_MAX_CONSECUTIVE_RETAKES 2
+
+typedef struct {
+    int alert_level;
+    int serial_recheck_min;      /* 15 min suggested if symptoms persist */
+    int vf_vt_er_report_note;    /* Silent ER note only (no separate siren) */
+    int diff_flag;               /* ISCHA_DIFF_* advisory */
+    const char *virtual_12l_tag; /* "VIRTUAL_NOT_FOR_INTERVENTION" */
+} IschaClinicalSafetyDecision;
+
 typedef struct {
     float st60_mv[3];
     float t_sec[3];
@@ -139,6 +160,54 @@ static inline IschaDynamicTriageResult ischa_dynamic_triage_eval(
         res.severity_grade >= ISCHA_GRADE_2_ST_ELEV
     ) ? 1 : 0;
     return res;
+}
+
+/* Heuristic reciprocal / diffuse ST check (Posterior MI & Pericarditis notes). */
+static inline int ischa_differential_eval(float st_i, float st_ii, float st_v2, float st_v5) {
+    if (st_i >= 0.08f && st_ii >= 0.08f && st_v2 >= 0.08f && st_v5 >= 0.08f) {
+        return ISCHA_DIFF_CONSIDER_PERICARDITIS;
+    }
+    float max_other = st_i;
+    if (st_ii > max_other) max_other = st_ii;
+    if (st_v5 > max_other) max_other = st_v5;
+    if (st_v2 <= -0.10f && max_other < 0.10f) {
+        return ISCHA_DIFF_CONSIDER_POSTERIOR;
+    }
+    return ISCHA_DIFF_NONE;
+}
+
+/* 3-Tier Clinical Safety Policy:
+ *   1. No infinite RETAKE loops (max 2, or immediate escalation if symptomatic).
+ *   2. Never reassure "NORMAL" (always warn about ECG-silent NSTEMI / Troponin).
+ *   3. VF/VT is a silent secondary ER report note (prevents alarm fatigue).
+ */
+static inline IschaClinicalSafetyDecision ischa_clinical_safety_eval(
+    int conformal_status,
+    int consecutive_retakes,
+    int patient_has_symptoms,
+    int confirmed_2of3,
+    float vf_vt_prob,
+    float vf_vt_thr,
+    float st_i, float st_ii, float st_v2, float st_v5
+) {
+    IschaClinicalSafetyDecision d;
+    d.diff_flag = ischa_differential_eval(st_i, st_ii, st_v2, st_v5);
+    d.serial_recheck_min = patient_has_symptoms ? 15 : 0;
+    d.virtual_12l_tag = "VIRTUAL_NOT_FOR_INTERVENTION";
+
+    if (conformal_status == 2 && confirmed_2of3) {
+        d.alert_level = ISCHA_ALERT_EMERGENCY_SIREN;
+    } else if ((conformal_status == 1 && (patient_has_symptoms || consecutive_retakes >= ISCHA_MAX_CONSECUTIVE_RETAKES)) ||
+               (conformal_status == 2 && !confirmed_2of3)) {
+        d.alert_level = ISCHA_ALERT_URGENT_EVAL;
+    } else if (conformal_status == 1) {
+        d.alert_level = ISCHA_ALERT_RETAKE_10S;
+    } else {
+        d.alert_level = ISCHA_ALERT_NO_CLEAR_AMI_TROPONIN_WARN;
+    }
+
+    d.vf_vt_er_report_note = (d.alert_level >= ISCHA_ALERT_URGENT_EVAL && vf_vt_prob >= vf_vt_thr) ? 1 : 0;
+    return d;
 }
 
 #ifdef __cplusplus

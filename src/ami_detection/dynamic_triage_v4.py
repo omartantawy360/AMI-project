@@ -30,6 +30,93 @@ TREND_LABELS = {
     TREND_ACUTE_SURGE: "acute_surge",
 }
 
+DIFF_NONE = 0
+DIFF_CONSIDER_POSTERIOR = 1
+DIFF_CONSIDER_PERICARDITIS = 2
+
+ALERT_NO_CLEAR_AMI_TROPONIN_WARN = 0
+ALERT_RETAKE_10S = 1
+ALERT_URGENT_EVAL = 2
+ALERT_EMERGENCY_SIREN = 3
+
+MAX_CONSECUTIVE_RETAKES = 2
+VIRTUAL_12L_ADVISORY_TAG = "VIRTUAL_NOT_FOR_INTERVENTION"
+
+
+@dataclass
+class ClinicalSafetyDecision:
+    alert_level: int
+    serial_recheck_min: int
+    vf_vt_er_report_note: bool
+    diff_flag: int
+    virtual_12l_tag: str
+    patient_message_en: str
+    patient_message_ar: str
+
+
+def evaluate_differential_flag(st_i: float, st_ii: float, st_v2: float, st_v5: float) -> int:
+    """Heuristic reciprocal/diffuse check for Posterior MI and Pericarditis."""
+    if st_i >= 0.08 and st_ii >= 0.08 and st_v2 >= 0.08 and st_v5 >= 0.08:
+        return DIFF_CONSIDER_PERICARDITIS
+    if st_v2 <= -0.10 and max(st_i, st_ii, st_v5) < 0.10:
+        return DIFF_CONSIDER_POSTERIOR
+    return DIFF_NONE
+
+
+def evaluate_clinical_safety_policy(
+    conformal_status: int,
+    consecutive_retakes: int,
+    patient_has_symptoms: bool,
+    confirmed_2of3: bool,
+    vf_vt_prob: float,
+    vf_vt_thr: float = 0.24,
+    st_i: float = 0.0,
+    st_ii: float = 0.0,
+    st_v2: float = 0.0,
+    st_v5: float = 0.0,
+) -> ClinicalSafetyDecision:
+    """3-tier safety policy preventing infinite retakes, false reassurance & alarm fatigue."""
+    diff = evaluate_differential_flag(st_i, st_ii, st_v2, st_v5)
+    serial_min = 15 if patient_has_symptoms else 0
+
+    if conformal_status == 2 and confirmed_2of3:
+        level = ALERT_EMERGENCY_SIREN
+        msg_en = "High-risk acute MI pattern confirmed (2-of-3). Call emergency services (123) immediately."
+        msg_ar = "تم تأكيد نمط جلطة قلبية عالية الخطورة (2 من 3). اتصل بالإسعاف (123) فوراً."
+    elif (conformal_status == 1 and (patient_has_symptoms or consecutive_retakes >= MAX_CONSECUTIVE_RETAKES)) or (
+        conformal_status == 2 and not confirmed_2of3
+    ):
+        level = ALERT_URGENT_EVAL
+        msg_en = "Inconclusive or unconfirmed high-risk reading. Seek urgent ER evaluation (12-Lead + Troponin)."
+        msg_ar = "قراءة غير حاسمة أو غير مؤكدة عالية الخطورة. توجّه للطوارئ فوراً لعمل رسم قلب 12 قطب وتحليل Troponin."
+    elif conformal_status == 1:
+        level = ALERT_RETAKE_10S
+        msg_en = "Hold still for 10 seconds and retake ECG. Do not ignore chest pain."
+        msg_ar = "اثبت 10 ثوانٍ وأعد الفحص. لا تتجاهل أي ألم في الصدر."
+    else:
+        level = ALERT_NO_CLEAR_AMI_TROPONIN_WARN
+        msg_en = (
+            "No clear acute MI pattern on this ECG — this does NOT rule out ECG-silent NSTEMI. "
+            "If you have chest pain or shortness of breath, go to the ER for a Troponin blood test."
+        )
+        msg_ar = (
+            "لا توجد علامات جلطة واضحة في رسم القلب الحالي — هذا لا ينفي NSTEMI الصامتة. "
+            "عند وجود ألم صدر أو ضيق تنفس، توجّه للطوارئ لعمل تحليل Troponin فوراً."
+        )
+
+    # Silent secondary ER note only — never a separate screaming siren (prevents alarm fatigue)
+    vf_vt_note = bool(level >= ALERT_URGENT_EVAL and vf_vt_prob >= vf_vt_thr)
+
+    return ClinicalSafetyDecision(
+        alert_level=level,
+        serial_recheck_min=serial_min,
+        vf_vt_er_report_note=vf_vt_note,
+        diff_flag=diff,
+        virtual_12l_tag=VIRTUAL_12L_ADVISORY_TAG,
+        patient_message_en=msg_en,
+        patient_message_ar=msg_ar,
+    )
+
 
 @dataclass
 class DynamicTriageResult:
