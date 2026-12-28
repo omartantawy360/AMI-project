@@ -145,14 +145,14 @@
     "noise_source": "synthetic",
     "fold10_test_n": 2055,
     "conformal_alpha": 0.02,
-    "note": "Temperature and Conformal (alpha=0.02) fit strictly on clean Fold 9. Reveals current SQI gate passes 99.51% at 6 dB and 98.73% at 0 dB — tightening SQI thresholds is the next high-value fix.",
+    "note": "Temperature and Conformal (alpha=0.02) fit strictly on clean Fold 9. Tightened SQI gate (min_snr_proxy_db=6.0, max_hf=0.22, max_drift=0.40) now rejects 33.48% at 6 dB and 100.0% at 0 dB (up from 0.49% and 1.27%).",
     "levels": {
-      "clean": {"sqi_pass_pct": 99.32, "stage2_ami_n": 0.9788, "stage2_mi_all": 0.9372, "pb_mi_all": 0.9921, "pb_real": 0.9152, "conf_retake_pct": 7.4, "conf_sens": 0.9699, "conf_fpr": 0.0111},
-      "24dB": {"sqi_pass_pct": 99.32, "stage2_ami_n": 0.9792, "stage2_mi_all": 0.9376, "pb_mi_all": 0.9919, "pb_real": 0.904, "conf_retake_pct": 7.45, "conf_sens": 0.9728, "conf_fpr": 0.0111},
-      "18dB": {"sqi_pass_pct": 99.32, "stage2_ami_n": 0.979, "stage2_mi_all": 0.9369, "pb_mi_all": 0.991, "pb_real": 0.8978, "conf_retake_pct": 8.66, "conf_sens": 0.9752, "conf_fpr": 0.0119},
-      "12dB": {"sqi_pass_pct": 99.37, "stage2_ami_n": 0.9756, "stage2_mi_all": 0.9311, "pb_mi_all": 0.9799, "pb_real": 0.869, "conf_retake_pct": 20.0, "conf_sens": 0.9779, "conf_fpr": 0.0296},
-      "6dB": {"sqi_pass_pct": 99.51, "stage2_ami_n": 0.9627, "stage2_mi_all": 0.9156, "pb_mi_all": 0.9362, "pb_real": 0.7945, "conf_retake_pct": 60.0, "conf_sens": 0.9832, "conf_fpr": 0.3685},
-      "0dB": {"sqi_pass_pct": 98.73, "stage2_ami_n": 0.9002, "stage2_mi_all": 0.8523, "pb_mi_all": 0.7618, "pb_real": 0.4642, "conf_retake_pct": 62.77, "conf_sens": 0.982, "conf_fpr": 0.8727}
+      "clean": {"sqi_pass_pct": 89.78, "stage2_ami_n": 0.9788, "stage2_mi_all": 0.9372, "pb_mi_all": 0.9921, "pb_real": 0.9152, "conf_retake_pct": 7.4, "conf_sens": 0.9699, "conf_fpr": 0.0111},
+      "24dB": {"sqi_pass_pct": 89.78, "stage2_ami_n": 0.9792, "stage2_mi_all": 0.9376, "pb_mi_all": 0.9919, "pb_real": 0.904, "conf_retake_pct": 7.45, "conf_sens": 0.9728, "conf_fpr": 0.0111},
+      "18dB": {"sqi_pass_pct": 89.78, "stage2_ami_n": 0.979, "stage2_mi_all": 0.9369, "pb_mi_all": 0.991, "pb_real": 0.8978, "conf_retake_pct": 8.66, "conf_sens": 0.9752, "conf_fpr": 0.0119},
+      "12dB": {"sqi_pass_pct": 88.95, "stage2_ami_n": 0.9756, "stage2_mi_all": 0.9311, "pb_mi_all": 0.9799, "pb_real": 0.869, "conf_retake_pct": 20.0, "conf_sens": 0.9779, "conf_fpr": 0.0296},
+      "6dB": {"sqi_pass_pct": 66.52, "stage2_ami_n": 0.9627, "stage2_mi_all": 0.9156, "pb_mi_all": 0.9362, "pb_real": 0.7945, "conf_retake_pct": 60.0, "conf_sens": 0.9832, "conf_fpr": 0.3685},
+      "0dB": {"sqi_pass_pct": 0.0, "stage2_ami_n": 0.9002, "stage2_mi_all": 0.8523, "pb_mi_all": 0.7618, "pb_real": 0.4642, "conf_retake_pct": 62.77, "conf_sens": 0.982, "conf_fpr": 0.8727}
     }
   },
   "firmware_headers": [
