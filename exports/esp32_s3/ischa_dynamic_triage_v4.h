@@ -43,6 +43,12 @@ extern "C" {
 
 #define ISCHA_MAX_CONSECUTIVE_RETAKES 2
 
+/* OMI Equivalents (heuristic research screen for non-classic STEMI patterns) */
+#define ISCHA_OMI_EQ_NONE      0
+#define ISCHA_OMI_EQ_SGARBOSSA 1  /* Smith-Modified Sgarbossa (LBBB / QRS >= 120 ms) */
+#define ISCHA_OMI_EQ_DE_WINTER 2  /* Upsloping V2 STD + tall symmetric T-wave        */
+#define ISCHA_OMI_EQ_WELLENS   3  /* Deep V2 T-wave inversion, near-isoelectric ST  */
+
 typedef struct {
     int alert_level;
     int serial_recheck_min;      /* 15 min suggested if symptoms persist */
@@ -208,6 +214,47 @@ static inline IschaClinicalSafetyDecision ischa_clinical_safety_eval(
 
     d.vf_vt_er_report_note = (d.alert_level >= ISCHA_ALERT_URGENT_EVAL && vf_vt_prob >= vf_vt_thr) ? 1 : 0;
     return d;
+}
+
+/* Heuristic OMI-equivalent screening on single-lead/median-beat features.
+ * Complementary advisory only — does NOT replace 12-lead ECG or clinician review.
+ */
+static inline int ischa_omi_equivalent_eval(
+    int qrs_ms,
+    float st_j_mv,
+    float st60_mv,
+    float r_amp_mv,
+    float s_amp_mv,
+    float t_amp_mv,
+    int is_v2
+) {
+    /* 1. Smith-Modified Sgarbossa (wide QRS / LBBB >= 120 ms) */
+    if (qrs_ms >= 120) {
+        float abs_s = fabsf(s_amp_mv);
+        if (r_amp_mv > abs_s && st_j_mv >= 0.10f) {
+            return ISCHA_OMI_EQ_SGARBOSSA;
+        }
+        if (is_v2 && s_amp_mv < -0.10f && st_j_mv <= -0.10f) {
+            return ISCHA_OMI_EQ_SGARBOSSA;
+        }
+        if (s_amp_mv <= -0.20f && (st_j_mv / abs_s) >= 0.25f) {
+            return ISCHA_OMI_EQ_SGARBOSSA;
+        }
+    }
+
+    /* 2. De Winter pattern (precordial V2) */
+    if (is_v2 && st_j_mv <= -0.10f && st60_mv > st_j_mv && t_amp_mv >= 0.40f) {
+        if (r_amp_mv <= 0.05f || (t_amp_mv / r_amp_mv) >= 1.0f) {
+            return ISCHA_OMI_EQ_DE_WINTER;
+        }
+    }
+
+    /* 3. Wellens' pattern (precordial V2, narrow QRS) */
+    if (is_v2 && qrs_ms < 120 && t_amp_mv <= -0.20f && fabsf(st60_mv) < 0.15f) {
+        return ISCHA_OMI_EQ_WELLENS;
+    }
+
+    return ISCHA_OMI_EQ_NONE;
 }
 
 #ifdef __cplusplus

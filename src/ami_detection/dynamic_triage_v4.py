@@ -42,6 +42,18 @@ ALERT_EMERGENCY_SIREN = 3
 MAX_CONSECUTIVE_RETAKES = 2
 VIRTUAL_12L_ADVISORY_TAG = "VIRTUAL_NOT_FOR_INTERVENTION"
 
+OMI_EQ_NONE = 0
+OMI_EQ_SGARBOSSA = 1
+OMI_EQ_DE_WINTER = 2
+OMI_EQ_WELLENS = 3
+
+OMI_EQ_LABELS = {
+    OMI_EQ_NONE: "none",
+    OMI_EQ_SGARBOSSA: "smith_modified_sgarbossa",
+    OMI_EQ_DE_WINTER: "de_winter",
+    OMI_EQ_WELLENS: "wellens",
+}
+
 
 @dataclass
 class ClinicalSafetyDecision:
@@ -187,6 +199,60 @@ def evaluate_dynamic_triage(
         dst_dt_mv_per_min=round(slope, 5),
         severity_grade=grade,
         escalation_boost=(trend_state >= TREND_EVOLVING or grade >= GRADE_2_ST_ELEV),
+    )
+
+
+def evaluate_omi_equivalent(
+    qrs_ms: int,
+    st_j_mv: float,
+    st60_mv: float,
+    r_amp_mv: float,
+    s_amp_mv: float,
+    t_amp_mv: float,
+    is_v2: bool = True,
+) -> Tuple[int, str, str, str]:
+    """Mirror of C99 `ischa_omi_equivalent_eval` for OMI-equivalent screening.
+
+    Returns ``(code, label, advisory_en, advisory_ar)``.
+    """
+    # 1. Smith-Modified Sgarbossa (wide QRS / LBBB >= 120 ms)
+    if qrs_ms >= 120:
+        abs_s = abs(s_amp_mv)
+        concordant_ste = r_amp_mv > abs_s and st_j_mv >= 0.10
+        concordant_std = is_v2 and s_amp_mv < -0.10 and st_j_mv <= -0.10
+        excessive_disc = s_amp_mv <= -0.20 and (st_j_mv / abs_s) >= 0.25
+        if concordant_ste or concordant_std or excessive_disc:
+            return (
+                OMI_EQ_SGARBOSSA,
+                OMI_EQ_LABELS[OMI_EQ_SGARBOSSA],
+                "Wide-QRS OMI equivalent (Smith-Modified Sgarbossa pattern). Urgent 12-lead ECG & ER evaluation required.",
+                "نمط مكافئ لانسداد شرياني مع QRS عريض (Smith-Modified Sgarbossa). مطلوب رسم قلب 12 قطب وتقييم طوارئ فوري.",
+            )
+
+    # 2. De Winter pattern (precordial V2)
+    if is_v2 and st_j_mv <= -0.10 and st60_mv > st_j_mv and t_amp_mv >= 0.40:
+        if r_amp_mv <= 0.05 or (t_amp_mv / r_amp_mv) >= 1.0:
+            return (
+                OMI_EQ_DE_WINTER,
+                OMI_EQ_LABELS[OMI_EQ_DE_WINTER],
+                "De Winter-like pattern (upsloping V2 ST depression + tall T-wave; LAD OMI equivalent). Urgent ER evaluation.",
+                "نمط مشابه لـ De Winter (انخفاض ST صاعد في V2 مع موجة T عالية — مكافئ لانسداد LAD). توجّه للطوارئ فوراً.",
+            )
+
+    # 3. Wellens' pattern (precordial V2, narrow QRS)
+    if is_v2 and qrs_ms < 120 and t_amp_mv <= -0.20 and abs(st60_mv) < 0.15:
+        return (
+            OMI_EQ_WELLENS,
+            OMI_EQ_LABELS[OMI_EQ_WELLENS],
+            "Wellens'-like pattern (deep V2 T-wave inversion, near-isoelectric ST; critical LAD risk). Avoid stress test; seek urgent ER evaluation.",
+            "نمط مشابه لـ Wellens (انقلاب عميق لموجة T في V2 مع ST شبه مستوٍ — خطر حرج في LAD). تجنب اختبار المجهود وتوجّه للطوارئ.",
+        )
+
+    return (
+        OMI_EQ_NONE,
+        OMI_EQ_LABELS[OMI_EQ_NONE],
+        "No heuristic OMI-equivalent pattern triggered.",
+        "لا يوجد نمط مكافئ OMI ظاهر بالقواعد الاسترشادية.",
     )
 
 
