@@ -121,3 +121,20 @@ def test_load_nstdb_falls_back_to_synthetic() -> None:
     )
     assert src == "synthetic"
     assert noise.shape == (4, 1000)
+
+
+def test_sqi_tightened_gate_accepts_clean_and_rejects_heavy_noise() -> None:
+    from ami_detection.sqi import assess_signal_quality
+
+    rng = np.random.default_rng(99)
+    t = np.arange(2500, dtype=np.float32) / 500.0
+    clean = np.stack([np.sin(2.0 * np.pi * 1.2 * t) for _ in range(4)], axis=0).astype(np.float32)
+    clean_res = assess_signal_quality(clean, fs=500)
+    assert clean_res["is_acceptable"] is True
+    assert "min_snr_proxy_db" in clean_res["metrics"]
+
+    heavy_emg = synthesize_dry_electrode_noise(clean.shape, fs=500.0, mode="ma", rng=rng)
+    noisy = inject_noise_at_snr(clean, heavy_emg, snr_db=0.0)
+    noisy_res = assess_signal_quality(noisy, fs=500)
+    assert noisy_res["is_acceptable"] is False
+    assert len(noisy_res["reasons"]) >= 1

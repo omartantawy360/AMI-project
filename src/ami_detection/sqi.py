@@ -20,8 +20,9 @@ def assess_signal_quality(
     fs: int = 100,
     min_std: float = 1e-4,
     max_clip_ratio: float = 0.15,
-    max_hf_ratio: float = 0.35,
-    max_drift_ratio: float = 0.55,
+    max_hf_ratio: float = 0.22,
+    max_drift_ratio: float = 0.40,
+    min_snr_proxy_db: float = 6.0,
 ) -> Dict[str, Any]:
     """Assess single- or multi-lead ECG quality before edge inference.
 
@@ -30,8 +31,9 @@ def assess_signal_quality(
         fs: Sampling frequency in Hz (default 100 Hz).
         min_std: Minimum per-channel standard deviation to reject flatlines.
         max_clip_ratio: Maximum fraction of samples pinned near min/max rail.
-        max_hf_ratio: Maximum ratio of high-frequency (>25 Hz) power to total power.
+        max_hf_ratio: Maximum ratio of high-frequency (>=20 Hz) power to total power.
         max_drift_ratio: Maximum ratio of sub-0.5 Hz baseline drift power to total power.
+        min_snr_proxy_db: Minimum in-band (0.5-40 Hz) vs out-of-band power ratio in dB.
 
     Returns:
         Dictionary with `is_acceptable`, `sqi_score` in [0, 1], `reasons`, and `metrics`.
@@ -64,6 +66,7 @@ def assess_signal_quality(
     clip_ratios = []
     hf_ratios = []
     drift_ratios = []
+    snr_proxies_db = []
     for ch in arr:
         c_min, c_max = float(np.min(ch)), float(np.max(ch))
         span = c_max - c_min
@@ -79,14 +82,19 @@ def assess_signal_quality(
         total_power = float(np.trapezoid(psd, freqs)) + 1e-12
         hf_mask = freqs >= 20.0
         drift_mask = freqs <= 0.5
+        inband_mask = (freqs > 0.5) & (freqs <= min(40.0, 0.5 * fs))
         hf_power = float(np.trapezoid(psd[hf_mask], freqs[hf_mask])) if np.any(hf_mask) else 0.0
         drift_power = float(np.trapezoid(psd[drift_mask], freqs[drift_mask])) if np.any(drift_mask) else 0.0
+        inband_power = float(np.trapezoid(psd[inband_mask], freqs[inband_mask])) if np.any(inband_mask) else 0.0
+        oob_power = max(1e-12, total_power - inband_power)
         hf_ratios.append(hf_power / total_power)
         drift_ratios.append(drift_power / total_power)
+        snr_proxies_db.append(float(10.0 * np.log10(max(1e-12, inband_power) / oob_power)))
 
     worst_clip = float(np.max(clip_ratios))
     worst_hf = float(np.max(hf_ratios))
     worst_drift = float(np.max(drift_ratios))
+    worst_snr_proxy = float(np.min(snr_proxies_db))
 
     if worst_clip > max_clip_ratio:
         reasons.append("rail_clipping")
@@ -94,13 +102,16 @@ def assess_signal_quality(
         reasons.append("high_frequency_emg_noise")
     if worst_drift > max_drift_ratio:
         reasons.append("severe_baseline_drift")
+    if worst_snr_proxy < min_snr_proxy_db:
+        reasons.append("low_inband_snr")
 
     # Continuous SQI score in [0, 1]
     penalties = (
         (0.5 if min_channel_std < min_std else 0.0)
         + min(0.4, max(0.0, worst_clip - 0.02) * 2.0)
-        + min(0.4, max(0.0, worst_hf - 0.15) * 1.2)
-        + min(0.3, max(0.0, worst_drift - 0.35) * 0.8)
+        + min(0.4, max(0.0, worst_hf - 0.12) * 1.6)
+        + min(0.3, max(0.0, worst_drift - 0.25) * 1.0)
+        + min(0.4, max(0.0, min_snr_proxy_db - worst_snr_proxy) * 0.08)
     )
     sqi_score = float(np.clip(1.0 - penalties, 0.0, 1.0))
 
@@ -113,6 +124,7 @@ def assess_signal_quality(
             "max_clip_ratio": round(worst_clip, 4),
             "max_hf_power_ratio": round(worst_hf, 4),
             "max_drift_power_ratio": round(worst_drift, 4),
+            "min_snr_proxy_db": round(worst_snr_proxy, 2),
         },
     }
 
