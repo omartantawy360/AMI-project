@@ -55,7 +55,7 @@ from scripts.train_mega_ensemble_v2 import _build_subset_masks, _resolve_ptbxl_w
 STUDENT_NAME = "edge_student_v4_I_II_V2_V5_500hz_best.pt"
 DELTA_NAME = "personal_baseline_delta_v3_best.pt"
 DEFAULT_THRESHOLDS = [0.14, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75]
-DEFAULT_ALPHAS = [0.05, 0.08]
+DEFAULT_ALPHAS = [0.01, 0.02, 0.03, 0.05, 0.08]
 
 
 def _resolve_checkpoints(
