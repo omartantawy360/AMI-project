@@ -173,7 +173,7 @@
     "culprit_lcx_auroc_int8": 0.7414,
     "culprit_vf_vt_auroc_int8": 0.7166,
     "arrhythmia_coscreen_header": "exports\\esp32_s3\\ischa_arrhythmia_coscreen_v4_int8.h",
-    "arrhythmia_conduction_auroc_int8": 0.8683,
+    "arrhythmia_conduction_auroc_int8": 0.8692,
     "virtual_12lead_mean_precordial_r": 0.9475,
     "conformal_source": "personal_baseline_original_v4",
     "conformal_alpha": 0.02,
@@ -181,6 +181,10 @@
     "conformal_stage2_standalone_p_low": 0.2861,
     "conformal_stage2_standalone_p_high": 0.5794,
     "dynamic_triage_header": "exports\\esp32_s3\\ischa_dynamic_triage_v4.h",
-    "metrics_manifest_version": "4.1-conformal002"
+    "metrics_manifest_version": "4.1-conformal002",
+    "arrhythmia_macro_auroc_int8": 0.923,
+    "arrhythmia_afib_auroc_int8": 0.9274,
+    "arrhythmia_tachy_auroc_int8": 0.9689,
+    "arrhythmia_brady_auroc_int8": 0.9263
   }
 }

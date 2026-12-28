@@ -85,6 +85,13 @@ def cmd_write(m: dict) -> int:
     cm["conformal_stage2_standalone_p_low"] = m["conformal_stage2_standalone"]["p_low"]
     cm["conformal_stage2_standalone_p_high"] = m["conformal_stage2_standalone"]["p_high"]
     cm["dynamic_triage_header"] = "exports\\esp32_s3\\ischa_dynamic_triage_v4.h"
+    arr = m.get("arrhythmia_coscreen_v4", {})
+    if "macro_auroc_int8" in arr:
+        cm["arrhythmia_macro_auroc_int8"] = arr["macro_auroc_int8"]
+        cm["arrhythmia_afib_auroc_int8"] = arr["afib_aflt"]["auroc_int8"]
+        cm["arrhythmia_tachy_auroc_int8"] = arr["tachy"]["auroc_int8"]
+        cm["arrhythmia_brady_auroc_int8"] = arr["brady"]["auroc_int8"]
+        cm["arrhythmia_conduction_auroc_int8"] = arr["conduction"]["auroc_int8"]
     cm["metrics_manifest_version"] = m["version"]
     FW_MANIFEST.write_text(json.dumps(fw, indent=2) + "\n", encoding="utf-8")
     print(f"[WRITE] Synced {FW_MANIFEST.relative_to(ROOT_DIR)}")
@@ -119,6 +126,9 @@ def cmd_check(m: dict) -> int:
         ("conformal_ami_vs_norm_selective_fpr", an["fpr"]),
         ("conformal_ami_vs_norm_selective_sens", an["sens"]),
         ("multimodal_stemi_recall_at_035", m["multimodal_v4"]["stemi_recall"]),
+        ("arrhythmia_macro_auroc_int8", m["arrhythmia_coscreen_v4"]["macro_auroc_int8"]),
+        ("arrhythmia_afib_auroc_int8", m["arrhythmia_coscreen_v4"]["afib_aflt"]["auroc_int8"]),
+        ("arrhythmia_conduction_auroc_int8", m["arrhythmia_coscreen_v4"]["conduction"]["auroc_int8"]),
     ]:
         got = cm.get(key)
         if got is None or abs(float(got) - float(exp)) > 1e-6:
@@ -130,6 +140,8 @@ def cmd_check(m: dict) -> int:
         errors.append(f"{HERO_TSX.name}: missing active FPR {fpr_pct}")
     if "0.948" not in hero_txt:
         errors.append(f"{HERO_TSX.name}: missing Virtual 12-Lead r=0.948")
+    if "0.927" not in hero_txt and "92.7%" not in hero_txt:
+        errors.append(f"{HERO_TSX.name}: missing AFib 0.927 / 92.7%")
 
     # 4. Check presentation.html
     pres_txt = PRES_HTML.read_text(encoding="utf-8")
@@ -137,6 +149,8 @@ def cmd_check(m: dict) -> int:
         errors.append(f"{PRES_HTML.name}: missing active FPR {fpr_pct}")
     if stemi_pct not in pres_txt:
         errors.append(f"{PRES_HTML.name}: missing STEMI recall {stemi_pct}")
+    if "0.927" not in pres_txt and "92.7%" not in pres_txt:
+        errors.append(f"{PRES_HTML.name}: missing AFib 0.927 / 92.7%")
 
     if errors:
         print("[FAIL] Manifest drift detected:", file=sys.stderr)
