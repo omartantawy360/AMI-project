@@ -255,7 +255,7 @@ def run_sweep(args: argparse.Namespace) -> Dict[str, Any]:
         else:
             fs = ckpt_fs
             seq_len = 10 * fs
-            ptbxl_dir = Path(args.ptbxl_dir) if args.ptbxl_dir else Path(_resolve_ptbxl_with_kagglehub())
+            ptbxl_dir = Path(_resolve_ptbxl_with_kagglehub(args.ptbxl_dir))
             df_meta, scp_df = load_ptbxl_metadata(ptbxl_dir)
             df_meta = map_diagnostic_labels(df_meta, scp_df, task="mi_vs_all")
             _, va_df, te_df = get_patient_splits(df_meta, train_folds=list(range(1, 9)), val_folds=[9], test_folds=[10])
