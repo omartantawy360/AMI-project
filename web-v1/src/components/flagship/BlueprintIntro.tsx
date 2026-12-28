@@ -75,7 +75,7 @@ export default function BlueprintIntro() {
 
             {/* Bottom Status Line */}
             <div className="w-full max-w-[1440px] flex items-center justify-between font-mono text-[10px] tracking-[0.18em] text-white/40 tabular-nums">
-              <span>ESP32-S3 INT8 • 589 KB • 500 HZ ZERO-PHASE</span>
+              <span>ESP32-S3 INT8 • 324 KB • 500 HZ ZERO-PHASE</span>
               <span id="intro-pct" className="text-vermilion font-semibold">00%</span>
             </div>
           </div>

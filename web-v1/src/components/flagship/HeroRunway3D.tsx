@@ -44,14 +44,14 @@ export default function HeroRunway3D() {
                 <div className="lg:col-span-5 space-y-4">
                   <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-mint font-semibold" data-i18n="b2_tag">STAGE 01 // 30s WRIST SCAN</div>
                   <h2 className="font-bold text-3xl sm:text-5xl display-track leading-[1.03] text-white" data-i18n="b2_title">
-                    30s Wrist Scan — 80.2% resolved instantly on Lead I.
+                    30s Wrist Scan — 54.8% resolved instantly on Lead I.
                   </h2>
                   <p className="text-sm text-white/65 leading-relaxed max-w-md" data-i18n="b2_desc">
                     Touching the brushed 316L stainless-steel bezel completes Lead I, filtered through a Zero-Phase 0.5–40 Hz Butterworth pipeline &amp; SQI Gate.
                   </p>
                   <div className="flex flex-wrap gap-2 pt-2 font-mono text-[10.5px]" dir="ltr">
                     <span className="px-3 py-1.5 rounded-full bg-white/8 border border-white/15">316L DRY BEZEL</span>
-                    <span className="px-3 py-1.5 rounded-full bg-mint/15 border border-mint/35 text-mint">80.2% INSTANT CLEAR</span>
+                    <span className="px-3 py-1.5 rounded-full bg-mint/15 border border-mint/35 text-mint">54.8% INSTANT CLEAR</span>
                   </div>
                 </div>
               </div>
@@ -66,7 +66,7 @@ export default function HeroRunway3D() {
                     180° Flip to Bare-Skin V2 Contact.
                   </h2>
                   <p className="text-sm text-white/65 leading-relaxed max-w-md" data-i18n="b3_desc">
-                    Only ambiguous gray-zone scans (19.8%) vibrate and prompt bare chest placement, unlocking 3-Lead (I, II, V2) anterior &amp; inferior AMI coverage.
+                    Only ambiguous gray-zone scans (45.2%) vibrate and prompt bare chest placement, unlocking 4-Lead (I, II, V2, V5) anterior &amp; inferior AMI coverage.
                   </p>
                   <div className="grid grid-cols-2 gap-2.5 pt-2 font-mono text-[10.5px]" dir="ltr">
                     <div className="p-3 rounded-xl bg-black/50 border border-vermilion/35 backdrop-blur-md">

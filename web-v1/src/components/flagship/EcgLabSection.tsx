@@ -5,7 +5,7 @@ export default function EcgLabSection() {
 
             <div className="lg:col-span-5 space-y-6">
               <div>
-                <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-vermilion mb-2">04 / LIVE 3-LEAD ECG &amp; SQI GATE LAB</div>
+                <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-vermilion mb-2">04 / LIVE 4-LEAD ECG &amp; SQI GATE LAB</div>
                 <h2 className="font-bold text-3xl sm:text-5xl display-track leading-[1.02]">
                   Zero-Phase Fidelity.<br />Offline Safety Gates.
                 </h2>
@@ -41,10 +41,10 @@ export default function EcgLabSection() {
                     <span className="w-2.5 h-2.5 rounded-full bg-vermilion/90"></span>
                     <span className="w-2.5 h-2.5 rounded-full bg-amber-400/90"></span>
                     <span className="w-2.5 h-2.5 rounded-full bg-mint/90"></span>
-                    <span id="ecg-ap-url" className="ml-2 text-white/55">http://192.168.4.1 — ischa Local Clinician Wi-Fi AP</span>
+                    <span id="ecg-ap-url" className="ml-2 text-white/55">http://ER Handoff QR — ischa Local Clinician Wi-Fi AP</span>
                   </div>
                   <button type="button" id="btn-ap-theme" className="px-2.5 py-1 rounded-full border border-white/15 bg-white/10 hover:bg-vermilion hover:border-vermilion text-white text-[10px] font-semibold transition-colors">
-                    192.168.4.1 PAPER VIEW ↗
+                    ER Handoff QR PAPER VIEW ↗
                   </button>
                 </div>
 

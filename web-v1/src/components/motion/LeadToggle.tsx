@@ -3,13 +3,13 @@ import { motion } from 'framer-motion';
 import { useLanguage } from '../../i18n/LanguageContext';
 import LeadMorph from './LeadMorph';
 
-/** 45-degree vector toggle: 1-Lead Wrist vs 3-Lead Chest (I, II, V2). */
+/** 45-degree vector toggle: 1-Lead Wrist vs 4-Lead Chest (I, II, V2, V5). */
 export default function LeadToggle({ className = '' }: { className?: string }) {
   const { t } = useLanguage();
   const [leads, setLeads] = useState<1 | 3>(1);
   const opts: { v: 1 | 3; label: string }[] = [
     { v: 1, label: t('1-Lead Wrist', 'قناة واحدة · المعصم') },
-    { v: 3, label: t('3-Lead Chest (I, II, V2)', '3 قنوات · الصدر (I, II, V2)') },
+    { v: 3, label: t('4-Lead Chest (I, II, V2, V5)', '4 قنوات · الصدر (I, II, V2, V5)') },
   ];
   return (
     <div className={`flex items-center gap-5 ${className}`}>

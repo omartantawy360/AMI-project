@@ -111,7 +111,7 @@ export default function TimeIsMuscleSection() {
                     </p>
                     <div className="flex flex-wrap items-center gap-3 pt-2" dir="ltr">
                       <button type="button" id="tim-radar-toggle" className="px-5 py-2.5 rounded-full bg-vermilion hover:bg-white hover:text-ink text-white font-mono text-[11px] font-semibold transition-all shadow-[0_10px_30px_rgba(255,59,48,0.35)]">
-                        UNLOCK ISCHA 3-LEAD COVERAGE →
+                        UNLOCK ISCHA 4-LEAD COVERAGE →
                       </button>
                       <span id="tim-radar-status" className="font-mono text-[10.5px] text-white/50">LEAD I ONLY (BLIND TO V2 / II)</span>
                     </div>

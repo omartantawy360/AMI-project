@@ -130,7 +130,7 @@ export default function EscalationSimulator() {
                       <div className="flex tabular-clinical text-[10.5px] text-[#8E939D] mt-2">
                         <span className="basis-[50%]">{t('SAFE', 'آمن')}</span>
                         <span className={`basis-[30%] ${ambiguous ? 'text-amber-700 font-semibold' : ''}`}>
-                          {t('AMBIGUOUS 19.8%', 'غامض 19.8%')}
+                          {t('AMBIGUOUS 45.2%', 'غامض 45.2%')}
                         </span>
                         <span className="basis-[20%]">{t('CRITICAL', 'حرج')}</span>
                       </div>
@@ -229,7 +229,7 @@ export default function EscalationSimulator() {
                     <div className="tabular-clinical text-[11px] uppercase tracking-[0.18em] text-[#10B981] mb-4">
                       {t('On-device inference latency', 'زمن الاستدلال على الجهاز')}
                     </div>
-                    <div className="font-display font-bold tracking-[-0.05em] leading-none text-[clamp(3.4rem,13vw,10rem)]">10.33 ms</div>
+                    <div className="font-display font-bold tracking-[-0.05em] leading-none text-[clamp(3.4rem,13vw,10rem)]">INT8 offline</div>
                     <div className="inline-block mt-6 border border-white/25 px-4 py-2 tabular-clinical text-[12px] tracking-[0.08em]">
                       ESP32-S3 · Offline INT8
                     </div>
@@ -246,7 +246,7 @@ export default function EscalationSimulator() {
                       {t('Clinical validation', 'التحقق السريري')}
                     </div>
                     <div className="font-display font-bold tracking-[-0.05em] leading-none text-[clamp(2.6rem,10vw,8rem)]">
-                      98.39% <span className="text-[#8E939D]">AUROC</span>
+                      97.86% <span className="text-[#8E939D]">AUROC</span>
                     </div>
                     <div className="inline-block mt-6 border border-[#10B981] text-[#10B981] px-4 py-2 tabular-clinical text-[12px] tracking-[0.08em]">
                       {t('Zero Cloud / Zero Phone Required', 'بدون سحابة / بدون هاتف')}

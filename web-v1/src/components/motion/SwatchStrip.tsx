@@ -32,8 +32,8 @@ const SWATCHES = [
     name: { en: 'Obsidian Carbon', ar: 'كربون أسود' },
     role: { en: '24/7 Silent Guard', ar: 'حارس صامت على مدار الساعة' },
     body: {
-      en: 'The OLED surface and the always-on guard: 500 Hz sensing and a 589 KB INT8 model running offline on the ESP32-S3.',
-      ar: 'شاشة OLED والحارس الدائم: استشعار 500 هرتز ونموذج INT8 بحجم 589 KB يعمل بدون إنترنت على ESP32-S3.',
+      en: 'The OLED surface and the always-on guard: 500 Hz sensing and a 324 KB INT8 model running offline on the ESP32-S3.',
+      ar: 'شاشة OLED والحارس الدائم: استشعار 500 هرتز ونموذج INT8 بحجم 324 KB يعمل بدون إنترنت على ESP32-S3.',
     },
   },
   {
@@ -43,8 +43,8 @@ const SWATCHES = [
     name: { en: 'Sterile Surface', ar: 'سطح معقم' },
     role: { en: 'Clinical ECG Paper', ar: 'ورق تخطيط القلب السريري' },
     body: {
-      en: 'The clinician view: a local Wi-Fi portal at 192.168.4.1 shows the 3-lead strips and the signal-quality verdict, with no cloud involved.',
-      ar: 'واجهة الطبيب: بوابة Wi-Fi محلية على 192.168.4.1 تعرض شرائط القنوات الثلاث وحكم جودة الإشارة بدون أي سحابة.',
+      en: 'The clinician view: a local Wi-Fi portal at ER Handoff QR shows the 4-lead strips and the signal-quality verdict, with no cloud involved.',
+      ar: 'واجهة الطبيب: بوابة Wi-Fi محلية على ER Handoff QR تعرض شرائط القنوات الثلاث وحكم جودة الإشارة بدون أي سحابة.',
     },
   },
 ];

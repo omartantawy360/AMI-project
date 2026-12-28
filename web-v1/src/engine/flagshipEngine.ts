@@ -4,7 +4,7 @@
  * Modular interactive engine for the ischa flagship experience:
  * Blueprint Intro, Adaptive Navbar, WebGL2 Arterial Horizon, Three.js 3D Bracelet,
  * 360vh Time-is-Muscle Simulator, 3D Clinical Folders, Viscous Liquid X-Ray,
- * Catmull-Rom Protocol + Lanyard Physics, Live 3-Lead ECG Lab, Benchmarks,
+ * Catmull-Rom Protocol + Lanyard Physics, Live 4-Lead ECG Lab, Benchmarks,
  * Design System Accordion, Monumental Footer Spring Capsules, and EN/AR i18n.
  */
 
@@ -408,8 +408,8 @@ export function bootFlagshipEngine(): void {
           radarBtn.addEventListener('click', () => {
             unlocked3Lead = !unlocked3Lead;
             if (unlocked3Lead) {
-              radarBtn.textContent = '3-LEAD COVERAGE ACTIVE ✓';
-              if (radarStatus) radarStatus.textContent = 'LEADS I + II + V2 LOCKED (98.39% AUROC)';
+              radarBtn.textContent = '4-LEAD COVERAGE ACTIVE ✓';
+              if (radarStatus) radarStatus.textContent = 'LEADS I + II + V2 + V5 LOCKED (97.86% AUROC)';
               [radarV2, radarL2].forEach((p) => {
                 if (!p) return;
                 p.setAttribute('fill', 'rgba(16,185,129,0.24)');
@@ -419,7 +419,7 @@ export function bootFlagshipEngine(): void {
               if (radarV2Lbl) { radarV2Lbl.textContent = 'V2 LOCKED'; radarV2Lbl.setAttribute('fill', '#10B981'); }
               if (radarL2Lbl) { radarL2Lbl.textContent = 'II LOCKED'; radarL2Lbl.setAttribute('fill', '#10B981'); }
             } else {
-              radarBtn.textContent = 'UNLOCK ISCHA 3-LEAD COVERAGE →';
+              radarBtn.textContent = 'UNLOCK ISCHA 4-LEAD COVERAGE →';
               if (radarStatus) radarStatus.textContent = 'LEAD I ONLY (BLIND TO V2 / II)';
               [radarV2, radarL2].forEach((p) => {
                 if (!p) return;
@@ -477,7 +477,7 @@ export function bootFlagshipEngine(): void {
               : `ΔST: +${stMv.toFixed(2)} mV • ISOELECTRIC`;
             caliperEl.style.color = stMv >= 0.15 ? '#FF3B30' : '#10B981';
           }
-          if (terrEl) terrEl.textContent = unlocked3Lead ? 'LEAD I + II + V2' : (mins >= 20 ? 'ANTERIOR V2' : 'LEAD I');
+          if (terrEl) terrEl.textContent = unlocked3Lead ? 'LEADS I + II + V2 + V5' : (mins >= 20 ? 'ANTERIOR V2' : 'LEAD I');
           if (alertEl) alertEl.textContent = mins >= 20 ? 'ESCALATE TO V2 CHEST' : 'STANDBY';
           if (progFill) progFill.style.height = `${clamp(8 + progress * 92, 8, 100)}%`;
 
@@ -592,8 +592,8 @@ export function bootFlagshipEngine(): void {
           {
             badge: 'DOSSIER 04 // ISCHA OFFLINE EDGE-AI',
             bar: '#10B981',
-            text: 'ischa achieves 98.39% AUROC on PTB-XL Fold 10 and 93.48% sensitivity on external PTBDB using a 589 KB INT8 model running locally in 10.33 ms on ESP32-S3.',
-            chips: ['98.39% AUROC', '10.33 ms INT8', '$45–$65 Target'],
+            text: 'ischa achieves 97.86% AUROC on PTB-XL Fold 10 and 95.24% STEMI recall on external ACS/OMI DSA using a 324 KB INT8 model running locally offline on ESP32-S3.',
+            chips: ['97.86% AUROC', '324 KB INT8', '$45–$65 Target'],
           },
         ];
 
@@ -761,7 +761,7 @@ export function bootFlagshipEngine(): void {
           ctx.fillStyle = 'rgba(255,255,255,0.06)';
           ctx.font = `700 ${Math.round(54 * dpr)}px "Space Grotesk", sans-serif`;
           ctx.textAlign = 'center';
-          ctx.fillText('WIPE THE GLASS TO REVEAL 3-LEAD TRUTH', w / 2, h / 2 - 12 * dpr);
+          ctx.fillText('WIPE THE GLASS TO REVEAL 4-LEAD TRUTH', w / 2, h / 2 - 12 * dpr);
           ctx.fillStyle = 'rgba(255,59,48,0.75)';
           ctx.font = `600 ${Math.round(13 * dpr)}px "JetBrains Mono", monospace`;
           ctx.fillText('SINGLE-LEAD WRIST WATCHES MISS ~29–36% OF HEART ATTACKS', w / 2, h / 2 + 28 * dpr);
@@ -1053,7 +1053,7 @@ export function bootFlagshipEngine(): void {
       }
 
       /* =========================================================
-         8. SECTION 5: LIVE 3-LEAD ECG & IMU MOTION GATE LAB
+         8. SECTION 5: LIVE 4-LEAD ECG & IMU MOTION GATE LAB
       ========================================================== */
       function initEcgLab() {
         const sec = document.getElementById('ecglab');
@@ -1134,7 +1134,7 @@ export function bootFlagshipEngine(): void {
             const l2 = document.getElementById('lbl-lead2');
             const ls = document.getElementById('lbl-shake');
             [l1, l2, ls].forEach((el) => { if (el) el.style.color = paperView ? 'rgba(11,15,23,0.55)' : 'rgba(255,255,255,0.45)'; });
-            apBtn.textContent = paperView ? 'DARK TELEMETRY VIEW ↗' : '192.168.4.1 PAPER VIEW ↗';
+            apBtn.textContent = paperView ? 'DARK TELEMETRY VIEW ↗' : 'ER Handoff QR PAPER VIEW ↗';
           });
         }
 
@@ -1227,22 +1227,22 @@ export function bootFlagshipEngine(): void {
 
         const data = {
           clinical: [
-            { label: 'PTB-XL FOLD 10 AUROC', val: '98.39%', pct: 98.4, note: 'Strict patient-disjoint clinical holdout', accent: 'bg-mint' },
-            { label: 'EXTERNAL PTBDB SENSITIVITY', val: '93.48%', pct: 93.5, note: 'Unseen hospital cohort generalization', accent: 'bg-vermilion' },
-            { label: 'EXTERNAL SPECIFICITY', val: '96.97%', pct: 97.0, note: 'Only ~3% false alarm rate', accent: 'bg-ink' },
+            { label: 'PTB-XL FOLD 10 AUROC', val: '97.86%', pct: 97.9, note: 'Strict patient-disjoint clinical holdout', accent: 'bg-mint' },
+            { label: 'EXTERNAL ACS/OMI STEMI', val: '95.24%', pct: 95.2, note: 'PTB-XL Fold 10 (Retake 5.61%)', accent: 'bg-vermilion' },
+            { label: 'CONFORMAL AMI/N FPR', val: '0.32%', pct: 99.7, note: 'α=0.02 [0.2365, 0.7398] · Sens 96.99%', accent: 'bg-ink' },
             { label: 'CALIBRATION ECE', val: '0.0156', pct: 96.0, note: 'Well-calibrated probability output', accent: 'bg-mint' },
           ],
           edge: [
-            { label: 'ESP32-S3 INT8 LATENCY', val: '10.33 ms', pct: 94, note: '240 MHz dual-core local inference', accent: 'bg-mint' },
-            { label: 'MODEL FOOTPRINT', val: '589 KB', pct: 88, note: 'Quantized 1D ResNet-SE INT8', accent: 'bg-ink' },
-            { label: 'TENSOR ARENA RAM', val: '< 96 KB', pct: 91, note: 'Zero PSRAM bottleneck required', accent: 'bg-vermilion' },
+            { label: 'INT8 QUANTIZATION Δ', val: 'INT8 offline', pct: 99, note: 'Stage2-4L FP32→INT8 AUROC loss', accent: 'bg-mint' },
+            { label: 'MODEL FOOTPRINT', val: '324 KB', pct: 96, note: 'Stage2-4L EdgeStudentResNetSE', accent: 'bg-ink' },
+            { label: 'ARRHYTHMIA CO-SCREEN', val: '9.52 KB', pct: 92, note: 'Macro INT8 AUROC 0.9230 (4 classes)', accent: 'bg-vermilion' },
             { label: 'UNIT TESTS PASSING', val: '56 / 56', pct: 100, note: 'Automated pytest verification suite', accent: 'bg-mint' },
           ],
           market: [
             { label: 'TARGET RETAIL COST', val: '$45–$65', pct: 92, note: '5–8× more affordable than smartwatches', accent: 'bg-vermilion' },
             { label: 'CLOUD SUBSCRIPTION', val: '$0 / mo', pct: 100, note: '100% offline privacy & zero phone needed', accent: 'bg-mint' },
-            { label: 'WRIST RESOLUTION', val: '80.2%', pct: 80.2, note: 'Resolved on Lead I without chest touch', accent: 'bg-ink' },
-            { label: 'CLINICIAN EXPORT', val: 'Wi-Fi AP', pct: 95, note: 'Local 192.168.4.1 3-Lead ECG strip', accent: 'bg-ink' },
+            { label: 'WRIST RESOLUTION', val: '54.8%', pct: 54.8, note: 'v4 adaptive 2-tier (AUROC 0.8955)', accent: 'bg-ink' },
+            { label: 'CLINICIAN EXPORT', val: 'Wi-Fi AP', pct: 95, note: 'Local Virtual 12-Lead r=0.948 + ER Handoff', accent: 'bg-ink' },
           ],
         };
 
@@ -1318,16 +1318,16 @@ export function bootFlagshipEngine(): void {
             hero_h1_b: 'From wrist to chest V2.',
             hero_depth_l1: 'WRIST TO',
             hero_depth_l2: 'CHEST',
-            hero_manifest_p: 'Standalone 3-lead cardiac bracelet — 589 KB INT8 in 10.33 ms. Zero cloud.',
+            hero_manifest_p: 'Standalone 4-lead cardiac bracelet — 324 KB INT8 offline. Zero cloud.',
             hero_cta_1: 'Explore Protocol ↓',
-            hero_cta_2: 'Live 3-Lead ECG Lab →',
+            hero_cta_2: 'Live 4-Lead ECG Lab →',
             scroll_txt: 'SCROLL TO DISSECT',
             b2_tag: 'STAGE 01 // 30s WRIST SCAN',
-            b2_title: '30s Wrist Scan — 80.2% resolved instantly on Lead I.',
+            b2_title: '30s Wrist Scan — 54.8% resolved instantly on Lead I.',
             b2_desc: 'Touching the brushed 316L stainless-steel bezel completes Lead I, filtered through a Zero-Phase 0.5–40 Hz Butterworth pipeline & SQI Gate.',
             b3_tag: 'STAGE 02 // 15s CHEST ESCALATION',
             b3_title: '180° Flip to Bare-Skin V2 Contact.',
-            b3_desc: 'Only ambiguous gray-zone scans (19.8%) vibrate and prompt bare chest placement, unlocking 3-Lead (I, II, V2) anterior & inferior AMI coverage.',
+            b3_desc: 'Only ambiguous gray-zone scans (45.2%) vibrate and prompt bare chest placement, unlocking 4-Lead (I, II, V2, V5) anterior & inferior AMI coverage.',
             tim_top_l: 'TIME IS MUSCLE — WHY EVERY MINUTE OUTSIDE THE HOSPITAL COSTS LIVES',
             tim_top_r: 'AHA / WHO CLINICAL REALITY — SCROLL TO ADVANCE OCCLUSION',
             tim_elapsed: 'ELAPSED CORONARY OCCLUSION',
@@ -1348,7 +1348,7 @@ export function bootFlagshipEngine(): void {
             cc_title: 'Why 50% of heart attack deaths happen before the hospital.',
             cc_hint: 'Hover to glide the cards out smoothly, or click any folder to lock it open.',
             pr_tag: '03 / ADAPTIVE MULTI-TIER PROTOCOL',
-            pr_title: 'Four stages from 24/7 silent guard to 10.33 ms offline decision.',
+            pr_title: 'Four stages from 24/7 silent guard to offline INT8 offline decision.',
             f_disc: 'Clinical Disclaimer: ischa is an educational research prototype and early screening decision-support tool. It is not a cleared medical device and does not replace hospital 12-lead ECG diagnosis, troponin testing, or emergency medical care.',
           },
           ar: {
@@ -1363,16 +1363,16 @@ export function bootFlagshipEngine(): void {
             hero_h1_b: 'من المعصم إلى الصدر V2.',
             hero_depth_l1: 'من المعصم',
             hero_depth_l2: 'إلى الصدر',
-            hero_manifest_p: 'سوار قلبي مستقل بـ 3 أقطاب — 589 KB INT8 أوفلاين في 10.33 مللي ثانية.',
+            hero_manifest_p: 'سوار قلبي مستقل بـ 4 أقطاب — 324 KB INT8 أوفلاين أوفلاين INT8.',
             hero_cta_1: 'استكشف البروتوكول ↓',
             hero_cta_2: 'معمل تخطيط القلب الحي →',
             scroll_txt: 'اسحب للتفكيك',
             b2_tag: 'المرحلة 01 // فحص معصم 30 ثانية',
-            b2_title: 'فحص المعصم — 80.2% تُحسم فوراً عبر القطب Lead I.',
+            b2_title: 'فحص المعصم — 54.8% تُحسم فوراً عبر القطب Lead I.',
             b2_desc: 'لمس الإطار المعدني 316L يُكمل دائرة Lead I مع فلترة صفرية الطور 0.5–40 هرتز وبوابة جودة الإشارة SQI.',
             b3_tag: 'المرحلة 02 // تصعيد الصدر 15 ثانية',
             b3_title: 'قلبة 180° لملامسة قطب الصدر V2.',
-            b3_desc: 'الحالات الغامضة فقط (19.8%) تهتز لتوجيه المستخدم بوضع السوار على الصدر، مما يفتح تغطية 3 أقطاب (I, II, V2) للجلطات الأمامية والسفلية.',
+            b3_desc: 'الحالات الغامضة فقط (45.2%) تهتز لتوجيه المستخدم بوضع السوار على الصدر، مما يفتح تغطية 4 أقطاب (I, II, V2, V5) للجلطات الأمامية والسفلية.',
             tim_top_l: 'الوقت هو العضلة — لماذا كل دقيقة خارج المستشفى تساوي حياة',
             tim_top_r: 'واقع سريري (WHO / AHA) — اسحب لتقديم زمن الانسداد',
             tim_elapsed: 'زمن انسداد الشريان التاجي',
@@ -1393,7 +1393,7 @@ export function bootFlagshipEngine(): void {
             cc_title: 'لماذا تحدث 50% من وفيات الجلطة قبل الوصول للمستشفى.',
             cc_hint: 'مرر الماوس لإخراج الأوراق بسلاسة، أو اضغط لتثبيت الفولدر مفتوحاً.',
             pr_tag: '03 / البروتوكول التكيّفي متعدد المراحل',
-            pr_title: 'أربع مراحل من المراقبة الصامتة إلى قرار أوفلاين خلال 10.33 مللي ثانية.',
+            pr_title: 'أربع مراحل من المراقبة الصامتة إلى قرار أوفلاين أوفلاين INT8.',
             f_disc: 'إخلاء مسؤولية سريرية: ischa هو نموذج بحثي تعليمي وأداة مساعدة للفحص المبكر، وليس جهازاً طبياً معتمداً ولا يغني عن تخطيط القلب الـ 12 قطب في المستشفى أو تحاليل التروبونين أو الطوارئ.',
           },
         };

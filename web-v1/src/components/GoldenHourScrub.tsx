@@ -218,7 +218,7 @@ export default function GoldenHourScrub() {
                     className="tabular-clinical text-[11px] uppercase tracking-[0.1em] px-4 py-2 border border-white/25 hover:border-[#FF3B30] text-white transition-colors cursor-pointer"
                   >
                     {showThreeLead
-                      ? 'Showing ischa 3-Lead (I, II, V2) · Click for Watch'
+                      ? 'Showing ischa 4-Lead (I, II, V2, V5) · Click for Watch'
                       : 'Showing Smartwatch (Lead I Only) · Unlock ischa V2'}
                   </button>
                 </div>
@@ -229,7 +229,7 @@ export default function GoldenHourScrub() {
                     viewBox="0 0 260 190"
                     fill="none"
                     className="w-full max-w-[260px] mx-auto"
-                    aria-label="Comparison of Lead I single axis versus ischa 3-lead I, II, V2 coverage"
+                    aria-label="Comparison of Lead I single axis versus ischa 4-lead I, II, V2 coverage"
                   >
                     <circle
                       cx="130"

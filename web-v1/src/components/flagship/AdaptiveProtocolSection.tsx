@@ -6,7 +6,7 @@ export default function AdaptiveProtocolSection() {
               <div className="max-w-2xl">
                 <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-vermilion mb-2.5" data-i18n="pr_tag">03 / ADAPTIVE MULTI-TIER PROTOCOL</div>
                 <h2 className="font-bold text-3xl sm:text-5xl display-track leading-[1.03] text-ink" data-i18n="pr_title">
-                  Four stages from 24/7 silent guard to 10.33 ms offline decision.
+                  Four stages from 24/7 silent guard to offline INT8 offline decision.
                 </h2>
               </div>
               <div className="flex flex-wrap items-center gap-2" dir="ltr">
@@ -113,9 +113,9 @@ export default function AdaptiveProtocolSection() {
                           </div>
 
                           <div className="space-y-1.5 pt-2 border-t border-ink/10 font-mono text-[10px] tabular-nums">
-                            <div className="flex justify-between"><span className="text-ink/45">MCU</span><span className="text-ink font-semibold">ESP32-S3 (10.33 ms INT8)</span></div>
-                            <div className="flex justify-between"><span className="text-ink/45">SENSORS</span><span className="text-ink font-semibold">3-LEAD ECG + PPG + IMU</span></div>
-                            <div className="flex justify-between"><span className="text-ink/45">ACCURACY</span><span className="text-ink font-semibold">98.39% AUROC (ZERO CLOUD)</span></div>
+                            <div className="flex justify-between"><span className="text-ink/45">MCU</span><span className="text-ink font-semibold">ESP32-S3 (324 KB INT8)</span></div>
+                            <div className="flex justify-between"><span className="text-ink/45">SENSORS</span><span className="text-ink font-semibold">4-LEAD ECG + PPG + IMU</span></div>
+                            <div className="flex justify-between"><span className="text-ink/45">ACCURACY</span><span className="text-ink font-semibold">97.86% AUROC (ZERO CLOUD)</span></div>
                           </div>
 
                           <div className="pt-2">
@@ -151,7 +151,7 @@ export default function AdaptiveProtocolSection() {
               <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div className="hidden lg:flex lg:col-span-5 flex-col items-end text-right pr-6 select-none" dir="ltr">
                   <span className="font-mono text-[10px] tracking-[0.22em] text-mint font-semibold">NODE 02 // WRIST BEZEL</span>
-                  <div className="font-bold text-7xl display-track tabular-nums text-ink/12 leading-none mt-1">80.2%</div>
+                  <div className="font-bold text-7xl display-track tabular-nums text-ink/12 leading-none mt-1">54.8%</div>
                   <span className="font-mono text-[11px] text-ink/45 mt-1">Resolved instantly on Lead I</span>
                 </div>
                 <div className="lg:col-span-5 lg:col-start-8">
@@ -160,19 +160,19 @@ export default function AdaptiveProtocolSection() {
                       <span className="font-mono text-[11px] text-vermilion font-semibold tracking-wider">STAGE 02 // 30s WRIST SCAN</span>
                       <span className="font-mono text-[10px] px-2.5 py-1 rounded-full bg-mint/15 text-mint font-semibold" dir="ltr">LEAD I BEZEL</span>
                     </div>
-                    <h3 className="font-bold text-2xl sm:text-3xl display-track text-ink">80.2% Resolved on the Wrist</h3>
+                    <h3 className="font-bold text-2xl sm:text-3xl display-track text-ink">54.8% Resolved on the Wrist</h3>
                     <p className="text-sm text-ink/65 mt-2.5 leading-relaxed">
                       Touching the brushed 316L stainless-steel bezel completes Lead I. Over four-fifths of all scans resolve immediately after Zero-Phase filtering and SQI gating.
                     </p>
 
                     <div className="mt-5 space-y-2" dir="ltr">
                       <div className="flex justify-between font-mono text-[10px] tabular-nums">
-                        <span className="text-mint font-semibold">80.2% INSTANT WRIST CLEAR</span>
-                        <span className="text-vermilion font-semibold">19.8% ESCALATE ↓</span>
+                        <span className="text-mint font-semibold">54.8% INSTANT WRIST CLEAR</span>
+                        <span className="text-vermilion font-semibold">45.2% ESCALATE ↓</span>
                       </div>
                       <div className="h-2.5 w-full rounded-full bg-ink/10 overflow-hidden flex">
-                        <div className="h-full bg-mint rounded-l-full" style={{ width: '80.2%' }}></div>
-                        <div className="h-full bg-vermilion rounded-r-full" style={{ width: '19.8%' }}></div>
+                        <div className="h-full bg-mint rounded-l-full" style={{ width: '54.8%' }}></div>
+                        <div className="h-full bg-vermilion rounded-r-full" style={{ width: '45.2%' }}></div>
                       </div>
                     </div>
                   </div>
@@ -189,7 +189,7 @@ export default function AdaptiveProtocolSection() {
                     </div>
                     <h3 className="font-bold text-2xl sm:text-3xl display-track text-ink">Bare-Skin V2 / Optional V5 Contact</h3>
                     <p className="text-sm text-ink/65 mt-2.5 leading-relaxed">
-                      Only ambiguous gray-zone scans (19.8%) vibrate and guide bare-chest placement, unlocking multi-lead anterior and inferior coronary territory visibility.
+                      Only ambiguous gray-zone scans (45.2%) vibrate and guide bare-chest placement, unlocking multi-lead anterior and inferior coronary territory visibility.
                     </p>
 
                     {/* Video-Accurate Wrist-to-Chest Direct Contact Gesture Diagram (Video 00:23) */}
@@ -236,25 +236,25 @@ export default function AdaptiveProtocolSection() {
               <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div className="hidden lg:flex lg:col-span-5 flex-col items-end text-right pr-6 select-none" dir="ltr">
                   <span className="font-mono text-[10px] tracking-[0.22em] text-mint font-semibold">NODE 04 // ESP32-S3 INT8</span>
-                  <div className="font-bold text-7xl display-track tabular-nums text-ink/12 leading-none mt-1">10.33 ms</div>
+                  <div className="font-bold text-7xl display-track tabular-nums text-ink/12 leading-none mt-1">INT8 offline</div>
                   <span className="font-mono text-[11px] text-ink/45 mt-1">Offline decision • Zero cloud</span>
                 </div>
                 <div className="lg:col-span-5 lg:col-start-8">
                   <div className="proto-card p-6 sm:p-8" data-stage="3" data-accent="mint" data-side="right">
                     <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="font-mono text-[11px] text-mint font-semibold tracking-wider">STAGE 04 // 10.33 ms OFFLINE EDGE-AI</span>
+                      <span className="font-mono text-[11px] text-mint font-semibold tracking-wider">STAGE 04 // INT8 offline OFFLINE EDGE-AI</span>
                       <span className="font-mono text-[10px] px-2.5 py-1 rounded-full bg-mint/15 text-mint font-semibold" dir="ltr">ZERO CLOUD</span>
                     </div>
                     <h3 className="font-bold text-2xl sm:text-3xl display-track text-ink">Zero-Phase → SQI → 2-of-3 Voting</h3>
                     <p className="text-sm text-ink/65 mt-2.5 leading-relaxed">
-                      Runs completely offline on ESP32-S3: 0.5–40 Hz Butterworth filter, SQI signal gate, personal baseline drift check, 2-of-3 voting, and local 192.168.4.1 clinician ECG export.
+                      Runs completely offline on ESP32-S3: 0.5–40 Hz Butterworth filter, SQI signal gate, personal baseline drift check, 2-of-3 voting, and local ER Handoff QR clinician ECG export.
                     </p>
 
                     <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-1.5 font-mono text-[9.5px] text-center text-ink/70" dir="ltr">
                       <div className="py-1.5 rounded-lg bg-ink/5">0.5–40Hz</div>
                       <div className="py-1.5 rounded-lg bg-mint/15 text-mint font-semibold">SQI 100%</div>
                       <div className="py-1.5 rounded-lg bg-ink/5">2-of-3 Vote</div>
-                      <div className="py-1.5 rounded-lg bg-ink text-white font-semibold">192.168.4.1</div>
+                      <div className="py-1.5 rounded-lg bg-ink text-white font-semibold">ER Handoff QR</div>
                     </div>
                   </div>
                 </div>

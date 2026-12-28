@@ -120,7 +120,7 @@ export default function ManifestoWordwall() {
               />
             </svg>
           </span>
-          <span className="text-vermilion">10.33 MS</span>
+          <span className="text-vermilion">INT8 OFFLINE</span>
           <span className="wordwall-outline">EDGE</span>
         </div>
 
@@ -135,7 +135,7 @@ export default function ManifestoWordwall() {
           <span>CATCH</span>
           <span className="laser-aperture aperture-grid-bg px-3.5 sm:px-5 h-[0.66em] font-mono text-[10px] sm:text-xs font-semibold tracking-[0.12em] text-white">
             <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] mr-2 shrink-0"></span>
-            98.39% AUROC
+            97.86% AUROC
           </span>
           <span>THE SILENT</span>
           <span className="text-vermilion">AMI</span>
@@ -149,7 +149,7 @@ export default function ManifestoWordwall() {
           dir="ltr"
         >
           <span>PTB-XL 10-FOLD VALIDATED</span>
-          <span>LEAD I + LEAD II + CHEST V2</span>
+          <span>LEADS I + II + V2 + V5</span>
         </div>
       </div>
     </section>

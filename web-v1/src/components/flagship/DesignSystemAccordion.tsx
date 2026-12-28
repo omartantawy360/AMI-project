@@ -37,7 +37,7 @@ export default function DesignSystemAccordion() {
               <div className="ds-detail my-auto py-4 max-w-md space-y-3">
                 <div className="font-bold text-4xl sm:text-5xl display-track leading-[0.96]">CLINICAL<br />MINT</div>
                 <p className="text-sm text-ink/85 leading-relaxed">
-                  Confirms 100% SQI signal pass, stable personal sinus baseline, and verified 3-lead vector lock during offline screening.
+                  Confirms 100% SQI signal pass, stable personal sinus baseline, and verified 4-lead vector lock during offline screening.
                 </p>
               </div>
 
@@ -81,7 +81,7 @@ export default function DesignSystemAccordion() {
               <div className="ds-detail my-auto py-4 max-w-md space-y-3">
                 <div className="font-bold text-4xl sm:text-5xl display-track leading-[0.96]">STERILE<br />SURFACE</div>
                 <p className="text-sm text-ink/75 leading-relaxed">
-                  Hospital-grade ECG paper substrate used across the local 192.168.4.1 Clinician Wi-Fi AP report and clinical evidence dossiers.
+                  Hospital-grade ECG paper substrate used across the local ER Handoff QR Clinician Wi-Fi AP report and clinical evidence dossiers.
                 </p>
               </div>
 

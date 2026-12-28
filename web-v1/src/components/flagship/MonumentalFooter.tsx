@@ -515,10 +515,10 @@ export default function MonumentalFooter() {
 
               <div className="my-6">
                 <div className="font-['Space_Grotesk',sans-serif] text-[16px] font-semibold tracking-[-0.01em] text-[#0B0F17]">
-                  ESP32-S3 INT8 · 589 KB
+                  ESP32-S3 INT8 · 324 KB
                 </div>
                 <div className="font-mono text-[12.5px] font-semibold tracking-[0.04em] text-ink/70 mt-1.5">
-                  10.33 ms · ZERO CLOUD
+                  ZERO CLOUD
                 </div>
               </div>
 
@@ -553,7 +553,7 @@ export default function MonumentalFooter() {
                   PTB-XL FOLD 10
                 </div>
                 <div className="font-['Space_Grotesk',sans-serif] text-[26px] font-bold tracking-[-0.03em] text-[#FF3B30] leading-tight">
-                  98.39% AUROC
+                  97.86% AUROC
                 </div>
                 <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#10B981] font-semibold">
                   56/56 PASS

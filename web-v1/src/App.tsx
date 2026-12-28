@@ -9,6 +9,7 @@ import LiquidXraySection from './components/flagship/LiquidXraySection';
 import AdaptiveProtocolSection from './components/flagship/AdaptiveProtocolSection';
 import EcgLabSection from './components/flagship/EcgLabSection';
 import GradCamViewer from './components/flagship/GradCamViewer';
+import FeatureAtlasSection from './components/flagship/FeatureAtlasSection';
 import BenchmarksSection from './components/flagship/BenchmarksSection';
 import DesignSystemAccordion from './components/flagship/DesignSystemAccordion';
 import TruthWordwall from './components/flagship/TruthWordwall';
@@ -32,6 +33,7 @@ export default function App() {
       <AdaptiveProtocolSection />
       <EcgLabSection />
       <GradCamViewer />
+      <FeatureAtlasSection />
       <BenchmarksSection />
       <DesignSystemAccordion />
       <TruthWordwall />

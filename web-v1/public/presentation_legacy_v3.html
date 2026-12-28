@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ischa (Model CG-01) — Swiss Clinical Keynote Presentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root {
+    --bg: #F6F5F1;
+    --surface: #FFFFFF;
+    --ink: #0B0F17;
+    --slate: #5A6270;
+    --hair: rgba(11, 15, 23, 0.10);
+    --hair-strong: rgba(11, 15, 23, 0.22);
+    --red: #FF3B30;
+    --mint: #059669;
+    --mint-bright: #10B981;
+    --font-display: 'Space Grotesk', 'Plus Jakarta Sans', -apple-system, sans-serif;
+    --font-body: 'Plus Jakarta Sans', -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --ease-keynote: cubic-bezier(0.19, 1, 0.22, 1);
+    --ease-snap: cubic-bezier(0.85, 0, 0.15, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100vw; height: 100vh; overflow: hidden;
+    background: var(--bg); color: var(--ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  /* Subtle Swiss 1px Millimeter ECG Paper Grid + 45° Registration Ticks */
+  #stage-bg-grid {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(11, 15, 23, 0.032) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(11, 15, 23, 0.032) 1px, transparent 1px),
+      linear-gradient(to right, rgba(11, 15, 23, 0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(11, 15, 23, 0.055) 1px, transparent 1px);
+    background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+  }
+  .reg-tick {
+    position: fixed; width: 14px; height: 14px; z-index: 5; pointer-events: none;
+    border-color: rgba(11, 15, 23, 0.18); border-style: solid;
+  }
+  .reg-tick.tl { top: 18px; left: 18px; border-width: 1px 0 0 1px; }
+  .reg-tick.tr { top: 18px; right: 18px; border-width: 1px 1px 0 0; }
+  .reg-tick.bl { bottom: 18px; left: 18px; border-width: 0 0 1px 1px; }
+  .reg-tick.br { bottom: 18px; right: 18px; border-width: 0 1px 1px 0; }
+
+  /* Razor-thin 2px Top Vermilion Progress Hairline */
+  #top-progress {
+    position: fixed; top: 0; left: 0; width: 100%; height: 2px; z-index: 90;
+    background: var(--red); transform-origin: left center; transform: scaleX(0.1);
+    transition: transform 550ms var(--ease-keynote); will-change: transform;
+  }
+
+  /* Minimal Stage Chrome (Bottom-Left Watermark + Bottom-Right Counter & Step Dots) */
+  #stage-chrome {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 80;
+    padding: 0 44px 24px; display: flex; align-items: center; justify-content: space-between;
+    pointer-events: none; transition: opacity 320ms ease;
+  }
+  body.hide-chrome #stage-chrome,
+  body.hide-chrome #top-progress { opacity: 0; pointer-events: none; }
+
+  .wm-left {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    letter-spacing: 0.16em; color: var(--slate); text-transform: uppercase;
+  }
+  .wm-left strong { font-family: var(--font-display); font-size: 14px; color: var(--ink); letter-spacing: -0.02em; text-transform: none; }
+  .wm-right {
+    display: flex; align-items: center; gap: 16px; pointer-events: auto;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--slate);
+  }
+  .step-dots { display: flex; align-items: center; gap: 6px; }
+  .step-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    border: 1px solid rgba(11, 15, 23, 0.35); background: transparent;
+    transition: background 260ms ease, border-color 260ms ease, transform 260ms var(--ease-keynote);
+  }
+  .step-dot.done { background: var(--ink); border-color: var(--ink); }
+  .step-dot.cur { background: var(--red); border-color: var(--red); transform: scale(1.25); }
+  .slide-num { letter-spacing: 0.12em; color: var(--ink); }
+  .slide-num span { color: var(--slate); font-weight: 500; }
+
+  /* Persistent Daylight 3D Actor Layer */
+  #actor-3d {
+    position: fixed; inset: 0; z-index: 30; pointer-events: none;
+    opacity: 0; transition: opacity 480ms var(--ease-keynote);
+    will-change: opacity;
+  }
+  #actor-3d.interactive { pointer-events: auto; cursor: grab; }
+  #actor-3d.interactive:active { cursor: grabbing; }
+
+  /* Slides Stage Container */
+  #deck { position: fixed; inset: 0; z-index: 20; }
+  .slide {
+    position: absolute; inset: 0; width: 100vw; height: 100vh;
+    padding: 58px 68px 66px;
+    display: none; flex-direction: column; justify-content: space-between;
+    opacity: 0; transform: translate3d(28px, 0, 0);
+    transition: opacity 550ms var(--ease-keynote), transform 550ms var(--ease-keynote);
+    will-change: opacity, transform;
+  }
+  .slide.mounted { display: flex; }
+  .slide.active { opacity: 1; transform: translate3d(0, 0, 0); z-index: 22; }
+  .slide.exiting { opacity: 0; transform: translate3d(-28px, 0, 0); z-index: 21; pointer-events: none; }
+
+  /* Typography Primitives */
+  .eyebrow {
+    font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+    letter-spacing: 0.22em; text-transform: uppercase; color: var(--slate);
+  }
+  .eyebrow.red { color: var(--red); }
+  .eyebrow.mint { color: var(--mint); }
+  .display { font-family: var(--font-display); letter-spacing: -0.038em; }
+  .mono { font-family: var(--font-mono); }
+
+  /* Progressive Build Primitives */
+  .build {
+    opacity: 0; transform: translate3d(0, 22px, 0);
+    transition: opacity 480ms var(--ease-keynote), transform 520ms var(--ease-keynote);
+    will-change: opacity, transform;
+  }
+  .build.vis { opacity: 1; transform: translate3d(0, 0, 0); }
+
+  .mask-wrap { overflow: hidden; display: inline-block; vertical-align: bottom; }
+  .mask-inner {
+    display: inline-block; transform: translate3d(0, 108%, 0);
+    transition: transform 620ms var(--ease-keynote); will-change: transform;
+  }
+  .vis .mask-inner, .mask-inner.vis { transform: translate3d(0, 0, 0); }
+
+  .hair-h {
+    width: 100%; height: 1px; background: var(--hair-strong);
+    transform-origin: left center; transform: scaleX(0);
+    transition: transform 680ms var(--ease-keynote); will-change: transform;
+  }
+  .hair-h.vis { transform: scaleX(1); }
+
+  /* ════════════════════════════════════════════════════════════════
+     ACT 0: ALL-LIGHT STANDBY & FULLSCREEN OPENER VIDEO
+     ════════════════════════════════════════════════════════════════ */
+  #standby-overlay {
+    position: fixed; inset: 0; z-index: 300;
+    background: var(--bg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+    cursor: pointer; transition: opacity 420ms ease;
+  }
+  #standby-overlay.hidden { opacity: 0; pointer-events: none; }
+  .sb-lockup { display: flex; align-items: center; gap: 20px; }
+  .sb-word { font-family: var(--font-display); font-size: 64px; font-weight: 700; letter-spacing: -0.045em; color: var(--ink); }
+  .sb-dot-pulse {
+    width: 10px; height: 10px; border-radius: 50%; background: var(--red);
+    box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.45);
+    animation: sbPulse 2s ease-out infinite;
+  }
+  @keyframes sbPulse {
+    0% { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.48); }
+    70% { box-shadow: 0 0 0 18px rgba(255, 59, 48, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0); }
+  }
+  .sb-cue {
+    display: flex; align-items: center; gap: 12px;
+    font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+    letter-spacing: 0.24em; color: var(--slate); text-transform: uppercase;
+  }
+
+  #video-overlay {
+    position: fixed; inset: 0; z-index: 290;
+    background: #080A0F; display: none;
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 550ms var(--ease-snap);
+    will-change: clip-path;
+  }
+  #video-overlay.on { display: block; }
+  #video-overlay.wipe-out { clip-path: inset(0 0 0 100%); pointer-events: none; }
+  #opener-video { width: 100vw; height: 100vh; object-fit: contain; display: block; background: #080A0F; }
+  #vid-progress {
+    position: fixed; left: 0; bottom: 0; width: 100%; height: 2px; background: var(--red);
+    transform-origin: left center; transform: scaleX(0); z-index: 295; pointer-events: none;
+  }
+  #vid-hint {
+    position: fixed; right: 28px; bottom: 20px; z-index: 296;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: 0.16em;
+    color: rgba(244, 245, 247, 0.72); background: rgba(8, 10, 15, 0.62);
+    border: 1px solid rgba(244, 245, 247, 0.16); padding: 7px 14px; border-radius: 999px;
+    opacity: 0; pointer-events: none; cursor: pointer; transition: opacity 380ms ease;
+  }
+  #vid-hint.visible { opacity: 1; pointer-events: auto; }
+
+  /* ════════════════════════════════════════════════════════════════
+     ALL-LIGHT HEARTBEAT INTERLUDE (SLIDE 03 → SLIDE 04, 3.2s)
+     ════════════════════════════════════════════════════════════════ */
+  #hb-interlude {
+    position: fixed; inset: 0; z-index: 260;
+    background: #FFFFFF; display: none; align-items: center; justify-content: center;
+    opacity: 0; will-change: opacity;
+  }
+  #hb-interlude.on { display: flex; opacity: 1; }
+  #hb-interlude.fade-out { transition: opacity 380ms var(--ease-keynote); opacity: 0; pointer-events: none; }
+  #hb-radial {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(255, 59, 48, 0.22) 0%, rgba(255, 59, 48, 0.06) 36%, rgba(255, 255, 255, 0) 68%);
+    will-change: opacity;
+  }
+  #hb-ecg-svg {
+    position: absolute; left: 0; top: 50%; transform: translate3d(0, -50%, 0);
+    width: 100vw; height: 220px; pointer-events: none;
+  }
+  #hb-ecg-path {
+    fill: none; stroke: var(--red); stroke-width: 2.8;
+    stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 1800; stroke-dashoffset: 1800;
+  }
+  #hb-copy { position: relative; z-index: 5; text-align: center; will-change: transform, opacity; }
+  .hb-beat { display: none; }
+  .hb-beat.on { display: block; }
+
+  /* ════════════════════════════════════════════════════════════════
+     SLIDE-SPECIFIC EDITORIAL LAYOUTS (100% ALL-LIGHT)
+     ════════════════════════════════════════════════════════════════ */
+
+  /* SLIDE 01: Monumental Swiss Depth Sandwich */
+  #s1-stage { justify-content: center; align-items: center; position: relative; }
+  .s1-bg-type {
+    position: relative; z-index: 10; text-align: center; pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .s1-giant {
+    font-family: var(--font-display); font-weight: 700; letter-spacing: -0.048em; line-height: 0.88;
+    color: var(--ink);
+  }
+  .s1-brand { font-size: clamp(4.8rem, 10.5vw, 9.5rem); }
+  .s1-sub-giant { font-size: clamp(3.6rem, 8.6vw, 7.8rem); color: rgba(11, 15, 23, 0.14); -webkit-text-stroke: 1.5px rgba(11, 15, 23, 0.82); }
+  .s1-floor-shadow {
+    position: absolute; bottom: 16vh; left: 50%; transform: translate3d(-50%, 0, 0);
+    width: 340px; height: 42px; border-radius: 50%; pointer-events: none; z-index: 12;
+    background: radial-gradient(ellipse at center, rgba(11, 15, 23, 0.16) 0%, rgba(11, 15, 23, 0) 70%);
+  }
+  .s1-ledger {
+    position: absolute; left: 68px; right: 68px; bottom: 72px; z-index: 40;
+    border-top: 1px solid var(--hair-strong); padding-top: 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; letter-spacing: 0.18em; color: var(--slate);
+  }
+  .s1-ledger b { color: var(--ink); }
+
+  /* SLIDE 02: Pure Swiss Poster Typography (ZERO Cards) */
+  .s2-top { display: grid; grid-template-columns: 1.05fr 1fr; align-items: end; gap: 48px; }
+  .s2-huge { font-family: var(--font-display); font-size: clamp(7rem, 15.5vw, 13.5rem); font-weight: 700; line-height: 0.84; letter-spacing: -0.055em; color: var(--red); }
+  .s2-caption { font-family: var(--font-display); font-size: clamp(1.9rem, 3.3vw, 3.1rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.035em; color: var(--ink); text-align: right; }
+  .s2-mid { display: flex; align-items: baseline; justify-content: space-between; gap: 40px; padding: 20px 0; }
+  .s2-delay { font-family: var(--font-display); font-size: clamp(3rem, 5.8vw, 5.2rem); font-weight: 700; letter-spacing: -0.045em; color: var(--ink); }
+  .s2-delay-desc { max-width: 520px; font-size: 18px; line-height: 1.48; color: var(--slate); text-align: right; }
+  .s2-bot { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 36px; }
+  .s2-min { font-family: var(--font-mono); font-size: clamp(2.8rem, 4.6vw, 4.2rem); font-weight: 700; color: var(--red); letter-spacing: -0.04em; }
+  .s2-bar-track { width: 100%; height: 14px; background: rgba(11, 15, 23, 0.08); overflow: hidden; }
+  .s2-bar-fill {
+    width: 100%; height: 100%; background: var(--red);
+    transform-origin: left center; transform: scaleX(0);
+    transition: transform 1400ms cubic-bezier(0.22, 1, 0.36, 1); will-change: transform;
+  }
+  .s2-bar-fill.vis { transform: scaleX(0.92); }
+
+  /* SLIDE 03: Smartwatch Blind Spot */
+  .s3-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 40px; flex: 1; align-items: center; margin: 18px 0; }
+  .s3-panel {
+    background: var(--surface); border: 1px solid var(--hair); padding: 32px 36px;
+    height: 100%; max-height: 460px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s3-panel.dim { opacity: 0.78; }
+  .s3-panel.focus { border-top: 3px solid var(--red); }
+  .s3-strip {
+    border-top: 1px solid var(--hair-strong); padding-top: 16px;
+    display: flex; justify-content: space-between; align-items: center; gap: 28px;
+  }
+
+  /* SLIDE 04: Daylight 3D Hardware Reveal */
+  #s4-stage { position: relative; }
+  .s4-cad-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 35; }
+  .s4-cad-path {
+    fill: none; stroke: rgba(11, 15, 23, 0.42); stroke-width: 1.2;
+    stroke-dasharray: 600; stroke-dashoffset: 600;
+    transition: stroke-dashoffset 750ms var(--ease-keynote);
+  }
+  .s4-cad-path.vis { stroke-dashoffset: 0; }
+  .s4-callout {
+    position: absolute; z-index: 40; max-width: 340px;
+    background: rgba(255, 255, 255, 0.92); border: 1px solid var(--hair); padding: 14px 18px;
+  }
+  .s4-bom-hero {
+    position: absolute; left: 68px; top: 50%; transform: translate3d(0, -50%, 0); z-index: 40; max-width: 480px;
+  }
+
+  /* SLIDE 05: Two-Stage Proportional Split */
+  .s5-track-wrap { margin: 22px 0 18px; }
+  .s5-track { display: flex; width: 100%; height: 84px; background: rgba(11, 15, 23, 0.06); overflow: hidden; }
+  .s5-seg-mint {
+    width: 80.2%; background: var(--mint-bright); color: #FFFFFF;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 28px;
+    transform-origin: left center; transform: scaleX(0);
+    transition: transform 820ms var(--ease-keynote); will-change: transform;
+  }
+  .s5-seg-mint.vis { transform: scaleX(1); }
+  .s5-seg-red {
+    width: 19.8%; background: var(--red); color: #FFFFFF;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    opacity: 0; transform: translate3d(18px, 0, 0);
+    transition: opacity 420ms ease, transform 520ms var(--ease-keynote);
+  }
+  .s5-seg-red.vis { opacity: 1; transform: translate3d(0, 0, 0); }
+  .s5-bottom-box {
+    flex: 1; background: var(--surface); border: 1px solid var(--hair);
+    padding: 26px 34px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 36px; align-items: center;
+  }
+
+  /* SLIDE 06: Swiss Thermal Clinical ECG Paper Strip */
+  .s6-paper {
+    position: relative; flex: 1; margin: 18px 0;
+    background: #FFFFFF; border: 1px solid rgba(255, 59, 48, 0.28);
+    background-image:
+      linear-gradient(to right, rgba(255, 59, 48, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 59, 48, 0.08) 1px, transparent 1px),
+      linear-gradient(to right, rgba(255, 59, 48, 0.18) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 59, 48, 0.18) 1px, transparent 1px);
+    background-size: 16px 16px, 16px 16px, 80px 80px, 80px 80px;
+    overflow: hidden;
+  }
+  #s6-ecg-canvas { width: 100%; height: 100%; display: block; }
+  #s6-loupe {
+    position: absolute; top: 50%; left: 0; width: 152px; height: 152px; margin-top: -76px;
+    border-radius: 50%; border: 2px solid var(--red);
+    background: rgba(255, 59, 48, 0.06);
+    transform: translate3d(18vw, 0, 0);
+    transition: transform 640ms var(--ease-keynote); will-change: transform;
+    pointer-events: none;
+  }
+  #s6-loupe-label {
+    position: absolute; left: 50%; top: -40px; transform: translateX(-50%); white-space: nowrap;
+    background: var(--ink); color: #FFFFFF; padding: 5px 12px;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.14em;
+  }
+  .s6-rail { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .s6-step {
+    background: var(--surface); border: 1px solid var(--hair); padding: 14px 16px;
+    text-align: left; cursor: pointer; transition: border-color 260ms ease;
+  }
+  .s6-step.cur { border-top: 3px solid var(--red); }
+  .s6-step.mint.cur { border-top-color: var(--mint); }
+
+  /* SLIDE 07: Clean White Engineering Blueprint */
+  .s7-mid { display: grid; grid-template-columns: 1.05fr 1.35fr; gap: 44px; flex: 1; align-items: center; }
+  .s7-cols { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--hair-strong); }
+  .s7-col { padding: 24px 20px 24px 0; border-right: 1px solid var(--hair); }
+  .s7-col:last-child { border-right: none; padding-right: 0; }
+  .s7-col:not(:first-child) { padding-left: 20px; }
+  .s7-pipe {
+    display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; align-items: center; gap: 14px;
+    background: var(--surface); border: 1px solid var(--hair); padding: 18px 24px;
+  }
+
+  /* SLIDE 08: Bright-Mode Medical Instrument Console */
+  .s8-console {
+    flex: 1; margin: 16px 0; background: var(--surface); border: 1px solid var(--hair-strong);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .s8-bar {
+    padding: 14px 24px; border-bottom: 1px solid var(--hair);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .s8-pill {
+    padding: 6px 14px; font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
+    letter-spacing: 0.14em; border: 1px solid var(--mint); color: var(--mint); background: rgba(16, 185, 129, 0.08);
+  }
+  .s8-pill.warn { border-color: #D97706; color: #B45309; background: rgba(245, 158, 11, 0.10); }
+  .s8-pill.alert { border-color: var(--red); color: #FFFFFF; background: var(--red); }
+  .s8-canvas-wrap {
+    flex: 1; position: relative; min-height: 0; overflow: hidden;
+    background-image:
+      linear-gradient(to right, rgba(11, 15, 23, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(11, 15, 23, 0.035) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  #s8-lab-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .s8-switches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .s8-btn {
+    background: var(--surface); border: 1px solid var(--hair-strong); padding: 14px 18px;
+    text-align: left; cursor: pointer; font-family: var(--font-mono);
+    transition: border-color 200ms ease, background 200ms ease;
+  }
+  .s8-btn.on { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+  .s8-btn.on.red-on { background: var(--red); border-color: var(--red); }
+
+  /* SLIDE 09: Validation Ledger -> Competitive Matrix */
+  .s9-viewport { position: relative; flex: 1; overflow: hidden; margin-top: 16px; }
+  .s9-beat {
+    position: absolute; inset: 0;
+    transition: transform 620ms var(--ease-keynote), opacity 480ms ease;
+    will-change: transform, opacity;
+  }
+  .s9-beat.b1 { transform: translate3d(0, 0, 0); opacity: 1; }
+  .s9-beat.b1.out { transform: translate3d(-100%, 0, 0); opacity: 0; pointer-events: none; }
+  .s9-beat.b2, .s9-beat.b3 { transform: translate3d(100%, 0, 0); opacity: 0; pointer-events: none; }
+  .s9-beat.b2.in, .s9-beat.b3.in { transform: translate3d(0, 0, 0); opacity: 1; pointer-events: auto; }
+  .s9-beat.b2.out { transform: translate3d(-100%, 0, 0); opacity: 0; pointer-events: none; }
+
+  .s9-ab-grid { display: grid; grid-template-columns: 1fr 1.18fr; gap: 22px; height: calc(100% - 46px); }
+  .s9-ab-card {
+    background: rgba(255, 255, 255, 0.72); border: 1px solid var(--hair-strong); border-top: 3px solid var(--slate);
+    padding: 20px 24px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s9-ab-card.after { background: #FFFFFF; border-top: 3px solid var(--mint); }
+  .s9-ab-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 9px 0; border-bottom: 1px solid var(--hair); font-size: 13px;
+  }
+  .s9-ab-row:last-child { border-bottom: none; }
+  .s9-ab-label { color: var(--slate); font-weight: 500; }
+  .s9-ab-card.after .s9-ab-label { color: var(--ink); font-weight: 600; }
+  .s9-ab-val { font-family: var(--font-mono); font-size: 12.2px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .s9-delta {
+    display: inline-block; margin-left: 8px; padding: 2px 7px; border-radius: 3px;
+    background: rgba(5, 150, 105, 0.12); color: var(--mint);
+    font-family: var(--font-mono); font-size: 10.2px; font-weight: 700;
+  }
+  .s9-ab-foot {
+    margin-top: 12px; padding: 10px 16px; background: var(--ink); color: #F4F5F7;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .s9-ledger-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 36px; height: 100%; align-items: stretch; }
+  .s9-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .s9-cell {
+    background: var(--surface); border: 1px solid var(--hair); padding: 24px 26px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s9-roc-box {
+    background: var(--surface); border: 1px solid var(--hair); padding: 24px 28px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s9-roc-path {
+    fill: none; stroke: var(--red); stroke-width: 2.8; stroke-linecap: round;
+    stroke-dasharray: 560; stroke-dashoffset: 560;
+    transition: stroke-dashoffset 1100ms var(--ease-keynote);
+  }
+  .s9-roc-path.vis { stroke-dashoffset: 0; }
+
+  .s9-matrix { display: grid; grid-template-columns: 1fr 1fr 1.18fr; gap: 20px; height: 100%; }
+  .s9-col {
+    background: rgba(255, 255, 255, 0.58); border: 1px solid var(--hair); padding: 26px 26px;
+    display: flex; flex-direction: column; justify-content: space-between; color: var(--slate);
+  }
+  .s9-col.winner {
+    background: #FFFFFF; border: 1px solid var(--hair-strong); border-top: 3px solid var(--red);
+    color: var(--ink);
+  }
+  .s9-row {
+    display: flex; justify-content: space-between; gap: 12px; padding: 13px 0;
+    border-bottom: 1px solid var(--hair); font-size: 14px;
+  }
+  .s9-row:last-child { border-bottom: none; }
+
+  /* SLIDE 10: Phase 2 Vision & Daylight Q&A Finale */
+  .s10-grid { display: grid; grid-template-columns: 1.12fr 1fr; gap: 48px; flex: 1; align-items: center; }
+  .s10-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 16px; background: var(--surface); border: 1px solid var(--hair-strong);
+    font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--ink);
+    text-decoration: none;
+  }
+  .s10-disclaimer {
+    border-top: 1px solid var(--hair); padding-top: 12px;
+    font-family: var(--font-mono); font-size: 10.5px; line-height: 1.45; color: var(--slate);
+  }
+
+  /* ════════════════════════════════════════════════════════════════
+     PRESENTER TOOLS: OVERVIEW (O), SPEAKER NOTES (N), LASER (L)
+     ════════════════════════════════════════════════════════════════ */
+  #overview {
+    position: fixed; inset: 0; z-index: 250; background: rgba(246, 245, 241, 0.97);
+    padding: 48px 64px; display: none; flex-direction: column; gap: 24px;
+  }
+  #overview.open { display: flex; }
+  .ov-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; flex: 1; align-content: center; }
+  .ov-card {
+    background: #FFFFFF; border: 1px solid var(--hair-strong); padding: 20px;
+    text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; min-height: 140px;
+  }
+  .ov-card.cur { border-top: 3px solid var(--red); }
+
+  #notes-drawer {
+    position: fixed; right: 28px; bottom: 56px; z-index: 240; width: 440px; max-width: 90vw;
+    background: #FFFFFF; border: 1px solid var(--hair-strong); border-top: 2px solid var(--red);
+    padding: 18px 20px; display: none;
+  }
+  #notes-drawer.open { display: block; }
+
+  #laser {
+    position: fixed; top: -6px; left: -6px; width: 12px; height: 12px; border-radius: 50%;
+    background: var(--red); box-shadow: 0 0 12px rgba(255, 59, 48, 0.75);
+    z-index: 400; pointer-events: none; opacity: 0; will-change: transform;
+  }
+  #laser.on { opacity: 1; }
+</style>
+</head>
+<body class="hide-chrome">
+
+  <!-- ALL-LIGHT ARCHITECTURAL MILLIMETER GRID & REGISTRATION TICKS -->
+  <div id="stage-bg-grid"></div>
+  <div class="reg-tick tl"></div><div class="reg-tick tr"></div>
+  <div class="reg-tick bl"></div><div class="reg-tick br"></div>
+
+  <!-- TOP 2PX VERMILION PROGRESS HAIRLINE -->
+  <div id="top-progress"></div>
+
+  <!-- PERSISTENT DAYLIGHT 3D CG-01 BAND ACTOR -->
+  <div id="actor-3d"></div>
+
+  <!-- ACT 0: ALL-LIGHT STANDBY -->
+  <div id="standby-overlay" onclick="startOpenerVideo()">
+    <div class="sb-lockup">
+      <svg width="64" height="64" viewBox="0 0 76 76" fill="none" aria-hidden="true">
+        <rect x="11" y="21" width="38" height="12" rx="6" transform="rotate(-45 30 27)" fill="#0B0F17"/>
+        <rect x="25" y="35" width="38" height="12" rx="6" transform="rotate(-45 44 41)" fill="#0B0F17"/>
+        <circle cx="57" cy="19" r="7.5" fill="#FF3B30"/>
+      </svg>
+      <div class="sb-word">ischa</div>
+    </div>
+    <div class="sb-cue">
+      <span class="sb-dot-pulse"></span>
+      <span>PRESS SPACE OR CLICK TO BEGIN PRESENTATION</span>
+    </div>
+  </div>
+
+  <!-- ACT 0: FULLSCREEN OPENER VIDEO -->
+  <div id="video-overlay">
+    <video id="opener-video" src="./ischa-intro.mp4" preload="auto" playsinline></video>
+    <div id="vid-progress"></div>
+    <div id="vid-hint" onclick="skipOpenerVideo(false)">[ESC / →] SKIP &nbsp;•&nbsp; [P] PAUSE &nbsp;•&nbsp; [M] MUTE</div>
+  </div>
+
+  <!-- ALL-LIGHT 3.2s AMPLIFIED HEARTBEAT INTERLUDE (SLIDE 03 → SLIDE 04) -->
+  <div id="hb-interlude" aria-hidden="true">
+    <div id="hb-radial"></div>
+    <svg id="hb-ecg-svg" viewBox="0 0 1600 220" preserveAspectRatio="none">
+      <path id="hb-ecg-path" d="M 0 110 L 630 110 L 656 110 L 672 92 L 690 110 L 728 110 L 742 132 L 764 16 L 786 184 L 804 110 L 842 110 L 866 80 L 896 110 L 1600 110" />
+    </svg>
+    <div id="hb-copy">
+      <div class="hb-beat" id="hb-beat-1">
+        <div class="eyebrow" style="margin-bottom:14px;">TIME IS MUSCLE.</div>
+        <div class="display" style="font-size:clamp(2.4rem,5.4vw,4.8rem); font-weight:700; color:var(--red); line-height:1.02;">~20 MINUTES TO SAVE A LIFE.</div>
+      </div>
+      <div class="hb-beat" id="hb-beat-2">
+        <div class="display" style="font-size:clamp(3.2rem,8vw,6.8rem); font-weight:700; color:var(--ink); line-height:0.98;">MEET ischa.</div>
+        <div class="eyebrow" style="margin-top:16px;">MODEL CG-01 &nbsp;•&nbsp; WRIST TO CHEST V2</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════
+       10 ALL-LIGHT SWISS CLINICAL KEYNOTE SLIDES
+       ════════════════════════════════════════════════════════════════ -->
+  <main id="deck">
+
+    <!-- SLIDE 01 — THE COVER: MONUMENTAL SWISS EDITORIAL (2 Steps) -->
+    <section class="slide" id="s1-stage" data-slide="0">
+      <div class="s1-bg-type">
+        <div class="mask-wrap"><div class="mask-inner s1-giant s1-brand" data-step="0">ischa</div></div>
+        <div class="mask-wrap"><div class="mask-inner s1-giant s1-sub-giant" data-step="0">WRIST TO CHEST.</div></div>
+      </div>
+      <div class="s1-floor-shadow"></div>
+      <div class="s1-ledger build" data-step="1">
+        <span><b>MODEL CG-01</b> &nbsp;•&nbsp; 3-LEAD OFFLINE EDGE-AI</span>
+        <span>EARLY AMI SCREENING &nbsp;•&nbsp; <b>46mm × 22mm 316L</b></span>
+      </div>
+    </section>
+
+    <!-- SLIDE 02 — THE CLINICAL CRISIS: "TIME IS MUSCLE" (3 Steps) -->
+    <section class="slide" data-slide="1">
+      <div class="eyebrow red">02 // THE CLINICAL CRISIS — TIME IS MUSCLE</div>
+
+      <div class="s2-top">
+        <div class="mask-wrap"><div class="mask-inner s2-huge" data-step="0">50%</div></div>
+        <div class="s2-caption build" data-step="0">OF ALL HEART ATTACK DEATHS HAPPEN BEFORE THE HOSPITAL.</div>
+      </div>
+
+      <div>
+        <div class="hair-h" data-step="1"></div>
+        <div class="s2-mid build" data-step="1">
+          <div class="s2-delay">1.5 – 3+ HOURS</div>
+          <div class="s2-delay-desc">Typical patient decision delay — mistaking acute ischemia for fatigue or indigestion.</div>
+        </div>
+        <div class="hair-h" data-step="2"></div>
+      </div>
+
+      <div class="s2-bot build" data-step="2">
+        <div class="s2-min">~20 MIN</div>
+        <div>
+          <div class="s2-bar-track"><div class="s2-bar-fill" id="s2-necrosis-bar" data-step="2"></div></div>
+          <div style="margin-top:10px; font-size:16px; color:var(--slate); font-weight:500;">
+            Irreversible heart muscle necrosis begins within 20 minutes of coronary occlusion.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 03 — THE SMARTWATCH BLIND SPOT (3 Steps) -->
+    <section class="slide" data-slide="2">
+      <div>
+        <div class="eyebrow">03 // THE SMARTWATCH BLIND SPOT</div>
+        <h2 class="display" style="font-size:clamp(2.2rem,4vw,3.4rem); font-weight:700; margin-top:8px;">
+          Single-Lead Watches Are <span style="color:var(--red);">Blind to the Chest.</span>
+        </h2>
+      </div>
+
+      <div class="s3-grid">
+        <!-- Step 0: Wrist Lead I -->
+        <div class="s3-panel dim build" data-step="0">
+          <div class="eyebrow">CONSUMER WEARABLE — LEAD I ONLY</div>
+          <svg viewBox="0 0 360 210" fill="none" style="width:100%; height:200px;">
+            <rect x="90" y="64" width="180" height="82" rx="41" stroke="#5A6270" stroke-width="1.6"/>
+            <line x1="28" y1="105" x2="332" y2="105" stroke="#059669" stroke-width="2.2"/>
+            <circle cx="38" cy="105" r="5" fill="#059669"/><circle cx="322" cy="105" r="5" fill="#059669"/>
+            <text x="180" y="48" text-anchor="middle" fill="#059669" font-family="JetBrains Mono" font-size="11" font-weight="700">HORIZONTAL LIMB AXIS (LEAD I)</text>
+          </svg>
+          <div style="font-size:15.5px; color:var(--slate); line-height:1.45;">
+            Great for heart rate &amp; AFib rhythm checks. <strong style="color:var(--ink);">Completely blind to anterior &amp; inferior chest territories.</strong>
+          </div>
+        </div>
+
+        <!-- Step 1: Chest V2 Reticle -->
+        <div class="s3-panel focus build" data-step="1">
+          <div class="eyebrow red">ANATOMICAL BLIND SPOT — PRECORDIAL V2</div>
+          <svg viewBox="0 0 360 220" fill="none" style="width:100%; height:210px;">
+            <path d="M110 38 C130 22, 230 22, 250 38 L276 88 L254 205 L106 205 L84 88 Z" stroke="#0B0F17" stroke-opacity="0.32" stroke-width="1.6"/>
+            <circle cx="198" cy="116" r="34" stroke="#FF3B30" stroke-width="1.8" stroke-dasharray="5 5" fill="rgba(255,59,48,0.08)"/>
+            <line x1="150" y1="116" x2="246" y2="116" stroke="#FF3B30" stroke-width="1.2"/>
+            <line x1="198" y1="68" x2="198" y2="164" stroke="#FF3B30" stroke-width="1.2"/>
+            <circle cx="198" cy="116" r="5" fill="#FF3B30"/>
+            <text x="198" y="182" text-anchor="middle" fill="#FF3B30" font-family="JetBrains Mono" font-size="11.5" font-weight="700">ANTERIOR ST-ELEVATION: UNSEEN</text>
+          </svg>
+          <div style="font-size:15.5px; color:var(--ink); line-height:1.45;">
+            Detecting anterior LAD occlusion requires direct precordial <strong>Lead V2</strong> chest contact.
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Silent & Atypical AMI -->
+      <div class="s3-strip build" data-step="2">
+        <div class="eyebrow red">SILENT &amp; ATYPICAL AMI</div>
+        <div style="font-size:15px; color:var(--ink); font-weight:500;">
+          Elderly • Diabetics • Women — fatigue, jaw/back discomfort, or mild dyspnea without classic chest pain.
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 04 — GRAND HARDWARE REVEAL: MODEL CG-01 (3 Steps, Daylight 3D) -->
+    <section class="slide" id="s4-stage" data-slide="3">
+      <div>
+        <div class="eyebrow red">04 // GRAND HARDWARE REVEAL — MODEL CG-01</div>
+        <h2 class="display" style="font-size:clamp(2.2rem,3.8vw,3.2rem); font-weight:700; margin-top:6px;">
+          46mm × 22mm. Precision Clinical Silicon.
+        </h2>
+      </div>
+
+      <!-- Step 0: Front CAD Leader Lines -->
+      <svg class="s4-cad-svg" viewBox="0 0 1280 720" preserveAspectRatio="none">
+        <path class="s4-cad-path" id="s4-line-1" data-step="0" d="M 555 290 L 420 230 L 210 230" />
+        <path class="s4-cad-path" id="s4-line-2" data-step="0" d="M 725 415 L 860 470 L 1070 470" />
+      </svg>
+
+      <div class="s4-callout build" data-step="0" id="s4-c1" style="left:68px; top:30%;">
+        <div class="eyebrow" style="color:var(--ink);">316L STAINLESS BEZEL</div>
+        <div style="font-size:13.5px; color:var(--slate); margin-top:4px;">Brushed dry-electrode Lead I interface + smoked sapphire crystal &amp; live 500 Hz OLED.</div>
+      </div>
+      <div class="s4-callout build" data-step="0" id="s4-c2" style="right:68px; bottom:24%;">
+        <div class="eyebrow mint">500 HZ AFE + ESP32-S3</div>
+        <div style="font-size:13.5px; color:var(--slate); margin-top:4px;">24-bit clinical ECG acquisition with 10.33 ms offline INT8 inference.</div>
+      </div>
+
+      <!-- Step 1: 180° Rear V2 Flip Callout -->
+      <div class="s4-callout build" data-step="1" id="s4-c3" style="right:68px; top:28%; border-top:3px solid var(--red);">
+        <div class="eyebrow red">180° FLIP — REAR V2 CHEST RING</div>
+        <div style="font-size:13.5px; color:var(--ink); margin-top:6px; line-height:1.45;">
+          Concentric <strong>316L V2 dry electrode</strong> + recessed <strong>MAX30102 PPG</strong> optical window + 3 matte-gold charging pogo pins.
+        </div>
+      </div>
+
+      <!-- Step 2: Left Accessibility Badge -->
+      <div class="s4-bom-hero build" data-step="2">
+        <div class="eyebrow red">ACCESSIBLE GLOBAL HARDWARE</div>
+        <div class="display" style="font-size:clamp(4rem,7.2vw,6.4rem); font-weight:700; color:var(--red); line-height:0.95; margin:10px 0;">$45 – $65</div>
+        <div class="mono" style="font-size:13px; font-weight:600; letter-spacing:0.14em; color:var(--ink);">
+          TARGET HARDWARE BOM • ZERO CLOUD<br/>HOSPITAL SCREENING FOR EVERYONE
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 05 — TWO-STAGE ADAPTIVE SCREENING PROTOCOL (3 Steps) -->
+    <section class="slide" data-slide="4">
+      <div>
+        <div class="eyebrow">05 // TWO-STAGE ADAPTIVE SCREENING PROTOCOL</div>
+        <h2 class="display" style="font-size:clamp(2.2rem,3.8vw,3.2rem); font-weight:700; margin-top:6px;">
+          45 Seconds Total. Chest Touch Only When Needed.
+        </h2>
+      </div>
+
+      <div class="s5-track-wrap">
+        <div class="s5-track">
+          <div class="s5-seg-mint" data-step="0">
+            <div>
+              <div class="mono" style="font-size:11px; letter-spacing:0.16em; opacity:0.88;">STAGE 01: 30s WRIST SCAN (LEAD I)</div>
+              <div class="display" style="font-size:34px; font-weight:700;">80.2% RESOLVED INSTANTLY</div>
+            </div>
+            <div class="mono" style="font-size:11.5px; text-align:right; opacity:0.9;">500 Hz • Zero-Phase 0.5–40 Hz<br/>SQI Gate + IMU Motion Check</div>
+          </div>
+          <div class="s5-seg-red" data-step="1">
+            <div style="text-align:center;">
+              <div class="display" style="font-size:28px; font-weight:700;">19.8%</div>
+              <div class="mono" style="font-size:10px; letter-spacing:0.14em;">GRAY ZONE</div>
+            </div>
+          </div>
+        </div>
+        <div class="build mono" data-step="1" style="margin-top:10px; font-size:12px; color:var(--red); font-weight:600; text-align:right; letter-spacing:0.12em;">
+          ONLY 19.8% AMBIGUOUS GRAY-ZONE TRIGGERS SILENT HAPTIC PROMPT → ESCALATE TO CHEST V2
+        </div>
+      </div>
+
+      <div class="s5-bottom-box build" data-step="2">
+        <div>
+          <div class="eyebrow red" style="margin-bottom:10px;">STAGE 02 — 180° FLIP → 15s BARE CHEST V2</div>
+          <div class="display" style="font-size:28px; font-weight:700; line-height:1.15; margin-bottom:12px;">
+            Unlocks Synchronized 3-Lead Coverage (I, II, V2)
+          </div>
+          <div style="font-size:15.5px; color:var(--slate); line-height:1.5;">
+            Pressing the rear 316L concentric electrode against the 4th intercostal space captures anterior &amp; inferior myocardial ischemia in <strong>45 seconds total</strong> — no patches, no gels, no chest strap.
+          </div>
+        </div>
+        <svg viewBox="0 0 380 180" fill="none" style="width:100%; height:170px;">
+          <rect x="20" y="96" width="84" height="54" rx="12" stroke="#5A6270" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <text x="62" y="128" text-anchor="middle" fill="#5A6270" font-family="JetBrains Mono" font-size="11" font-weight="700">01 WRIST</text>
+          <path d="M 104 106 Q 180 20 264 78" stroke="#FF3B30" stroke-width="2.5" stroke-dasharray="7 6"/>
+          <circle cx="294" cy="92" r="44" fill="rgba(255,59,48,0.08)" stroke="#FF3B30" stroke-width="2"/>
+          <text x="294" y="88" text-anchor="middle" fill="#FF3B30" font-family="JetBrains Mono" font-size="15" font-weight="700">V2</text>
+          <text x="294" y="108" text-anchor="middle" fill="#0B0F17" font-family="JetBrains Mono" font-size="10" font-weight="600">4TH ICS</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- SLIDE 06 — HOW THE AI SEES A HEART ATTACK (4 Steps — Swiss Thermal ECG Paper) -->
+    <section class="slide" data-slide="5">
+      <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+        <div>
+          <div class="eyebrow red">06 // MORPHOLOGICAL INTELLIGENCE — RAW 500 HZ</div>
+          <h2 class="display" style="font-size:clamp(2rem,3.6vw,3rem); font-weight:700; margin-top:6px;">
+            How the AI Sees a Heart Attack.
+          </h2>
+        </div>
+        <div class="mono" style="font-size:11.5px; color:var(--slate); text-align:right;">
+          SWISS CLINICAL ECG PAPER · 25 mm/s · 10 mm/mV<br/>
+          <span style="color:var(--red); font-weight:600;">OPTICAL LOUPE STEPS WITH → / SPACE</span>
+        </div>
+      </div>
+
+      <div class="s6-paper">
+        <canvas id="s6-ecg-canvas"></canvas>
+        <div id="s6-loupe">
+          <div id="s6-loupe-label">ST-SEGMENT ELEVATION</div>
+        </div>
+      </div>
+
+      <div class="s6-rail">
+        <button class="s6-step cur" data-loupe="0" onclick="jumpStep(0)">
+          <div class="eyebrow red">01 // ACUTE OCCLUSION</div>
+          <div class="display" style="font-size:16px; font-weight:700; margin:4px 0;">ST-Segment Elevation</div>
+          <div style="font-size:12.5px; color:var(--slate);">Primary J-point elevation (&gt;0.2 mV in V2) &amp; reciprocal depression.</div>
+        </button>
+        <button class="s6-step" data-loupe="1" onclick="jumpStep(1)">
+          <div class="eyebrow red">02 // EARLY ISCHEMIA</div>
+          <div class="display" style="font-size:16px; font-weight:700; margin:4px 0;">Hyperacute T-Waves</div>
+          <div style="font-size:12.5px; color:var(--slate);">Broad, peaked T-waves &amp; deep inversions appearing minutes after blockage.</div>
+        </button>
+        <button class="s6-step" data-loupe="2" onclick="jumpStep(2)">
+          <div class="eyebrow">03 // MORPHOLOGY</div>
+          <div class="display" style="font-size:16px; font-weight:700; margin:4px 0;">Pathological Q-Waves</div>
+          <div style="font-size:12.5px; color:var(--slate);">Beat-to-beat raw 500 Hz morphological shift analysis — not just BPM.</div>
+        </button>
+        <button class="s6-step mint" data-loupe="3" onclick="jumpStep(3)">
+          <div class="eyebrow mint">04 // 24/7 PRE-SCAN GUARD</div>
+          <div class="display" style="font-size:16px; font-weight:700; margin:4px 0;">MAX30102 Optical PPG</div>
+          <div style="font-size:12.5px; color:var(--slate);">Tracks resting HR, HRV drops &amp; arrhythmias 24/7 to prompt a 30s scan early.</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- SLIDE 07 — EDGE-AI & SILICON ARCHITECTURE (3 Steps — White Blueprint) -->
+    <section class="slide" data-slide="6">
+      <div>
+        <div class="eyebrow">07 // EDGE-AI &amp; SILICON ARCHITECTURE</div>
+        <h2 class="display" style="font-size:clamp(2.2rem,3.8vw,3.2rem); font-weight:700; margin-top:6px;">
+          10.33 ms On-Device Inference. Zero Cloud.
+        </h2>
+      </div>
+
+      <div class="s7-mid">
+        <!-- Step 0: ESP32-S3 Geometric Silicon Core -->
+        <div class="build" data-step="0" style="background:var(--surface); border:1px solid var(--hair-strong); padding:32px; display:flex; align-items:center; justify-content:space-between; gap:24px;">
+          <svg viewBox="0 0 180 180" fill="none" style="width:165px; height:165px; flex-shrink:0;">
+            <rect x="30" y="30" width="120" height="120" rx="8" stroke="#0B0F17" stroke-width="2" fill="#F6F5F1"/>
+            <rect x="48" y="48" width="84" height="84" rx="4" stroke="#0B0F17" stroke-width="1.2" fill="#FFFFFF"/>
+            <text x="90" y="86" text-anchor="middle" fill="#0B0F17" font-family="Space Grotesk" font-size="14" font-weight="700">ESP32-S3</text>
+            <text x="90" y="106" text-anchor="middle" fill="#FF3B30" font-family="JetBrains Mono" font-size="10" font-weight="700">INT8 SIMD</text>
+            <!-- Pins -->
+            <path d="M50 18 V30 M70 18 V30 M90 18 V30 M110 18 V30 M130 18 V30 M50 150 V162 M70 150 V162 M90 150 V162 M110 150 V162 M130 150 V162 M18 50 H30 M18 70 H30 M18 90 H30 M18 110 H30 M18 130 H30 M150 50 H162 M150 70 H162 M150 90 H162 M150 110 H162 M150 130 H162" stroke="#5A6270" stroke-width="2"/>
+          </svg>
+          <div>
+            <div class="eyebrow red">MEASURED ON-CHIP LATENCY</div>
+            <div class="display" style="font-size:clamp(3.2rem,5vw,4.6rem); font-weight:700; color:var(--red); line-height:0.95; margin:8px 0;">10.33 ms</div>
+            <div style="font-size:14.5px; color:var(--slate); line-height:1.45;">
+              Dual-core 240 MHz microcontroller running deterministic INT8 inference completely offline.
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 1: 3 Ultra-Lean Footprint Columns -->
+        <div class="s7-cols build" data-step="1">
+          <div class="s7-col">
+            <div class="eyebrow">MODEL SIZE (v4)</div>
+            <div class="display" style="font-size:44px; font-weight:700; margin:10px 0 6px;">324 KB</div>
+            <div style="font-size:13.5px; color:var(--slate);">v4 INT8 4-Lead weights (Δ = 0.00017) + Culprit Artery (9.5 KB) + Conformal (0.72 KB).</div>
+          </div>
+          <div class="s7-col">
+            <div class="eyebrow mint">MEMORY</div>
+            <div class="display" style="font-size:44px; font-weight:700; color:var(--mint); margin:10px 0 6px;">&lt; 96 KB</div>
+            <div style="font-size:13.5px; color:var(--slate);">Static SRAM tensor arena — zero dynamic heap allocation.</div>
+          </div>
+          <div class="s7-col">
+            <div class="eyebrow">PRIVACY</div>
+            <div class="display" style="font-size:38px; font-weight:700; margin:14px 0 8px;">ZERO CLOUD</div>
+            <div style="font-size:13.5px; color:var(--slate);">No Wi-Fi, no phone, no cellular dependency during emergencies.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: 4-Node Signal Pipeline -->
+      <div class="s7-pipe build" data-step="2">
+        <div><div class="eyebrow">01 INPUT</div><div class="display" style="font-size:17px; font-weight:700;">500 Hz Raw ECG</div></div>
+        <div class="mono" style="color:var(--slate); font-weight:700;">→</div>
+        <div><div class="eyebrow">02 DSP FILTER</div><div class="display" style="font-size:17px; font-weight:700;">Zero-Phase 0.5–40 Hz</div></div>
+        <div class="mono" style="color:var(--slate); font-weight:700;">→</div>
+        <div><div class="eyebrow mint">03 QUALITY</div><div class="display" style="font-size:17px; font-weight:700;">SQI &amp; IMU Gate</div></div>
+        <div class="mono" style="color:var(--slate); font-weight:700;">→</div>
+        <div><div class="eyebrow red">04 VERDICT</div><div class="display" style="font-size:17px; font-weight:700;">INT8 ResNet-1D (10.33 ms)</div></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 08 — LIVE INTERACTIVE ECG STAGE CONSOLE (Always Active) -->
+    <section class="slide" data-slide="7">
+      <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+        <div>
+          <div class="eyebrow mint">08 // LIVE INTERACTIVE STAGE INSTRUMENT</div>
+          <h2 class="display" style="font-size:clamp(2rem,3.4vw,2.9rem); font-weight:700; margin-top:4px;">
+            Real-Time 500 Hz Telemetry Simulation.
+          </h2>
+        </div>
+        <div class="mono" style="font-size:11px; color:var(--slate);">SHORTCUTS: [A] NORMAL &nbsp;•&nbsp; [S] GRAY ZONE &nbsp;•&nbsp; [D] ANTERIOR STEMI</div>
+      </div>
+
+      <div class="s8-console">
+        <div class="s8-bar">
+          <div style="display:flex; align-items:center; gap:24px;">
+            <div><span class="eyebrow">HEART RATE </span><strong class="display" id="lab-bpm" style="font-size:26px; margin-left:6px;">74 BPM</strong></div>
+            <div><span class="eyebrow">SQI GATE </span><strong class="mono" id="lab-sqi" style="font-size:14px; color:var(--mint); margin-left:6px;">99.6% PASS</strong></div>
+          </div>
+          <div class="s8-pill" id="lab-badge">STAGE 01 RESOLVED (80.2% CASE)</div>
+        </div>
+        <div class="s8-canvas-wrap">
+          <canvas id="s8-lab-canvas"></canvas>
+        </div>
+      </div>
+
+      <div class="s8-switches">
+        <button class="s8-btn on" id="lab-btn-1" onclick="setLabMode(1)">
+          <div style="font-size:10px; opacity:0.7;">[A] MODE 01</div>
+          <div style="font-size:14px; font-weight:700; margin-top:3px;">NORMAL SINUS (LEAD I)</div>
+        </button>
+        <button class="s8-btn" id="lab-btn-2" onclick="setLabMode(2)">
+          <div style="font-size:10px; opacity:0.7;">[S] MODE 02</div>
+          <div style="font-size:14px; font-weight:700; margin-top:3px;">AMBIGUOUS GRAY-ZONE</div>
+        </button>
+        <button class="s8-btn" id="lab-btn-3" onclick="setLabMode(3)">
+          <div style="font-size:10px; opacity:0.7;">[D] MODE 03</div>
+          <div style="font-size:14px; font-weight:700; margin-top:3px;">ANTERIOR STEMI (3-LEAD I, II, V2)</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- SLIDE 09 — CLINICAL VALIDATION & WHY ISCHA WINS (2 Beats) -->
+    <section class="slide" data-slide="8">
+      <div>
+        <div class="eyebrow">09 // CLINICAL VALIDATION &amp; COMPETITIVE ADVANTAGE</div>
+        <h2 class="display" id="s9-title" style="font-size:clamp(2.1rem,3.6vw,3.1rem); font-weight:700; margin-top:6px;">
+          Zero-Leakage Clinical Proof.
+        </h2>
+      </div>
+
+      <div class="s9-viewport">
+        <!-- Beat 1 (Step 0): Monograph Ledger + SVG ROC -->
+        <div class="s9-beat b1" id="s9-beat-1">
+          <div class="s9-ledger-grid">
+            <div class="s9-nums">
+              <div class="s9-cell">
+                <div class="eyebrow red">10-TEACHER COUNCIL (PTB-XL F10)</div>
+                <div class="display" style="font-size:54px; font-weight:700; color:var(--red);">98.06%</div>
+                <div style="font-size:13px; color:var(--slate);">Edge INT8 0.9786 • Base+Conf α=0.02: 97.0% Sens / 0.32% FPR (5.6% retake).</div>
+              </div>
+              <div class="s9-cell">
+                <div class="eyebrow mint">STEMI ANGIOGRAPHY RECALL</div>
+                <div class="display" style="font-size:54px; font-weight:700; color:var(--mint);">95.24%</div>
+                <div style="font-size:13px; color:var(--slate);">200 / 210 ACS/OMI • NSTEMI 73.54% (139/189).</div>
+              </div>
+              <div class="s9-cell">
+                <div class="eyebrow">VIRTUAL 12-LEAD &amp; CULPRIT ARTERY</div>
+                <div class="display" style="font-size:48px; font-weight:700;">r = 0.948</div>
+                <div style="font-size:13px; color:var(--slate);">V1–V6 median r = 0.985 • LAD 0.818 / RCA 0.800 • Arrhythmia 0.923 (AFib 0.927 · Tachy 0.969 · Brady 0.926).</div>
+              </div>
+              <div class="s9-cell">
+                <div class="eyebrow mint">SAFETY GATES &amp; BASELINE</div>
+                <div class="display" style="font-size:50px; font-weight:700; color:var(--mint);">100%</div>
+                <div style="font-size:13px; color:var(--slate);">SQI / IMU / 2-of-3 • Real same-patient AUROC 0.9152.</div>
+              </div>
+            </div>
+
+            <div class="s9-roc-box">
+              <div class="eyebrow">ROC OPERATING CHARACTERISTIC (PTB-XL FOLD 10)</div>
+              <svg viewBox="0 0 340 250" style="width:100%; height:260px;">
+                <line x1="38" y1="216" x2="318" y2="216" stroke="#0B0F17" stroke-opacity="0.3" stroke-width="1"/>
+                <line x1="38" y1="216" x2="38" y2="18" stroke="#0B0F17" stroke-opacity="0.3" stroke-width="1"/>
+                <line x1="38" y1="216" x2="318" y2="18" stroke="#0B0F17" stroke-opacity="0.16" stroke-dasharray="4 4"/>
+                <path class="s9-roc-path" id="s9-roc-curve" d="M 38 216 C 40 78, 46 30, 82 24 C 138 19, 230 18, 318 18"/>
+                <circle cx="56" cy="34" r="9" fill="none" stroke="#FF3B30" stroke-width="1.3"/>
+                <circle cx="56" cy="34" r="3.5" fill="#FF3B30"/>
+                <text x="72" y="38" fill="#FF3B30" font-family="JetBrains Mono" font-size="11" font-weight="700">AUROC 0.9806</text>
+                <text x="178" y="238" text-anchor="middle" fill="#5A6270" font-family="JetBrains Mono" font-size="9.5">FALSE POSITIVE RATE</text>
+              </svg>
+              <div class="mono" style="font-size:11px; color:var(--slate);">HIGH-SENSITIVITY OPERATING POINT PRIORITIZES ZERO MISSED STEMI</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Beat 2 (Step 1): Before (Raw Software Only) vs After (Full Ischa v4 System) -->
+        <div class="s9-beat b2" id="s9-beat-2">
+          <div class="s9-ab-grid">
+            <div class="s9-ab-card">
+              <div>
+                <div class="eyebrow red" style="margin-bottom:4px;">BEFORE · RAW MODEL ONLY (WORST CASE)</div>
+                <div class="display" style="font-size:22px; font-weight:700; margin-bottom:10px; color:var(--ink);">Stage2-4L INT8 Standalone</div>
+                <div class="s9-ab-row"><span class="s9-ab-label">AMI vs Norm (n=1,372)</span><span class="s9-ab-val">89.45% Sens · 5.13% FPR</span></div>
+                <div class="s9-ab-row"><span class="s9-ab-label">MI vs All (n=2,055)</span><span class="s9-ab-val">89.45% Sens · 17.77% FPR</span></div>
+                <div class="s9-ab-row"><span class="s9-ab-label">Cardiac-Only (n=1,145)</span><span class="s9-ab-val">89.45% Sens · 33.52% FPR</span></div>
+                <div class="s9-ab-row"><span class="s9-ab-label">Chronic STTC / CD / HYP</span><span class="s9-ab-val" style="color:var(--red);">27.2% – 39.5% FPR</span></div>
+                <div class="s9-ab-row"><span class="s9-ab-label">DSA Angiography (STEMI / NSTEMI)</span><span class="s9-ab-val">94.29% / 72.49%</span></div>
+                <div class="s9-ab-row"><span class="s9-ab-label">Wrist 1-Lead Standalone</span><span class="s9-ab-val">0.8154 AUROC · 17.7% FPR</span></div>
+              </div>
+              <div class="mono" style="font-size:10px; color:var(--slate); margin-top:8px;">NO CONFORMAL · NO MULTIMODAL · NO BASELINE · NO 2-OF-3</div>
+            </div>
+
+            <div class="s9-ab-card after">
+              <div>
+                <div class="eyebrow mint" style="margin-bottom:4px;">AFTER · FULL ISCHA v4 SYSTEM (+44 KB LAYERS)</div>
+                <div class="display" style="font-size:22px; font-weight:700; margin-bottom:10px; color:var(--ink);">All Engineering Layers Active</div>
+                <div class="s9-ab-row"><span class="s9-ab-label">AMI vs Norm (+Base+Conf α=0.02)</span><span class="s9-ab-val">96.99% · <span style="color:var(--mint);">0.32% FPR</span><span class="s9-delta">-94% ERR</span></span></div>
+                <div class="s9-ab-row"><span class="s9-ab-label">MI vs All (+Base+Conf α=0.02)</span><span class="s9-ab-val">96.99% · <span style="color:var(--mint);">1.11% FPR</span><span class="s9-delta">-94% ERR</span></span></div>
+                <div class="s9-ab-row"><span class="s9-ab-label">Cardiac-Only (+Base+Conf α=0.02)</span><span class="s9-ab-val">96.99% · <span style="color:var(--mint);">2.15% FPR</span><span class="s9-delta">-94% ERR</span></span></div>
+                <div class="s9-ab-row"><span class="s9-ab-label">STTC / CD / HYP (+Conf α=0.02)</span><span class="s9-ab-val">1.7–4.3% (real 6.9% / 28% ret)<span class="s9-delta">-89 to -94%</span></span></div>
+                <div class="s9-ab-row"><span class="s9-ab-label">DSA Angiography (+Multimodal ST)</span><span class="s9-ab-val">95.24% / 73.54%<span class="s9-delta">200 / 210</span></span></div>
+                <div class="s9-ab-row"><span class="s9-ab-label">2-Tier + Safety Gates + Multi-Task</span><span class="s9-ab-val">0.8955 · AFib 0.927 · V12L<span class="s9-delta">r = 0.948</span></span></div>
+              </div>
+              <div class="mono" style="font-size:10px; color:var(--mint); font-weight:700; margin-top:8px;">CONFORMAL + MULTIMODAL ST40/60/80 + PERSONAL BASELINE + SQI/IMU/2-OF-3</div>
+            </div>
+          </div>
+          <div class="s9-ab-foot">
+            <span>ENGINEERING IMPACT: +44 KB TOTAL OVERHEAD ON ESP32-S3</span>
+            <span style="color:#10B981;">-94% HEALTHY &amp; CARDIAC FPR · 5.6–11.9% RETAKE · 95.24% STEMI</span>
+          </div>
+        </div>
+
+        <!-- Beat 3 (Step 2): 3-Column Architectural Comparison Matrix -->
+        <div class="s9-beat b3" id="s9-beat-3">
+          <div class="s9-matrix">
+            <div class="s9-col">
+              <div>
+                <div class="eyebrow">CONSUMER WEARABLE</div>
+                <div class="display" style="font-size:26px; font-weight:700; margin:8px 0 18px; color:var(--ink);">Consumer Smartwatch</div>
+                <div class="s9-row"><span>Leads</span><strong>1-Lead (I)</strong></div>
+                <div class="s9-row"><span>AMI Chest Coverage</span><strong style="color:var(--red);">Blind to chest</strong></div>
+                <div class="s9-row"><span>Time &amp; Place</span><strong>Anywhere</strong></div>
+                <div class="s9-row"><span>Connectivity</span><strong>Phone / Cloud</strong></div>
+                <div class="s9-row"><span>Cost</span><strong>$250–$800+</strong></div>
+              </div>
+              <div class="mono" style="font-size:10.5px;">BUILT FOR AFIB, NOT AMI</div>
+            </div>
+
+            <div class="s9-col">
+              <div>
+                <div class="eyebrow">CLINICAL GOLD STANDARD</div>
+                <div class="display" style="font-size:26px; font-weight:700; margin:8px 0 18px; color:var(--ink);">Hospital 12-Lead ECG</div>
+                <div class="s9-row"><span>Leads</span><strong>12-Lead Full</strong></div>
+                <div class="s9-row"><span>AMI Chest Coverage</span><strong>Full diagnostic</strong></div>
+                <div class="s9-row"><span>Time &amp; Place</span><strong style="color:var(--red);">Hospital / 1.5–3h delay</strong></div>
+                <div class="s9-row"><span>Connectivity</span><strong>Wired Cart</strong></div>
+                <div class="s9-row"><span>Cost</span><strong>$2,000–$15,000+</strong></div>
+              </div>
+              <div class="mono" style="font-size:10.5px;">DIAGNOSTIC — TOO LATE PRE-HOSPITAL</div>
+            </div>
+
+            <div class="s9-col winner">
+              <div>
+                <div class="eyebrow red">THE PRE-HOSPITAL BRIDGE</div>
+                <div class="display" style="font-size:30px; font-weight:700; margin:8px 0 18px;">ischa <span style="color:var(--red);">(CG-01)</span></div>
+                <div class="s9-row"><span>Leads</span><strong style="color:var(--mint);">4-Lead (I, II, V2, V5)</strong></div>
+                <div class="s9-row"><span>AMI Chest Coverage</span><strong style="color:var(--mint);">AMI + AFib (0.927) + Culprit Artery</strong></div>
+                <div class="s9-row"><span>Time &amp; Place</span><strong>Anywhere, 30s–45s</strong></div>
+                <div class="s9-row"><span>Connectivity</span><strong style="color:var(--mint);">100% Offline (10.33 ms)</strong></div>
+                <div class="s9-row"><span>Cost</span><strong style="color:var(--red);">$45–$65 BOM</strong></div>
+              </div>
+              <div class="mono" style="font-size:11px; color:var(--mint); font-weight:700;">0.9806 COUNCIL • 95.2% STEMI • CONFORMAL 2.1% FPR • V12L r=0.948</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10 — PHASE 2 VISION & AUTHORITATIVE FINALE (2 Steps + Daylight 3D Q&A) -->
+    <section class="slide" data-slide="9">
+      <div class="eyebrow">10 // PHASE 2 VISION &amp; LIVE Q&amp;A</div>
+
+      <div class="s10-grid">
+        <div style="display:flex; flex-direction:column; gap:32px;">
+          <!-- Step 0: Phase 2 Research Horizon -->
+          <div class="build" data-step="0" style="background:var(--surface); border:1px solid var(--hair); border-left:3px solid var(--red); padding:26px 28px;">
+            <div class="eyebrow red">PHASE 2 — LONGITUDINAL RESEARCH</div>
+            <div class="display" style="font-size:clamp(1.8rem,3vw,2.5rem); font-weight:700; margin:8px 0 10px;">
+              5 – 15 Minutes Pre-Symptomatic Horizon.
+            </div>
+            <div style="font-size:15px; color:var(--slate); line-height:1.52;">
+              Scaling onto continuous clinical telemetry (<strong>MIMIC-IV Waveform &amp; European ST-T</strong>) to detect sub-clinical <strong>Micro T-Wave Alternans</strong> &amp; early J-point drift before noticeable chest pain.
+            </div>
+          </div>
+
+          <!-- Step 1: Closing Lockup -->
+          <div class="build" data-step="1">
+            <div style="display:flex; align-items:center; gap:18px; margin-bottom:14px;">
+              <svg width="52" height="52" viewBox="0 0 76 76" fill="none">
+                <rect x="10" y="28" width="38" height="13" rx="6.5" transform="rotate(-45 10 28)" fill="#0B0F17"/>
+                <rect x="26" y="44" width="38" height="13" rx="6.5" transform="rotate(-45 26 44)" fill="#0B0F17"/>
+                <circle cx="58" cy="18" r="8" fill="#FF3B30"/>
+              </svg>
+              <div class="display" style="font-size:56px; font-weight:700; letter-spacing:-0.045em;">ischa</div>
+            </div>
+            <div style="font-size:19px; font-weight:600; color:var(--ink); margin-bottom:18px;">
+              Early Heart Attack Screening. From Wrist to Chest.
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:12px;">
+              <a class="s10-pill" href="https://ischa.vercel.app" target="_blank" rel="noopener">ischa.vercel.app ↗</a>
+              <a class="s10-pill" href="https://github.com/omartantawy360/AMI-project" target="_blank" rel="noopener">github.com/omartantawy360/AMI-project ↗</a>
+            </div>
+            <div class="mono" style="margin-top:14px; font-size:11px; color:var(--slate);">DRAG 3D CG-01 BAND ON RIGHT FOR FREE 360° Q&amp;A INSPECTION</div>
+          </div>
+        </div>
+        <div></div>
+      </div>
+
+      <div class="s10-disclaimer">
+        ischa is an educational research prototype and early screening decision-support tool. It is not a cleared medical device and does not replace hospital 12-lead ECG diagnosis, troponin testing, or emergency medical care.
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MINIMAL STAGE CHROME -->
+  <div id="stage-chrome">
+    <div class="wm-left">
+      <svg width="16" height="16" viewBox="0 0 76 76" fill="none">
+        <rect x="11" y="21" width="38" height="12" rx="6" transform="rotate(-45 30 27)" fill="#0B0F17"/>
+        <rect x="25" y="35" width="38" height="12" rx="6" transform="rotate(-45 44 41)" fill="#0B0F17"/>
+        <circle cx="57" cy="19" r="7.5" fill="#FF3B30"/>
+      </svg>
+      <strong>ischa</strong><span>// CG-01</span>
+    </div>
+    <div class="wm-right">
+      <div class="step-dots" id="step-dots"></div>
+      <div class="slide-num"><b id="cur-slide-num">01</b> <span>/ 10</span></div>
+    </div>
+  </div>
+
+  <!-- PRESENTER OVERLAYS: WHITE GRID OVERVIEW (O), SPEAKER NOTES (N), LASER (L) -->
+  <div id="overview">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div class="eyebrow">SLIDE OVERVIEW — CLICK ANY SLIDE TO JUMP (ESC TO CLOSE)</div>
+      <button onclick="toggleOverview(false)" style="background:#0B0F17; color:#FFF; border:none; padding:8px 16px; font-family:var(--font-mono); font-size:11px; cursor:pointer;">CLOSE [O]</button>
+    </div>
+    <div class="ov-grid" id="ov-grid"></div>
+  </div>
+
+  <div id="notes-drawer">
+    <div class="eyebrow red" id="notes-title" style="margin-bottom:8px;">SPEAKER NOTES // SLIDE 01</div>
+    <div id="notes-body" style="font-size:13.5px; line-height:1.55; color:var(--ink);"></div>
+  </div>
+
+  <div id="laser"></div>
+
+<script>
+(() => {
+  /* ════════════════════════════════════════════════════════════════
+     1. DECK METADATA & CLICK-BY-CLICK STATE MACHINE
+     ════════════════════════════════════════════════════════════════ */
+  const SLIDES = [
+    { title: 'Cover: ischa CG-01', steps: 2, show3D: true, note: 'Welcome. ischa Model CG-01 is an offline 3-lead Edge-AI wristband engineered for early Acute Myocardial Infarction screening from wrist to chest.' },
+    { title: 'Time is Muscle', steps: 3, show3D: false, note: '50% of heart attack deaths happen before reaching a hospital. Patients delay 1.5 to 3+ hours while irreversible heart muscle necrosis starts within 20 minutes.' },
+    { title: 'Smartwatch Blind Spot', steps: 3, show3D: false, note: 'Consumer smartwatches only measure Lead I on the wrist — designed for AFib, completely blind to anterior (V2) and inferior chest ischemia, especially in silent/atypical AMI.' },
+    { title: 'Hardware Reveal: CG-01', steps: 3, show3D: true, note: 'Meet CG-01: 46x22mm brushed 316L bezel, 500 Hz ECG + MAX30102 PPG, and a 180-degree flip revealing the concentric 316L V2 chest electrode — built for a $45–$65 BOM.' },
+    { title: '2-Stage Adaptive Protocol', steps: 3, show3D: false, note: '80.2% of scans resolve instantly in 30 seconds on the wrist. Only the 19.8% ambiguous gray-zone triggers a silent haptic prompt for a 15-second bare-chest V2 touch.' },
+    { title: 'How AI Sees AMI (500 Hz)', steps: 4, show3D: false, note: 'Our model inspects raw 500 Hz morphology: ST-segment elevation, hyperacute T-waves, and pathological Q-waves, backed by a 24/7 MAX30102 optical PPG pre-scan guard.' },
+    { title: 'Edge-AI & Silicon', steps: 3, show3D: false, note: 'Everything runs offline on an ESP32-S3: 324 KB INT8 v4 weights (Δ=0.00017), 9.5 KB culprit artery head, 0.72 KB conformal gate, zero cloud dependency.' },
+    { title: 'Live ECG Stage Console', steps: 1, show3D: false, note: 'Live stage demo: switch between [A] Normal Sinus, [S] Ambiguous Gray-Zone haptic trigger, and [D] 3-Lead Anterior STEMI detection.' },
+    { title: 'Validation & System Impact', steps: 3, show3D: false, note: 'Beat 1: v4 verified 98.06% 10-teacher council, 95.24% STEMI, r=0.948 Virtual 12-Lead. Beat 2: Before vs After — raw model had 5.13% healthy / 33.52% cardiac FPR; adding +44 KB of Conformal + Multimodal + Baseline + 2-of-3 cuts healthy FPR by 59% to 2.08% and halves chronic cardiac FPR. Beat 3: Why ischa bridges wrist and ER.' },
+    { title: 'Phase 2 Vision & Finale', steps: 2, show3D: true, note: 'Phase 2 scales onto MIMIC-IV Waveform for 5–15 minute pre-symptomatic prediction. Spin the 3D CG-01 band live during Q&A.' },
+  ];
+
+  let appMode = 'STANDBY'; // STANDBY | VIDEO | INTERLUDE | PRESENTING
+  let slideIdx = 0;
+  let stepIdx = 0;
+  let audioMuted = false;
+  let overviewOpen = false;
+  let notesOpen = false;
+  let laserOn = false;
+
+  const slideEls = Array.from(document.querySelectorAll('.slide'));
+  const elProgress = document.getElementById('top-progress');
+  const elSlideNum = document.getElementById('cur-slide-num');
+  const elStepDots = document.getElementById('step-dots');
+  const elNotesTitle = document.getElementById('notes-title');
+  const elNotesBody = document.getElementById('notes-body');
+  const elActor = document.getElementById('actor-3d');
+
+  // Populate Slide Overview Grid
+  const ovGrid = document.getElementById('ov-grid');
+  SLIDES.forEach((s, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'ov-card';
+    btn.innerHTML = `<div class="eyebrow">${String(i + 1).padStart(2, '0')} / 10</div><div class="display" style="font-size:18px; font-weight:700; color:var(--ink);">${s.title}</div><div class="mono" style="font-size:10px; color:var(--slate);">${s.steps} BUILD${s.steps > 1 ? 'S' : ''}</div>`;
+    btn.onclick = () => { toggleOverview(false); goToSlide(i, 0, true); };
+    ovGrid.appendChild(btn);
+  });
+
+  /* ════════════════════════════════════════════════════════════════
+     2. HIGH-GAIN MASTERED HEARTBEAT AUDIO ENGINE (HEARTBEAT_GAIN = 2.2)
+     ════════════════════════════════════════════════════════════════ */
+  const HEARTBEAT_GAIN = 2.2;
+  const HeartbeatAudio = (() => {
+    let ctx = null, masterGain = null, comp = null, conv = null, wet = null, noiseBuf = null;
+    function impulse(c, sec) {
+      const len = Math.floor(c.sampleRate * sec), buf = c.createBuffer(2, len, c.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = buf.getChannelData(ch);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+      }
+      return buf;
+    }
+    function unlock() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!ctx) {
+        ctx = new AC();
+        comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -8; comp.knee.value = 6; comp.ratio.value = 12;
+        comp.attack.value = 0.003; comp.release.value = 0.15;
+        masterGain = ctx.createGain();
+        masterGain.gain.value = audioMuted ? 0 : HEARTBEAT_GAIN;
+        masterGain.connect(comp); comp.connect(ctx.destination);
+        conv = ctx.createConvolver(); conv.buffer = impulse(ctx, 0.18);
+        wet = ctx.createGain(); wet.gain.value = 0.18;
+        conv.connect(wet); wet.connect(masterGain);
+        noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.1), ctx.sampleRate);
+        const nd = noiseBuf.getChannelData(0);
+        for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+      }
+      if (ctx.state === 'suspended') ctx.resume();
+      if (masterGain && !audioMuted) {
+        masterGain.gain.cancelScheduledValues(ctx.currentTime);
+        masterGain.gain.setValueAtTime(HEARTBEAT_GAIN, ctx.currentTime);
+      }
+    }
+    function setMuted(m) {
+      if (!ctx || !masterGain) return;
+      masterGain.gain.cancelScheduledValues(ctx.currentTime);
+      masterGain.gain.setTargetAtTime(m ? 0 : HEARTBEAT_GAIN, ctx.currentTime, 0.015);
+    }
+    function fadeOut(ms = 150) {
+      if (!ctx || !masterGain) return;
+      const now = ctx.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+      masterGain.gain.linearRampToValueAtTime(0.0001, now + ms / 1000);
+    }
+    function sweep(t0, type, f0, f1, dur, peak, bpFreq) {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(f0, t0); osc.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+      g.gain.setValueAtTime(0.0008, t0); g.gain.linearRampToValueAtTime(peak, t0 + 0.011); g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur + 0.025);
+      if (bpFreq) {
+        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = bpFreq; bp.Q.value = 1.4;
+        osc.connect(bp); bp.connect(g);
+      } else osc.connect(g);
+      g.connect(masterGain); g.connect(conv);
+      osc.start(t0); osc.stop(t0 + dur + 0.04);
+    }
+    function playLubDub() {
+      unlock();
+      if (audioMuted || !ctx) return;
+      const now = ctx.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setValueAtTime(HEARTBEAT_GAIN, now);
+      sweep(now, 'sine', 78, 36, 0.16, 0.92, 0);
+      sweep(now, 'triangle', 145, 85, 0.12, 0.68, 120);
+      if (noiseBuf) {
+        const src = ctx.createBufferSource(); src.buffer = noiseBuf;
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 220;
+        const g = ctx.createGain(); g.gain.setValueAtTime(0.48, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+        src.connect(lp); lp.connect(g); g.connect(masterGain); g.connect(conv);
+        src.start(now); src.stop(now + 0.035);
+      }
+      const td = now + 0.26;
+      sweep(td, 'sine', 96, 48, 0.11, 0.80, 0);
+      sweep(td, 'triangle', 180, 110, 0.09, 0.56, 150);
+    }
+    return { unlock, setMuted, fadeOut, playLubDub };
+  })();
+
+  /* ════════════════════════════════════════════════════════════════
+     3. ACT 0: STANDBY & FULLSCREEN OPENER VIDEO (/ischa-intro.mp4)
+     ════════════════════════════════════════════════════════════════ */
+  const elStandby = document.getElementById('standby-overlay');
+  const elVidWrap = document.getElementById('video-overlay');
+  const elVideo = document.getElementById('opener-video');
+  const elVidBar = document.getElementById('vid-progress');
+  const elVidHint = document.getElementById('vid-hint');
+  let vidRaf = null, vidHintTimer = null, vidSkipping = false;
+
+  function showVidHint() {
+    if (appMode !== 'VIDEO') return;
+    elVidHint.classList.add('visible');
+    if (vidHintTimer) clearTimeout(vidHintTimer);
+    vidHintTimer = setTimeout(() => elVidHint.classList.remove('visible'), 2000);
+  }
+  window.addEventListener('pointermove', () => { if (appMode === 'VIDEO') showVidHint(); }, { passive: true });
+
+  window.startOpenerVideo = function() {
+    HeartbeatAudio.unlock();
+    appMode = 'VIDEO';
+    vidSkipping = false;
+    document.body.classList.add('hide-chrome');
+    elStandby.classList.add('hidden');
+    elVidWrap.classList.remove('wipe-out');
+    elVidWrap.classList.add('on');
+    elVideo.style.display = 'block';
+    elVideo.volume = 1.0;
+    elVideo.muted = audioMuted;
+    elVideo.currentTime = 0;
+    elVideo.onended = () => { if (appMode === 'VIDEO') skipOpenerVideo(true); };
+    showVidHint();
+    const p = elVideo.play();
+    if (p && p.catch) p.catch(() => { elVideo.muted = true; elVideo.play().catch(() => {}); });
+
+    if (vidRaf) cancelAnimationFrame(vidRaf);
+    const tick = () => {
+      if (appMode !== 'VIDEO') return;
+      elVidBar.style.transform = `scaleX(${Math.min(1, (elVideo.currentTime || 0) / (elVideo.duration || 30))})`;
+      vidRaf = requestAnimationFrame(tick);
+    };
+    vidRaf = requestAnimationFrame(tick);
+  };
+
+  window.skipOpenerVideo = function(fromEnded) {
+    if (appMode !== 'VIDEO' || vidSkipping) return;
+    vidSkipping = true;
+    const finish = () => {
+      if (vidRaf) { cancelAnimationFrame(vidRaf); vidRaf = null; }
+      elVidHint.classList.remove('visible');
+      appMode = 'PRESENTING';
+      document.body.classList.remove('hide-chrome');
+      goToSlide(0, 0, true);
+      elVidWrap.classList.add('wipe-out');
+      setTimeout(() => {
+        elVideo.pause(); elVideo.currentTime = 0; elVideo.volume = 1.0;
+        elVidWrap.classList.remove('on', 'wipe-out');
+      }, 560);
+    };
+
+    if (!fromEnded && !elVideo.paused && !elVideo.muted) {
+      const v0 = elVideo.volume, t0 = performance.now();
+      const fade = (now) => {
+        const k = Math.min(1, (now - t0) / 280);
+        elVideo.volume = Math.max(0, v0 * (1 - k));
+        if (k < 1) requestAnimationFrame(fade); else finish();
+      };
+      requestAnimationFrame(fade);
+    } else finish();
+  };
+
+  /* ════════════════════════════════════════════════════════════════
+     4. ALL-LIGHT 3.2s HEARTBEAT INTERLUDE (SLIDE 03 → SLIDE 04)
+     ════════════════════════════════════════════════════════════════ */
+  const elHb = document.getElementById('hb-interlude');
+  const elHbRad = document.getElementById('hb-radial');
+  const elHbPath = document.getElementById('hb-ecg-path');
+  const elHbCopy = document.getElementById('hb-copy');
+  const elHbB1 = document.getElementById('hb-beat-1');
+  const elHbB2 = document.getElementById('hb-beat-2');
+  let hbRaf = null;
+
+  function startHeartbeatInterlude() {
+    appMode = 'INTERLUDE';
+    document.body.classList.add('hide-chrome');
+    elHb.classList.remove('fade-out'); elHb.classList.add('on');
+    elHbB1.classList.remove('on'); elHbB2.classList.remove('on');
+    elHbRad.style.opacity = '0'; elHbPath.style.strokeDashoffset = '1800';
+    let f1 = false, f2 = false;
+    const t0 = performance.now();
+
+    const tick = (now) => {
+      if (appMode !== 'INTERLUDE') return;
+      const t = (now - t0) / 1000;
+      if (t >= 0.30 && !f1) { f1 = true; HeartbeatAudio.playLubDub(); elHbB1.classList.add('on'); }
+      if (t >= 1.60 && !f2) { f2 = true; HeartbeatAudio.playLubDub(); elHbB1.classList.remove('on'); elHbB2.classList.add('on'); }
+
+      const env = (c) => {
+        const d1 = t - c, d2 = t - (c + 0.26);
+        const s1 = d1 >= 0 && d1 < 0.22 ? Math.sin((d1 / 0.22) * Math.PI) : 0;
+        const s2 = d2 >= 0 && d2 < 0.18 ? Math.sin((d2 / 0.18) * Math.PI) * 0.72 : 0;
+        return Math.min(1, s1 + s2);
+      };
+
+      if (t >= 0.30 && t < 1.60) {
+        const e = env(0.30), p = (t - 0.30) / 1.30;
+        elHbRad.style.opacity = String(e * 0.9);
+        elHbPath.style.strokeDashoffset = String(Math.max(0, 1800 * (1 - Math.min(1, p * 1.45))));
+        elHbCopy.style.transform = `scale(${(1 + e * 0.035).toFixed(4)})`;
+      } else if (t >= 1.60 && t < 2.85) {
+        const e = env(1.60), p = (t - 1.60) / 1.25;
+        elHbRad.style.opacity = String(e * 0.9);
+        elHbPath.style.strokeDashoffset = String(Math.max(0, 1800 * (1 - Math.min(1, p * 1.6))));
+        elHbCopy.style.transform = `scale(${(1 + e * 0.035).toFixed(4)})`;
+      } else if (t >= 3.20) {
+        endHeartbeatInterlude(false); return;
+      }
+      hbRaf = requestAnimationFrame(tick);
+    };
+    hbRaf = requestAnimationFrame(tick);
+  }
+
+  function endHeartbeatInterlude(isSkip) {
+    if (appMode !== 'INTERLUDE') return;
+    if (hbRaf) { cancelAnimationFrame(hbRaf); hbRaf = null; }
+    if (isSkip) HeartbeatAudio.fadeOut(150);
+    appMode = 'PRESENTING';
+    document.body.classList.remove('hide-chrome');
+    goToSlide(3, 0, true);
+    elHb.classList.add('fade-out');
+    setTimeout(() => { elHb.classList.remove('on', 'fade-out'); }, 390);
+  }
+
+  /* ════════════════════════════════════════════════════════════════
+     5. SLIDE & SUB-STEP CHOREOGRAPHY ENGINE
+     ════════════════════════════════════════════════════════════════ */
+  function renderStepState() {
+    const el = slideEls[slideIdx];
+    const totalSteps = SLIDES[slideIdx].steps;
+
+    // Toggle progressive build elements on active slide
+    el.querySelectorAll('[data-step]').forEach(node => {
+      const req = parseInt(node.dataset.step, 10);
+      node.classList.toggle('vis', stepIdx >= req);
+    });
+
+    // Slide 04 CAD callout visibility per step
+    if (slideIdx === 3) {
+      document.getElementById('s4-c1').classList.toggle('vis', stepIdx === 0);
+      document.getElementById('s4-c2').classList.toggle('vis', stepIdx === 0);
+      document.getElementById('s4-line-1').classList.toggle('vis', stepIdx === 0);
+      document.getElementById('s4-line-2').classList.toggle('vis', stepIdx === 0);
+      document.getElementById('s4-c3').classList.toggle('vis', stepIdx === 1);
+    }
+
+    // Slide 06 Optical Loupe Glide
+    if (slideIdx === 5) {
+      const loupeX = ['22vw', '40vw', '58vw', '74vw'];
+      const labels = ['ST-SEGMENT ELEVATION', 'HYPERACUTE T-WAVES', 'PATHOLOGICAL Q-WAVES', 'MAX30102 PPG GUARD'];
+      document.getElementById('s6-loupe').style.transform = `translate3d(${loupeX[stepIdx]}, 0, 0)`;
+      document.getElementById('s6-loupe-label').textContent = labels[stepIdx];
+      el.querySelectorAll('.s6-step').forEach((b, i) => b.classList.toggle('cur', i === stepIdx));
+    }
+
+    // Slide 09 Monograph Ledger -> Raw vs Full System -> Competitive Matrix
+    if (slideIdx === 8) {
+      const b1 = document.getElementById('s9-beat-1');
+      const b2 = document.getElementById('s9-beat-2');
+      const b3 = document.getElementById('s9-beat-3');
+      const roc = document.getElementById('s9-roc-curve');
+      b1.classList.toggle('out', stepIdx >= 1);
+      b2.classList.toggle('in', stepIdx === 1);
+      b2.classList.toggle('out', stepIdx >= 2);
+      b3.classList.toggle('in', stepIdx >= 2);
+      const titles = [
+        'Zero-Leakage Clinical Proof.',
+        'Raw Model vs. Full Ischa v4 System.',
+        'Closing the Gap Between Wrist & ER.'
+      ];
+      document.getElementById('s9-title').textContent = titles[Math.min(stepIdx, 2)];
+      setTimeout(() => roc.classList.toggle('vis', stepIdx === 0), 120);
+    }
+
+    // Update step dots
+    elStepDots.innerHTML = '';
+    for (let i = 0; i < totalSteps; i++) {
+      const d = document.createElement('span');
+      d.className = 'step-dot' + (i < stepIdx ? ' done' : i === stepIdx ? ' cur' : '');
+      elStepDots.appendChild(d);
+    }
+
+    update3DTarget();
+  }
+
+  function goToSlide(idx, startStep = 0, skipInterlude = false) {
+    idx = Math.max(0, Math.min(SLIDES.length - 1, idx));
+    if (!skipInterlude && slideIdx === 2 && idx === 3) {
+      HeartbeatAudio.unlock();
+      startHeartbeatInterlude();
+      return;
+    }
+
+    const prev = slideIdx;
+    slideIdx = idx;
+    stepIdx = Math.max(0, Math.min(SLIDES[slideIdx].steps - 1, startStep));
+
+    // Mount ONLY active slide (+ outgoing briefly during 550ms transition)
+    slideEls.forEach((el, i) => {
+      if (i === slideIdx) {
+        el.classList.remove('exiting');
+        el.classList.add('mounted');
+        void el.offsetWidth;
+        el.classList.add('active');
+      } else if (i === prev && prev !== slideIdx) {
+        el.classList.remove('active');
+        el.classList.add('exiting');
+        setTimeout(() => { if (slideIdx !== i) el.classList.remove('mounted', 'exiting'); }, 560);
+      } else {
+        el.classList.remove('mounted', 'active', 'exiting');
+      }
+    });
+
+    elProgress.style.transform = `scaleX(${(slideIdx + 1) / SLIDES.length})`;
+    elSlideNum.textContent = String(slideIdx + 1).padStart(2, '0');
+    elNotesTitle.textContent = `SPEAKER NOTES // SLIDE ${String(slideIdx + 1).padStart(2, '0')} — ${SLIDES[slideIdx].title.toUpperCase()}`;
+    elNotesBody.textContent = SLIDES[slideIdx].note;
+    Array.from(ovGrid.children).forEach((c, i) => c.classList.toggle('cur', i === slideIdx));
+
+    // Gate 2D ECG rAF loops strictly to their active slides
+    if (slideIdx === 5) startS6Ecg(); else stopS6Ecg();
+    if (slideIdx === 7) startS8Lab(); else stopS8Lab();
+
+    renderStepState();
+  }
+
+  window.jumpStep = function(s) {
+    stepIdx = Math.max(0, Math.min(SLIDES[slideIdx].steps - 1, s));
+    renderStepState();
+  };
+
+  function nextAction() {
+    if (stepIdx < SLIDES[slideIdx].steps - 1) { stepIdx++; renderStepState(); }
+    else if (slideIdx < SLIDES.length - 1) { goToSlide(slideIdx + 1, 0, false); }
+  }
+  function prevAction() {
+    if (stepIdx > 0) { stepIdx--; renderStepState(); }
+    else if (slideIdx > 0) { goToSlide(slideIdx - 1, SLIDES[slideIdx - 1].steps - 1, true); }
+  }
+
+  /* ════════════════════════════════════════════════════════════════
+     6. LIVE 500 HZ ECG WAVEFORM ENGINES (SLIDE 06 & SLIDE 08)
+     ════════════════════════════════════════════════════════════════ */
+  function ecgWave(phase, mode = 'normal') {
+    const p = ((phase % 1) + 1) % 1;
+    let y = 0;
+    y += 0.11 * Math.exp(-Math.pow((p - 0.16) / 0.032, 2));
+    y -= (mode === 'stemi' ? 0.24 : 0.11) * Math.exp(-Math.pow((p - 0.275) / 0.012, 2));
+    y += 1.00 * Math.exp(-Math.pow((p - 0.305) / 0.014, 2));
+    y -= 0.25 * Math.exp(-Math.pow((p - 0.340) / 0.013, 2));
+    if (mode === 'stemi') {
+      y += 0.44 * Math.exp(-Math.pow((p - 0.44) / 0.075, 2)) + 0.32 * Math.exp(-Math.pow((p - 0.52) / 0.070, 2));
+    } else if (mode === 'gray') {
+      y += 0.16 * Math.exp(-Math.pow((p - 0.44) / 0.065, 2));
+    }
+    y += (mode === 'stemi' ? 0.42 : 0.27) * Math.exp(-Math.pow((p - 0.56) / 0.055, 2));
+    return y;
+  }
+
+  // Slide 06 Swiss Thermal Paper ECG
+  let s6Raf = null;
+  function startS6Ecg() {
+    stopS6Ecg();
+    const cv = document.getElementById('s6-ecg-canvas');
+    const ctx = cv.getContext('2d');
+    const tick = (now) => {
+      if (slideIdx !== 5) return;
+      const w = cv.clientWidth || 1000, h = cv.clientHeight || 320;
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      ctx.clearRect(0, 0, w, h);
+      const t = now * 0.00055;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 2) {
+        const ph = ((x / w) * 3.2 - t) % 1;
+        const v = ecgWave(ph, 'stemi');
+        const y = h * 0.62 - v * (h * 0.40);
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = '#0B0F17'; ctx.lineWidth = 2.6; ctx.lineJoin = 'round'; ctx.stroke();
+      s6Raf = requestAnimationFrame(tick);
+    };
+    s6Raf = requestAnimationFrame(tick);
+  }
+  function stopS6Ecg() { if (s6Raf) { cancelAnimationFrame(s6Raf); s6Raf = null; } }
+
+  // Slide 08 Interactive Stage Console
+  let labMode = 1, s8Raf = null;
+  window.setLabMode = function(m) {
+    labMode = m;
+    [1, 2, 3].forEach(i => {
+      const b = document.getElementById('lab-btn-' + i);
+      b.classList.toggle('on', i === m);
+      b.classList.toggle('red-on', i === 3 && m === 3);
+    });
+    const bpm = document.getElementById('lab-bpm');
+    const sqi = document.getElementById('lab-sqi');
+    const badge = document.getElementById('lab-badge');
+    badge.className = 's8-pill' + (m === 2 ? ' warn' : m === 3 ? ' alert' : '');
+    if (m === 1) { bpm.textContent = '74 BPM'; sqi.textContent = '99.6% PASS'; badge.textContent = 'STAGE 01 RESOLVED (80.2% CASE)'; }
+    if (m === 2) { bpm.textContent = '88 BPM'; sqi.textContent = '98.2% PASS'; badge.textContent = 'HAPTIC ALERT — FLIP 180° FOR 15s V2 CHEST SCAN'; }
+    if (m === 3) { bpm.textContent = '106 BPM'; sqi.textContent = '99.1% PASS'; badge.textContent = 'HIGH AMI RISK DETECTED — 10.33 ms INT8 OFFLINE'; }
+  };
+
+  function startS8Lab() {
+    stopS8Lab();
+    const cv = document.getElementById('s8-lab-canvas');
+    const ctx = cv.getContext('2d');
+    const tick = (now) => {
+      if (slideIdx !== 7) return;
+      const w = cv.clientWidth || 1000, h = cv.clientHeight || 340;
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      ctx.clearRect(0, 0, w, h);
+      const t = now * 0.0007;
+
+      const drawCh = (yMid, amp, mode, color, label) => {
+        ctx.fillStyle = color; ctx.font = '700 12px "JetBrains Mono", monospace';
+        ctx.fillText(label, 22, yMid - amp * 0.72);
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 2) {
+          const ph = ((x / w) * 3.0 - t) % 1;
+          const y = yMid - ecgWave(ph, mode) * amp;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = color; ctx.lineWidth = 2.6; ctx.lineJoin = 'round'; ctx.stroke();
+      };
+
+      if (labMode === 1) drawCh(h * 0.58, h * 0.32, 'normal', '#059669', 'LEAD I // WRIST BEZEL · 500 HZ');
+      else if (labMode === 2) drawCh(h * 0.58, h * 0.30, 'gray', '#D97706', 'LEAD I // SUBTLE ST-FLATTENING — HAPTIC ESCALATION');
+      else {
+        drawCh(h * 0.22, h * 0.13, 'normal', '#0B0F17', 'LEAD I // LATERAL');
+        drawCh(h * 0.52, h * 0.13, 'gray', '#0B0F17', 'LEAD II // INFERIOR');
+        drawCh(h * 0.83, h * 0.15, 'stemi', '#FF3B30', 'LEAD V2 // ANTERIOR ST-ELEVATION (+0.28 mV)');
+      }
+      s8Raf = requestAnimationFrame(tick);
+    };
+    s8Raf = requestAnimationFrame(tick);
+  }
+  function stopS8Lab() { if (s8Raf) { cancelAnimationFrame(s8Raf); s8Raf = null; } }
+
+  /* ════════════════════════════════════════════════════════════════
+     7. EXACT WEBSITE 3D CG-01 BAND RE-LIT IN BRIGHT DAYLIGHT STUDIO
+     ════════════════════════════════════════════════════════════════ */
+  let renderer, scene, camera, rootGroup, oledCanvas, oledCtx, oledTex;
+  let threeActive = false, threeRaf = null;
+  const cur3D = { x: 0, y: 0, z: 0, rx: 0.08, ry: -0.34, rz: -0.06, s: 1.0, op: 0 };
+  const tgt3D = { x: 0, y: 0, z: 0, rx: 0.08, ry: -0.34, rz: -0.06, s: 1.0, op: 0 };
+  const orbit = { active: false, x: 0, y: 0, ry: 0, rx: 0 };
+
+  function initDaylight3D() {
+    if (typeof THREE === 'undefined') return;
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0.06, 8.8);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.physicallyCorrectLights = true;
+    elActor.appendChild(renderer.domElement);
+
+    // BRIGHT DAYLIGHT STUDIO SOFTBOX PMREM ENVIRONMENT
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color(0xdce2ec);
+    const addBox = (w, h, col, x, y, z) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide }));
+      m.position.set(x, y, z); m.lookAt(0, 0, 0); envScene.add(m);
+    };
+    addBox(16, 6, new THREE.Color(2.4, 2.42, 2.48), 0, 10, 3);     // Overhead daylight softbox
+    addBox(7, 12, new THREE.Color(2.1, 2.15, 2.25), 10, 3, 4);     // Right key softbox
+    addBox(7, 12, new THREE.Color(1.4, 1.48, 1.62), -10, 2, 3);    // Left cool fill
+    addBox(12, 4, new THREE.Color(0.95, 0.94, 0.92), 0, -9, 2);    // Warm alabaster floor bounce
+    scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+    pmrem.dispose();
+
+    const keyL = new THREE.DirectionalLight(0xffffff, 2.2); keyL.position.set(5, 8, 6); scene.add(keyL);
+    const fillL = new THREE.DirectionalLight(0xeef3fc, 1.1); fillL.position.set(-6, 3, 4); scene.add(fillL);
+    const rimL = new THREE.DirectionalLight(0xffffff, 1.3); rimL.position.set(0, 4, -6); scene.add(rimL);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xe8e4dc, 0.65));
+
+    // Exact CG-01 Materials (Smoked Titanium + Brushed 316L Bezel + Matte Obsidian Strap)
+    const smokedTitaniumMat = new THREE.MeshPhysicalMaterial({ color: 0x1c212c, metalness: 0.88, roughness: 0.24, clearcoat: 0.22, envMapIntensity: 0.95 });
+    const brushed316LMat = new THREE.MeshPhysicalMaterial({ color: 0x8e95a3, metalness: 0.92, roughness: 0.18, clearcoat: 0.30, envMapIntensity: 1.15 });
+    const strapMat = new THREE.MeshStandardMaterial({ color: 0x11141b, metalness: 0.06, roughness: 0.72, envMapIntensity: 0.35 });
+    const ceramicMat = new THREE.MeshPhysicalMaterial({ color: 0x0b0e15, metalness: 0.18, roughness: 0.16, clearcoat: 0.85 });
+    const goldMat = new THREE.MeshPhysicalMaterial({ color: 0xc8a456, metalness: 0.92, roughness: 0.24 });
+    const redMat = new THREE.MeshStandardMaterial({ color: 0xff3b30, emissive: 0xff2a1f, emissiveIntensity: 0.4, roughness: 0.28 });
+    const mintMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 1.2, roughness: 0.2 });
+    const blackMat = new THREE.MeshStandardMaterial({ color: 0x05070b, roughness: 0.6 });
+
+    oledCanvas = document.createElement('canvas'); oledCanvas.width = 512; oledCanvas.height = 1024;
+    oledCtx = oledCanvas.getContext('2d');
+    oledTex = new THREE.CanvasTexture(oledCanvas); oledTex.encoding = THREE.sRGBEncoding;
+
+    function rRect(w, h, r) {
+      const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+      s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+      s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+      s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+      return s;
+    }
+    function rHole(w, h, r) {
+      const p = new THREE.Path(), x = -w / 2, y = -h / 2;
+      p.moveTo(x + r, y); p.lineTo(x + w - r, y); p.quadraticCurveTo(x + w, y, x + w, y + r);
+      p.lineTo(x + w, y + h - r); p.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      p.lineTo(x + r, y + h); p.quadraticCurveTo(x, y + h, x, y + h - r);
+      p.lineTo(x, y + r); p.quadraticCurveTo(x, y, x + r, y);
+      return p;
+    }
+    function rPlane(w, h, r) {
+      const g = new THREE.ShapeGeometry(rRect(w, h, r), 20);
+      const pos = g.attributes.position, uv = new Float32Array(pos.count * 2);
+      for (let i = 0; i < pos.count; i++) { uv[i * 2] = (pos.getX(i) + w / 2) / w; uv[i * 2 + 1] = (pos.getY(i) + h / 2) / h; }
+      g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); return g;
+    }
+
+    // Continuous Zero-Twist Sculpted Fluoroelastomer Strap
+    function buildStrap() {
+      const segs = 120, pSegs = 24, rx = 1.62, ry = 1.18, pos = [], idx = [];
+      for (let i = 0; i <= segs; i++) {
+        const u = (i / segs) * Math.PI * 2, cu = Math.cos(u), su = Math.sin(u);
+        const cx = Math.sign(cu) * Math.pow(Math.abs(cu), 0.94) * rx;
+        const cy = Math.sign(su) * Math.pow(Math.abs(su), 0.96) * ry;
+        const tx = -Math.sin(u) * rx, ty = Math.cos(u) * ry, tl = Math.hypot(tx, ty) || 1;
+        const nx = ty / tl, ny = -tx / tl, top = 0.5 + 0.5 * su;
+        const hw = 0.39 + 0.105 * Math.pow(top, 1.3), ht = 0.068 + 0.020 * Math.pow(top, 1.3);
+        for (let j = 0; j <= pSegs; j++) {
+          const v = (j / pSegs) * Math.PI * 2, cv = Math.cos(v), sv = Math.sin(v);
+          const px = Math.sign(cv) * Math.pow(Math.abs(cv), 0.5) * ht;
+          const pz = Math.sign(sv) * Math.pow(Math.abs(sv), 0.4) * hw;
+          pos.push(cx + nx * px, cy + ny * px, pz);
+        }
+      }
+      const ring = pSegs + 1;
+      for (let i = 0; i < segs; i++) for (let j = 0; j < pSegs; j++) {
+        const a = i * ring + j, b = (i + 1) * ring + j, c = (i + 1) * ring + j + 1, d = i * ring + j + 1;
+        idx.push(a, b, d, b, c, d);
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setIndex(idx); g.computeVertexNormals(); return g;
+    }
+
+    rootGroup = new THREE.Group();
+    scene.add(rootGroup);
+    const body = new THREE.Group();
+    body.scale.setScalar(0.84);
+    rootGroup.add(body);
+    const podZ = 1.18;
+
+    const strap = new THREE.Mesh(buildStrap(), strapMat);
+    strap.rotation.y = Math.PI / 2; strap.rotation.x = Math.PI / 2;
+    body.add(strap);
+
+    // Lugs & Clasp
+    [-1, 1].forEach(dir => {
+      const lg = new THREE.ExtrudeGeometry(rRect(0.94, 0.19, 0.05), { depth: 0.11, bevelEnabled: true, bevelThickness: 0.016, bevelSize: 0.016, bevelSegments: 4 });
+      lg.center();
+      const m = new THREE.Mesh(lg, smokedTitaniumMat); m.position.set(0, dir * 1.14, podZ - 0.12); m.rotation.x = dir * 0.5;
+      body.add(m);
+    });
+    const claspG = new THREE.ExtrudeGeometry(rRect(0.84, 0.36, 0.075), { depth: 0.125, bevelEnabled: true, bevelThickness: 0.018, bevelSize: 0.018, bevelSegments: 4 });
+    claspG.center();
+    const clasp = new THREE.Mesh(claspG, smokedTitaniumMat); clasp.position.set(0, 0, -1.19); body.add(clasp);
+    const cInlay = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.022, 0.014), redMat); cInlay.position.set(0, 0, -1.268); body.add(cInlay);
+
+    // Unibody Chassis + Side Electrode Bar
+    const chS = rRect(1.04, 2.24, 0.23); chS.holes.push(rHole(0.92, 2.08, 0.18));
+    const chG = new THREE.ExtrudeGeometry(chS, { depth: 0.15, bevelEnabled: true, bevelThickness: 0.024, bevelSize: 0.022, bevelSegments: 5, curveSegments: 22 });
+    chG.center();
+    const chM = new THREE.Mesh(chG, smokedTitaniumMat); chM.position.z = podZ; body.add(chM);
+
+    const sbG = new THREE.ExtrudeGeometry(rRect(0.055, 0.56, 0.025), { depth: 0.088, bevelEnabled: true, bevelThickness: 0.014, bevelSize: 0.014, bevelSegments: 3 });
+    sbG.center();
+    const sbM = new THREE.Mesh(sbG, brushed316LMat); sbM.position.set(0.555, 0.22, podZ); body.add(sbM);
+    const sbR = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.44, 0.016), redMat); sbR.position.set(0.594, 0.22, podZ); body.add(sbR);
+
+    // Brushed 316L Top Bezel + Live OLED + Sapphire Crystal
+    const bzS = rRect(1.055, 2.255, 0.235); bzS.holes.push(rHole(0.958, 2.155, 0.195));
+    const bzG = new THREE.ExtrudeGeometry(bzS, { depth: 0.036, bevelEnabled: true, bevelThickness: 0.014, bevelSize: 0.012, bevelSegments: 5, curveSegments: 24 });
+    bzG.center();
+    const bzM = new THREE.Mesh(bzG, brushed316LMat); bzM.position.z = podZ + 0.095; body.add(bzM);
+
+    const scr = new THREE.Mesh(rPlane(0.946, 2.14, 0.188), new THREE.MeshBasicMaterial({ map: oledTex }));
+    scr.position.z = podZ + 0.113; body.add(scr);
+
+    const glG = new THREE.ExtrudeGeometry(rRect(0.968, 2.164, 0.196), { depth: 0.008, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.010, bevelSegments: 4, curveSegments: 20 });
+    glG.center();
+    const glM = new THREE.Mesh(glG, new THREE.MeshPhysicalMaterial({ color: 0x06080d, transparent: true, opacity: 0.18, roughness: 0.05, clearcoat: 1.0, clearcoatRoughness: 0.06, envMapIntensity: 0.9, depthWrite: false }));
+    glM.position.z = podZ + 0.125; body.add(glM);
+
+    // Rear Ceramic Caseback + Concentric 316L V2 Ring + MAX30102 PPG + 3 Gold Pogo Pins
+    const cbG = new THREE.ExtrudeGeometry(rRect(1.00, 2.18, 0.22), { depth: 0.036, bevelEnabled: true, bevelThickness: 0.018, bevelSize: 0.016, bevelSegments: 4, curveSegments: 20 });
+    cbG.center();
+    const cbM = new THREE.Mesh(cbG, ceramicMat); cbM.position.z = podZ - 0.10; body.add(cbM);
+
+    const v2Prof = [new THREE.Vector2(0.435, 0), new THREE.Vector2(0.425, 0.048), new THREE.Vector2(0.392, 0.072), new THREE.Vector2(0.328, 0.068), new THREE.Vector2(0.300, 0.042), new THREE.Vector2(0.292, 0)];
+    const v2G = new THREE.LatheGeometry(v2Prof, 56); v2G.rotateX(-Math.PI / 2); v2G.computeVertexNormals();
+    const v2M = new THREE.Mesh(v2G, brushed316LMat); v2M.position.set(0, 0.14, podZ - 0.134); body.add(v2M);
+
+    const ppgW = new THREE.Mesh(new THREE.CylinderGeometry(0.282, 0.282, 0.024, 32), blackMat);
+    ppgW.rotation.x = Math.PI / 2; ppgW.position.set(0, 0.14, podZ - 0.144); body.add(ppgW);
+    const ledG = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.048, 0.016), mintMat); ledG.position.set(-0.072, 0.21, podZ - 0.158); body.add(ledG);
+    const ledR = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.048, 0.016), redMat); ledR.position.set(0.072, 0.21, podZ - 0.158); body.add(ledR);
+
+    for (let i = -1; i <= 1; i++) {
+      const pogo = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.036, 14), goldMat);
+      pogo.rotation.x = Math.PI / 2; pogo.position.set(i * 0.135, -0.76, podZ - 0.146); body.add(pogo);
+    }
+
+    // Free 360° Drag Orbit on Slide 10 (index 9)
+    elActor.addEventListener('pointerdown', (e) => {
+      if (slideIdx !== 9) return;
+      orbit.active = true; orbit.x = e.clientX; orbit.y = e.clientY;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!orbit.active) return;
+      orbit.ry += (e.clientX - orbit.x) * 0.009;
+      orbit.rx = Math.max(-0.85, Math.min(0.85, orbit.rx + (e.clientY - orbit.y) * 0.007));
+      orbit.x = e.clientX; orbit.y = e.clientY;
+    });
+    window.addEventListener('pointerup', () => { orbit.active = false; });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+    drawBandOLED(0);
+  }
+
+  let oledTick = 0;
+  function drawBandOLED(t) {
+    if (!oledCtx) return;
+    oledTick++;
+    if (t > 0 && oledTick % 2 !== 0) return;
+    const c = oledCtx;
+    c.fillStyle = '#05070B'; c.fillRect(0, 0, 512, 1024);
+    c.fillStyle = '#FFFFFF'; c.font = '700 46px "Space Grotesk", sans-serif'; c.fillText('ischa', 42, 108);
+    c.fillStyle = '#FF3B30'; c.beginPath(); c.arc(178, 76, 8, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#10B981'; c.font = '600 22px "JetBrains Mono", monospace'; c.fillText('LEAD I • SQI 100% PASS', 42, 175);
+    c.fillStyle = '#FFFFFF'; c.font = '700 154px "Space Grotesk", sans-serif'; c.fillText(String(Math.round(72 + Math.sin(t) * 2)), 38, 368);
+    c.fillStyle = 'rgba(255,255,255,0.5)'; c.font = '600 26px "JetBrains Mono", monospace'; c.fillText('BPM', 248, 324);
+    c.strokeStyle = '#10B981'; c.lineWidth = 5; c.lineJoin = 'round'; c.beginPath();
+    for (let x = 0; x <= 440; x += 4) {
+      const ph = ((x / 440) * 2.0 + t * 0.85) % 1;
+      const py = 626 - ecgWave(ph, 'normal') * 124;
+      if (x === 0) c.moveTo(36 + x, py); else c.lineTo(36 + x, py);
+    }
+    c.stroke();
+    c.fillStyle = '#FF3B30'; c.font = '700 23px "JetBrains Mono", monospace'; c.fillText('10.33 ms INT8', 42, 910);
+    oledTex.needsUpdate = true;
+  }
+
+  function update3DTarget() {
+    if (appMode !== 'PRESENTING') return;
+    const show = SLIDES[slideIdx].show3D;
+    elActor.style.opacity = show ? '1' : '0';
+    elActor.classList.toggle('interactive', slideIdx === 9);
+    if (slideIdx === 0) {
+      Object.assign(tgt3D, { x: 0, y: 0.04, z: 0.2, rx: 0.08, ry: -0.36, rz: -0.08, s: 1.04, op: 1 });
+    } else if (slideIdx === 3) {
+      if (stepIdx === 0) Object.assign(tgt3D, { x: 0, y: 0.02, z: 0.4, rx: 0.10, ry: -0.42, rz: -0.06, s: 1.12, op: 1 });
+      else if (stepIdx === 1) Object.assign(tgt3D, { x: -0.55, y: 0.02, z: 0.4, rx: -0.06, ry: Math.PI - 0.34, rz: 0.05, s: 1.14, op: 1 });
+      else Object.assign(tgt3D, { x: 1.75, y: 0.02, z: 0.2, rx: 0.08, ry: -0.40, rz: -0.05, s: 1.05, op: 1 });
+    } else if (slideIdx === 9) {
+      Object.assign(tgt3D, { x: 1.85, y: 0.02, z: 0.2, rx: 0.10, ry: -0.32, rz: -0.04, s: 1.06, op: 1 });
+    } else {
+      tgt3D.op = 0;
+    }
+    if (show && !threeActive) start3DLoop();
+  }
+
+  function start3DLoop() {
+    if (threeActive || !renderer) return;
+    threeActive = true;
+    let last = performance.now();
+    const tick = (now) => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (appMode !== 'PRESENTING' || (tgt3D.op === 0 && cur3D.op < 0.02)) {
+        threeActive = false; threeRaf = null; return;
+      }
+      const damp = (a, b, lam) => THREE.MathUtils.damp(a, b, lam, dt);
+      cur3D.x = damp(cur3D.x, tgt3D.x, 7); cur3D.y = damp(cur3D.y, tgt3D.y, 7); cur3D.z = damp(cur3D.z, tgt3D.z, 7);
+      cur3D.rx = damp(cur3D.rx, tgt3D.rx, 6); cur3D.ry = damp(cur3D.ry, tgt3D.ry, 6); cur3D.rz = damp(cur3D.rz, tgt3D.rz, 6);
+      cur3D.s = damp(cur3D.s, tgt3D.s, 7); cur3D.op = damp(cur3D.op, tgt3D.op, 8);
+
+      const t = now * 0.001;
+      const oY = slideIdx === 9 ? orbit.ry : 0, oX = slideIdx === 9 ? orbit.rx : 0;
+      rootGroup.position.set(cur3D.x, cur3D.y + Math.sin(t * 1.6) * 0.04, cur3D.z);
+      rootGroup.rotation.set(cur3D.rx + oX, cur3D.ry + oY, cur3D.rz);
+      rootGroup.scale.setScalar(cur3D.s);
+      drawBandOLED(t);
+      renderer.render(scene, camera);
+      threeRaf = requestAnimationFrame(tick);
+    };
+    threeRaf = requestAnimationFrame(tick);
+  }
+
+  /* ════════════════════════════════════════════════════════════════
+     8. GLOBAL PRESENTER SHORTCUTS & TOOLS
+     ════════════════════════════════════════════════════════════════ */
+  window.toggleOverview = function(force) {
+    overviewOpen = typeof force === 'boolean' ? force : !overviewOpen;
+    document.getElementById('overview').classList.toggle('open', overviewOpen);
+  };
+  const elLaser = document.getElementById('laser');
+  window.addEventListener('pointermove', (e) => {
+    if (laserOn) elLaser.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+  }, { passive: true });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'f' || e.key === 'F') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+      return;
+    }
+    if (e.key === 'm' || e.key === 'M') {
+      audioMuted = !audioMuted;
+      elVideo.muted = audioMuted;
+      HeartbeatAudio.setMuted(audioMuted);
+      return;
+    }
+
+    if (appMode === 'STANDBY') {
+      if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); startOpenerVideo(); }
+      else if (e.key === 'Escape') { appMode = 'PRESENTING'; elStandby.classList.add('hidden'); document.body.classList.remove('hide-chrome'); goToSlide(0, 0, true); }
+      return;
+    }
+    if (appMode === 'VIDEO') {
+      if (e.key === 'Escape' || e.key === 'ArrowRight') { e.preventDefault(); skipOpenerVideo(false); }
+      else if (e.key === 'p' || e.key === 'P' || e.key === ' ') { e.preventDefault(); if (elVideo.paused) elVideo.play(); else elVideo.pause(); }
+      return;
+    }
+    if (appMode === 'INTERLUDE') {
+      if (e.key === 'Escape' || e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); endHeartbeatInterlude(true); }
+      return;
+    }
+
+    // PRESENTING mode
+    if (e.key === 'r' || e.key === 'R') { startOpenerVideo(); return; }
+    if (e.key === 'o' || e.key === 'O') { toggleOverview(); return; }
+    if (e.key === 'Escape' && overviewOpen) { toggleOverview(false); return; }
+    if (e.key === 'n' || e.key === 'N') { notesOpen = !notesOpen; document.getElementById('notes-drawer').classList.toggle('open', notesOpen); return; }
+    if (e.key === 'l' || e.key === 'L') { laserOn = !laserOn; elLaser.classList.toggle('on', laserOn); return; }
+    if (overviewOpen) return;
+
+    // Slide 08 Live ECG Console shortcuts (A / S / D)
+    if (slideIdx === 7) {
+      if (e.key === 'a' || e.key === 'A') { setLabMode(1); return; }
+      if (e.key === 's' || e.key === 'S') { setLabMode(2); return; }
+      if (e.key === 'd' || e.key === 'D') { setLabMode(3); return; }
+    }
+
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextAction(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); prevAction(); }
+    else if (e.key >= '1' && e.key <= '9') { goToSlide(parseInt(e.key, 10) - 1, 0, true); }
+    else if (e.key === '0') { goToSlide(9, 0, true); }
+  });
+
+  // Boot
+  initDaylight3D();
+})();
+</script>
+</body>
+</html>

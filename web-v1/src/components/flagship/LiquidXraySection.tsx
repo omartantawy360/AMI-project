@@ -6,28 +6,28 @@ export default function LiquidXraySection() {
               <div className="lg:col-span-7 space-y-4">
                 <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-mint">
                   <span className="w-2 h-2 rounded-full bg-mint"></span>
-                  ISCHA 3-LEAD TRUTH // LEAD I + LEAD II + CHEST V2
+                  ISCHA 4-LEAD TRUTH // LEADS I + II + V2 + V5
                 </div>
                 <h2 className="font-bold text-4xl sm:text-6xl display-track leading-[0.98] text-white">
                   Multi-Lead Coverage.<br />
-                  <span className="text-vermilion">98.39% AUROC</span> Offline.
+                  <span className="text-vermilion">97.86% AUROC</span> Offline.
                 </h2>
                 <p className="text-sm sm:text-base text-white/70 max-w-xl leading-relaxed">
-                  By escalating ambiguous wrist scans (19.8%) to a 15-second bare-chest V2 contact, ischa unlocks anterior and inferior myocardial walls — cutting smartwatch blind spots without a hospital cart or cloud subscription.
+                  By escalating ambiguous wrist scans (45.2%) to a 15-second bare-chest V2 contact, ischa unlocks anterior and inferior myocardial walls — cutting smartwatch blind spots without a hospital cart or cloud subscription.
                 </p>
               </div>
               <div className="lg:col-span-5 grid grid-cols-2 gap-3 font-mono tabular-nums">
                 <div className="p-4 rounded-2xl bg-white/[0.04] border border-mint/30">
                   <div className="text-[10px] text-mint">EXT. SENSITIVITY</div>
-                  <div className="text-2xl sm:text-3xl font-bold text-white mt-1">93.48%</div>
+                  <div className="text-2xl sm:text-3xl font-bold text-white mt-1">95.24%</div>
                 </div>
                 <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/12">
                   <div className="text-[10px] text-white/45">EXT. SPECIFICITY</div>
-                  <div className="text-2xl sm:text-3xl font-bold text-white mt-1">96.97%</div>
+                  <div className="text-2xl sm:text-3xl font-bold text-white mt-1">0.32%</div>
                 </div>
                 <div className="p-4 rounded-2xl bg-white/[0.04] border border-vermilion/35">
                   <div className="text-[10px] text-vermilion">INFERENCE</div>
-                  <div className="text-2xl sm:text-3xl font-bold text-white mt-1">10.33 ms</div>
+                  <div className="text-2xl sm:text-3xl font-bold text-white mt-1">INT8 offline</div>
                 </div>
                 <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/12">
                   <div className="text-[10px] text-white/45">CLOUD REQUIRED</div>

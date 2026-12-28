@@ -73,7 +73,7 @@ export default function BentoMetrics() {
   const rows = [
     { name: t('1D-CNN baseline', 'نموذج 1D-CNN الأساسي'), sens: 87.2, spec: 96.8, hero: false },
     { name: t('Wrist-only (Lead I)', 'المعصم فقط (القناة I)'), sens: 83.4, spec: 96.0, hero: false },
-    { name: t('ischa 2-step hybrid', 'ischa الهجين على خطوتين'), sens: 93.5, spec: 96.0, hero: true },
+    { name: t('ischa 2-step hybrid', 'ischa الهجين على خطوتين'), sens: 95.2, spec: 96.0, hero: true },
   ];
 
   return (
@@ -90,23 +90,23 @@ export default function BentoMetrics() {
           <Card i={0} accent="#FF3B30">
             <div className="tabular-clinical text-[10.5px] uppercase tracking-[0.14em] text-[#8E939D] mb-8">AUROC</div>
             <div className="font-display font-semibold tracking-[-0.045em] leading-none text-[clamp(1.9rem,4vw,3.6rem)]">
-              <MetricTicker to={98.39} decimals={2} suffix="%" />
+              <MetricTicker to={97.86} decimals={2} suffix="%" />
             </div>
             <div className="text-[13px] text-[#F4F5F7]/70 mt-3">{t('Multi-cohort validated', 'تحقق متعدد المجموعات')}</div>
           </Card>
 
           <Card i={1}>
-            <div className="tabular-clinical text-[10.5px] uppercase tracking-[0.14em] text-[#8E939D] mb-8">{t('Latency', 'زمن الاستدلال')}</div>
+            <div className="tabular-clinical text-[10.5px] uppercase tracking-[0.14em] text-[#8E939D] mb-8">{t('AMI/N FPR', 'خطأ الأصحاء')}</div>
             <div className="font-display font-semibold tracking-[-0.045em] leading-none text-[clamp(1.9rem,4vw,3.6rem)]">
-              <MetricTicker to={10.33} decimals={2} suffix=" ms" />
+              <MetricTicker to={0.32} decimals={2} suffix="%" />
             </div>
-            <div className="text-[13px] text-[#F4F5F7]/70 mt-3">ESP32-S3 · {t('Offline', 'بدون إنترنت')}</div>
+            <div className="text-[13px] text-[#F4F5F7]/70 mt-3">Conformal α=0.02 · {t('Offline', 'بدون إنترنت')}</div>
           </Card>
 
           <Card i={2}>
             <div className="tabular-clinical text-[10.5px] uppercase tracking-[0.14em] text-[#8E939D] mb-8">{t('Model size', 'حجم النموذج')}</div>
             <div className="font-display font-semibold tracking-[-0.045em] leading-none text-[clamp(1.9rem,4vw,3.6rem)]">
-              <MetricTicker to={589} suffix=" KB" />
+              <MetricTicker to={324} suffix=" KB" />
             </div>
             <div className="text-[13px] text-[#F4F5F7]/70 mt-3">INT8 · {t('Edge-AI', 'ذكاء اصطناعي محلي')}</div>
           </Card>

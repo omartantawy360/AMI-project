@@ -26,10 +26,10 @@ const STAGES = [
     kicker: 'LEAD I · ZERO-PHASE 0.5–40 Hz',
     title: '30-Second Wrist Scan',
     titleAr: 'فحص المعصم في 30 ثانية (Lead I)',
-    body: 'Touch the stainless-steel bezel for 30s. Zero-Phase filtering (0.5–40 Hz) preserves true ST-segment & J-point morphology. 80.2% of cases are resolved instantly on the wrist.',
-    bodyAr: 'المس الإطار المعدني لمدة 30 ثانية. تحافظ فلترة Zero-Phase (0.5–40 Hz) على شكل نقطة J-point وقطعة ST، ويتم حسم 80.2% من الحالات فوراً من المعصم.',
+    body: 'Touch the stainless-steel bezel for 30s. Zero-Phase filtering (0.5–40 Hz) preserves true ST-segment & J-point morphology. 54.8% of cases are resolved instantly on the wrist.',
+    bodyAr: 'المس الإطار المعدني لمدة 30 ثانية. تحافظ فلترة Zero-Phase (0.5–40 Hz) على شكل نقطة J-point وقطعة ST، ويتم حسم 54.8% من الحالات فوراً من المعصم.',
     telemetry: [
-      { label: 'Resolved on Wrist', value: '80.2% of Cases' },
+      { label: 'Resolved on Wrist', value: '~54.8% Resolved' },
       { label: 'DSP Passband', value: '0.5–40 Hz · θ(ω) = 0' },
       { label: 'Capture Duration', value: '30 Seconds (Lead I)' },
     ],
@@ -38,13 +38,13 @@ const STAGES = [
     num: '03',
     short: '15s Chest Touch',
     shortAr: 'لمس الصدر 15 ثانية',
-    kicker: 'PRECORDIAL V2 · AMBIGUOUS GRAY ZONE (19.8%)',
+    kicker: 'PRECORDIAL V2 · AMBIGUOUS GRAY ZONE (45.2%)',
     title: '15-Second Chest Touch Escalation',
     titleAr: 'تصعيد لمس الصدر لمدة 15 ثانية (V2)',
-    body: 'Only for the ambiguous gray zone (19.8% of cases), the band prompts: "Hold the band against your chest for 15 seconds" — unlocking full 3-lead coverage (I, II, V2).',
-    bodyAr: 'لحالات منطقة الشك فقط (19.8% من الفحوصات)، يطلب السوار وضعه على الصدر لـ 15 ثانية فقط — لفتح تغطية 3 قنوات كاملة (I, II, V2).',
+    body: 'Only for the ambiguous gray zone (45.2% of cases), the band prompts: "Hold the band against your chest for 15 seconds" — unlocking full 4-lead coverage (I, II, V2, V5).',
+    bodyAr: 'لحالات منطقة الشك فقط (45.2% من الفحوصات)، يطلب السوار وضعه على الصدر لـ 15 ثانية فقط — لفتح تغطية 4 قنوات كاملة (I, II, V2, V5).',
     telemetry: [
-      { label: 'Escalation Rate', value: '19.8% Gray Zone Only' },
+      { label: 'Escalation Rate', value: '45.2% Escalated (v4)' },
       { label: 'Unlocked Leads', value: 'Lead I, II, V2' },
       { label: 'Capture Duration', value: '15 Seconds' },
     ],
@@ -60,7 +60,7 @@ const STAGES = [
     bodyAr: 'يقيّم نموذج 1D-CNN + 500 Hz الجلطة خلال 10.3 مللي ثانية عند عتبة أمان 0.30 ويرسل إحداثيات GPS وتقرير رسم القلب PDF عبر BLE 5.0.',
     telemetry: [
       { label: 'Safety Threshold', value: '0.30 Risk Gate' },
-      { label: 'Edge Inference', value: '10.33 ms · 589 KB INT8' },
+      { label: 'Edge Inference', value: '324 KB INT8' },
       { label: 'Dispatch', value: 'GPS SOS + ECG PDF (BLE 5.0)' },
     ],
   },
@@ -205,7 +205,7 @@ export default function AdaptiveProtocol() {
                 </div>
               )}
 
-              {/* STAGE 2 VISUAL: 30s Zero-Phase Lead I + 80.2% Resolution Split */}
+              {/* STAGE 2 VISUAL: 30s Zero-Phase Lead I + 54.8% Resolution Split */}
               {stageIdx === 1 && (
                 <div className="flex flex-col justify-between h-full gap-8 py-4">
                   <div className="flex items-center justify-between tabular-clinical text-[11px] uppercase tracking-[0.12em] text-[#F4F5F7]/55">
@@ -220,12 +220,12 @@ export default function AdaptiveProtocol() {
                       strokeColor="#F4F5F7"
                     />
                   </div>
-                  {/* Monumental 80.2% vs 19.8% Hairline Beam */}
+                  {/* Monumental 54.8% vs 45.2% Hairline Beam */}
                   <div className="pt-4 border-t border-white/[0.08]">
                     <div className="flex items-baseline justify-between mb-3">
                       <div>
                         <span className="tabular-clinical text-[34px] sm:text-[42px] font-semibold tracking-[-0.04em] text-white">
-                          80.2%
+                          54.8%
                         </span>
                         <span className="ml-2.5 tabular-clinical text-[11px] uppercase tracking-[0.1em] text-[#F4F5F7]/55">
                           Resolved Instantly on Wrist
@@ -233,7 +233,7 @@ export default function AdaptiveProtocol() {
                       </div>
                       <div className="text-right">
                         <span className="tabular-clinical text-[20px] font-semibold text-[#FF3B30]">
-                          19.8%
+                          45.2%
                         </span>
                         <span className="block tabular-clinical text-[10px] uppercase tracking-[0.1em] text-[#F4F5F7]/45">
                           Escalate to V2
@@ -241,8 +241,8 @@ export default function AdaptiveProtocol() {
                       </div>
                     </div>
                     <div className="h-1.5 w-full bg-white/[0.1] flex">
-                      <div className="h-full bg-[#F4F5F7]" style={{ width: '80.2%' }} />
-                      <div className="h-full bg-[#FF3B30]" style={{ width: '19.8%' }} />
+                      <div className="h-full bg-[#F4F5F7]" style={{ width: '54.8%' }} />
+                      <div className="h-full bg-[#FF3B30]" style={{ width: '45.2%' }} />
                     </div>
                   </div>
                 </div>
@@ -302,7 +302,7 @@ export default function AdaptiveProtocol() {
                         EXCEEDS 0.30 THRESHOLD
                       </div>
                       <div className="text-[11px] text-[#F4F5F7]/50 mt-1">
-                        LATENCY: 10.33 ms · ESP32-S3
+                        LATENCY: ESP32-S3
                       </div>
                     </div>
                   </div>
@@ -345,7 +345,7 @@ export default function AdaptiveProtocol() {
                       </div>
                       <div className="text-[14px] text-white font-medium">500 Hz ECG PDF Strip</div>
                       <div className="text-[12px] text-[#F4F5F7]/50 mt-0.5">
-                        3-lead trace + Grad-CAM annotations
+                        4-lead trace + Grad-CAM annotations
                       </div>
                     </div>
                     <div>
@@ -354,7 +354,7 @@ export default function AdaptiveProtocol() {
                       </div>
                       <div className="text-[14px] text-white font-medium">Zero Cloud Needed</div>
                       <div className="text-[12px] text-[#F4F5F7]/50 mt-0.5">
-                        589 KB INT8 local decision core
+                        324 KB INT8 local decision core
                       </div>
                     </div>
                   </div>

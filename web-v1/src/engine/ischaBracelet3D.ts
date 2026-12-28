@@ -642,7 +642,7 @@ export function initIschaBracelet3D(hooks: ThreeBandHooks): void {
 
     octx.fillStyle = '#FF3B30';
     octx.font = '700 23px "JetBrains Mono", monospace';
-    octx.fillText('10.33 ms INT8', 42, 914);
+    octx.fillText('324 KB INT8', 42, 914);
 
     oledTex.needsUpdate = true;
   }

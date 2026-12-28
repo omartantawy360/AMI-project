@@ -146,8 +146,8 @@ export default function HeroCinema({ onOpenDossier }: HeroCinemaProps) {
           >
             <p className="font-display text-[clamp(1.45rem,2.9vw,2.55rem)] leading-[1.25] tracking-[-0.03em] text-[#F4F5F7]/92 max-w-[820px] mb-12 lg:mb-16">
               {t(
-                'ischa v4 distills a 10-teacher council (ECGFounder 10M + ECG-FM 800k + CODE-ResNet1D + XResNet1D101) into a 324 KB INT8 Edge-AI suite on ESP32-S3 — achieving 95.2% STEMI recall, 0.32% FPR (97.0% Sens, 5.6% retake) with Personal Baseline + Conformal α=0.02, culprit artery localization (LAD 0.818 / RCA 0.800), 4-class arrhythmia co-screen (Macro 0.923: AFib 0.927 / Tachy 0.969 / Brady 0.926 / Cond 0.869), and r = 0.948 Virtual 12-Lead reconstruction.',
-                'يقطّر نظام ischa v4 مجلساً من 10 نماذج (منها ECGFounder 10M وECG-FM 800k) داخل حزمة مدمجة بحجم 324 KB INT8 تعمل أوفلاين على ESP32-S3 — محققاً 95.2% رصد جلطة حادة STEMI وخطأ 0.32% (بحساسية 97.0% وإعادة فحص 5.6%) مع البصمة الشخصية + Conformal α=0.02، وتحديد الشريان المسدود، وفحص 4 اضطرابات نظم (Macro 0.923: AFib 0.927 / Tachy 0.969 / Brady 0.926 / Cond 0.869)، وبناء رسم قلب 12 قطب بتطابق 94.8%.'
+                'ischa v4 distills a 10-teacher council (ECGFounder 10M + ECG-FM 800k + CODE-ResNet1D + XResNet1D101) into a 324 KB INT8 Edge-AI suite on ESP32-S3 — achieving 95.2% STEMI recall, 0.32% FPR (99.7% Sens, 5.6% retake) with Personal Baseline + Conformal α=0.02, culprit artery localization (LAD 0.818 / RCA 0.800), 4-class arrhythmia co-screen (Macro 0.923: AFib 0.927 / Tachy 0.969 / Brady 0.926 / Cond 0.869), and r = 0.948 Virtual 12-Lead reconstruction.',
+                'يقطّر نظام ischa v4 مجلساً من 10 نماذج (منها ECGFounder 10M وECG-FM 800k) داخل حزمة مدمجة بحجم 324 KB INT8 تعمل أوفلاين على ESP32-S3 — محققاً 95.2% رصد جلطة حادة STEMI وخطأ 0.32% (بحساسية 99.7% وإعادة فحص 5.6%) مع البصمة الشخصية + Conformal α=0.02، وتحديد الشريان المسدود، وفحص 4 اضطرابات نظم (Macro 0.923: AFib 0.927 / Tachy 0.969 / Brady 0.926 / Cond 0.869)، وبناء رسم قلب 12 قطب بتطابق 94.8%.'
               )}
             </p>
 

@@ -37,7 +37,7 @@ interface LeadMorphProps {
 }
 
 /**
- * One wrist lead morphing into the 3-lead (I, II, V2) chest configuration.
+ * One wrist lead morphing into the 4-lead (I, II, V2, V5) chest configuration.
  * Lead I translates up (transform), II and V2 draw in with pathLength.
  */
 export default function LeadMorph({ leads, dark = true, className = '', shake = false }: LeadMorphProps) {

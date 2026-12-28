@@ -11,7 +11,7 @@ const RAW_SEGMENTS: { text: string; accent?: boolean }[] = [
   { text: 'Smartwatches watch the wrist — and stay' },
   { text: 'blind to the chest.', accent: true },
   { text: 'ischa', accent: true },
-  { text: 'brings 3-lead clinical screening to every wrist,' },
+  { text: 'brings 4-lead clinical screening to every wrist,' },
   { text: 'completely offline,', accent: true },
   { text: 'for' },
   { text: '$45–$65.', accent: true },

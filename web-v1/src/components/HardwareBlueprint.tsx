@@ -34,8 +34,8 @@ const HARDWARE_LAYERS: HardwareLayer[] = [
     layerAr: 'الطبقة 02 · معالج الذكاء الاصطناعي',
     part: 'ESP32-S3 Dual-Core MCU',
     partAr: 'معالج ESP32-S3 ثنائي النواة',
-    role: 'Executes Zero-Phase DSP and quantized 324 KB INT8 1D-CNN suite locally in 10.33 ms offline.',
-    roleAr: 'ينفذ فلترة Zero-Phase وتشغيل حزمة 324 KB INT8 محلياً في 10.33 مللي ثانية بدون إنترنت.',
+    role: 'Executes Zero-Phase DSP and quantized 324 KB INT8 1D-CNN suite locally offline offline.',
+    roleAr: 'ينفذ فلترة Zero-Phase وتشغيل حزمة 324 KB INT8 محلياً أوفلاين INT8 بدون إنترنت.',
     specs: ['Vector DSP', '8MB PSRAM + BLE 5.0', '324 KB INT8'],
     bomMass: '$3.50',
     bomProto: '$6.00',
@@ -240,7 +240,7 @@ export default function HardwareBlueprint() {
                   <div className="text-white/45 uppercase text-[10px]">HARDWARE SIGNAL &amp; EDGE-AI PATH</div>
                   <div className="text-white/85 leading-relaxed">
                     Dry 316L Bezel &rarr; <span className="text-[#10B981]">MAX30001 / ADS1292R (24-bit, 500 Hz)</span>{' '}
-                    &rarr; SPI &rarr; <span className="text-[#FF3B30]">ESP32-S3 (589 KB INT8 in 10.33 ms)</span> &rarr;{' '}
+                    &rarr; SPI &rarr; <span className="text-[#FF3B30]">ESP32-S3 (324 KB INT8 offline)</span> &rarr;{' '}
                     BLE 5.0 SOS
                   </div>
                 </div>

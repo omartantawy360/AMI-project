@@ -21,9 +21,9 @@ const ARTIFACT_TABS: Record<ArtifactTab, { label: string; src: string; caption: 
     caption: 'Raw signal vs. Zero-Phase Butterworth (0.5–40 Hz, θ(ω)=0) preserving true J-point & ST morphology.',
   },
   roc: {
-    label: '3-Lead Hybrid ROC',
+    label: '4-Lead Hybrid ROC',
     src: '/images/hybrid_3lead_roc_curve.png',
-    caption: 'Receiver Operating Characteristic curve for the 3-Lead (I, II, V2) Hybrid Fusion model on Fold 10.',
+    caption: 'Receiver Operating Characteristic curve for the 4-Lead (I, II, V2, V5) Hybrid Fusion model on Fold 10.',
   },
 };
 

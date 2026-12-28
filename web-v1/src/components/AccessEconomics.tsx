@@ -49,7 +49,7 @@ export default function AccessEconomics({ onOpenDossier }: AccessEconomicsProps)
                   title: t('Rural Clinics & Telemedicine Networks', 'العيادات النائية وشبكات التطبيب عن بُعد (B2B)'),
                   scope: t('B2B Chest-Pain Triage · Zero Cloud Dependency', 'فرز حالات آلام الصدر · بدون الحاجة للاتصال الدائم بالسحابة'),
                   desc: t(
-                    'Equips underserved primary care clinics and telemedicine triage teams with 3-lead AMI screening at 300x lower cost than hospital ECG carts.',
+                    'Equips underserved primary care clinics and telemedicine triage teams with 4-lead AMI screening at 300x lower cost than hospital ECG carts.',
                     'يزوّد عيادات الرعاية الأولية وفرق التطبيب عن بُعد بفرز دقيق لآلام الصدر بتكلفة أقل بـ 300 مرة من أجهزة المستشفى.'
                   ),
                 },

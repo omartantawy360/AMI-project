@@ -78,14 +78,14 @@ export default function ClinicalFoldersSection() {
                   <div className="folder-tab bg-[#D5D0C4] text-ink/75"><span>04</span><span className="text-mint">●</span><span>ISCHA EDGE</span></div>
                   <div className="folder-back"></div>
                   <div className="folder-pocket-glow"></div>
-                  <div className="folder-card c1"><div className="font-mono text-[10px] text-mint font-semibold">PTB-XL FOLD 10</div><div className="font-bold text-sm text-ink mt-0.5">98.39% AUROC Verified</div></div>
-                  <div className="folder-card c2"><div className="font-mono text-[10px] text-ink/50">ESP32-S3 INT8</div><div className="font-bold text-sm text-ink mt-0.5">589 KB · 10.33 ms</div></div>
-                  <div className="folder-card c3"><div className="font-mono text-[10px] text-ink/50">LOCAL CLINICIAN AP</div><div className="font-bold text-sm text-ink mt-0.5">192.168.4.1 ECG Export</div></div>
+                  <div className="folder-card c1"><div className="font-mono text-[10px] text-mint font-semibold">PTB-XL FOLD 10</div><div className="font-bold text-sm text-ink mt-0.5">97.86% AUROC Verified</div></div>
+                  <div className="folder-card c2"><div className="font-mono text-[10px] text-ink/50">ESP32-S3 INT8</div><div className="font-bold text-sm text-ink mt-0.5">324 KB · INT8 offline</div></div>
+                  <div className="folder-card c3"><div className="font-mono text-[10px] text-ink/50">LOCAL CLINICIAN AP</div><div className="font-bold text-sm text-ink mt-0.5">ER Handoff QR ECG Export</div></div>
                   <div className="folder-front bg-vermilion text-white border border-vermilion">
                     <div className="flex items-center justify-between font-mono text-[10px] text-white/75"><span>SOLUTION 04</span><span className="inline-flex items-center gap-1.5"><span className="folder-lock-dot"></span>VERIFIED</span></div>
                     <div>
                       <div className="font-bold text-4xl display-track tabular-nums">$45–$65</div>
-                      <div className="font-semibold text-base mt-1">Standalone 3-Lead Band</div>
+                      <div className="font-semibold text-base mt-1">Standalone 4-Lead Band</div>
                       <div className="font-mono text-[10px] text-white/75 mt-2">Hover to peek · Click to lock ↑</div>
                     </div>
                   </div>
