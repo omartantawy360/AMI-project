@@ -10,6 +10,7 @@ import AdaptiveProtocolSection from './components/flagship/AdaptiveProtocolSecti
 import EcgLabSection from './components/flagship/EcgLabSection';
 import GradCamViewer from './components/flagship/GradCamViewer';
 import FeatureAtlasSection from './components/flagship/FeatureAtlasSection';
+import JudgeSandboxSection from './components/flagship/JudgeSandboxSection';
 import BenchmarksSection from './components/flagship/BenchmarksSection';
 import DesignSystemAccordion from './components/flagship/DesignSystemAccordion';
 import TruthWordwall from './components/flagship/TruthWordwall';
@@ -34,6 +35,7 @@ export default function App() {
       <EcgLabSection />
       <GradCamViewer />
       <FeatureAtlasSection />
+      <JudgeSandboxSection />
       <BenchmarksSection />
       <DesignSystemAccordion />
       <TruthWordwall />
