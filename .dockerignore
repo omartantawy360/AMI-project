@@ -1,0 +1,15 @@
+.venv/
+.git/
+__pycache__/
+*.pyc
+*.pt
+*.zip
+*.mp4
+*.png
+*.pdf
+data/raw/
+data/processed/
+web-v1/node_modules/
+web-v1/dist/
+HANDOFF_CONTEXT.md
+archive/

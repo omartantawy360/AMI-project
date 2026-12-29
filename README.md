@@ -1,182 +1,91 @@
-# AI-Based Acute Myocardial Infarction (AMI) Detection
+# Ischa v4 — CardioGuard Band
 
-**Status:** Educational Research Prototype  
-**Scope:** Offline, Reproducible Signal Processing & Deep Learning Pipeline on ECG Signals  
-**Primary Dataset:** PTB-XL (PhysioNet)  
+[![Ischa v4 CI](https://github.com/omartantawy360/AMI-project/actions/workflows/ci.yml/badge.svg)](https://github.com/omartantawy360/AMI-project/actions/workflows/ci.yml)
 
----
+**Offline-first wearable Acute Myocardial Infarction (AMI) screening research prototype** targeting `ESP32-S3` (`4-Lead I, II, V2, V5 @ 500 Hz` + `1-Lead I` wrist tier; `MAX30001` ECG + `MAX30102` PPG + `MPU6050` IMU).
 
 > ### ⚠️ Critical Medical & Scientific Disclaimer
-> **This software is an educational research prototype and is NOT a medical device.**
-> - It must **never** be used for clinical diagnosis, patient triage, emergency medical decision-making, or ruling out a heart attack.
-> - Anyone experiencing potential acute cardiac symptoms (chest pressure, pain radiating to arm/neck/jaw, shortness of breath, unexplained cold sweats, or dizziness) should seek immediate emergency medical care (e.g., call 911 or local emergency services).
-> - **Dataset Limitation:** The PTB-XL dataset contains hospital-acquired 12-lead diagnostic ECG recordings. An archive diagnosis of Myocardial Infarction (MI) does **not** automatically establish that an acute infarction event was occurring in real time during a given 10-second recording.
-> - **Wearable Lead Equivalence:** Training a model on clinical 12-lead hospital ECGs does **not** prove that a single-lead, modified-lead, or wrist-worn wearable sensor can acquire equivalent signals or achieve comparable diagnostic accuracy.
+> **This repository is an educational research prototype (`Pre-Hardware Stage`) and is NOT a certified medical device.**
+> - It must **never** be used for clinical diagnosis, treatment, or ruling out a heart attack.
+> - **10–15% of NSTEMI** cases have a normal 12-lead ECG and require **high-sensitivity Troponin** blood testing.
+> - All reconstructed `Virtual 12-Lead` strips carry the mandatory tag `VIRTUAL_NOT_FOR_INTERVENTION`.
 
 ---
 
-## 1. Project Overview
+## Verified Metrics (`PTB-XL Fold 10` & External `ACS/OMI DSA`)
 
-The objective of this research repository is to build a rigorous, reproducible machine-learning pipeline for detecting ECG patterns associated with Acute Myocardial Infarction (AMI).
+All numbers are sourced strictly from [reports/metrics/metrics_manifest.json](reports/metrics/metrics_manifest.json) and enforced by `scripts/sync_manifest.py --check`.
 
-Key principles:
-- **Leakage-Free Validation:** Strict patient-level stratification (`check_patient_leakage`) ensuring no patient's recordings span across training, validation, and test sets.
-- **Anti-Aliased Preprocessing:** Zero-phase Butterworth filtering (0.5–40 Hz) and polyphase resampling.
-- **Transparent Baselines:** Handcrafted statistical and morphological feature extraction evaluated alongside a 1D Convolutional Neural Network (PyTorch).
-- **Clinical Evaluation Metrics:** Sensitivity (recall), specificity, precision (PPV), F1-score, AUROC, PR-AUC, and confusion matrices instead of misleading overall accuracy.
-- **Hardware-Ready Interface:** Cleanly decoupled signal ingestion interfaces (`WearableECGRecord`) to facilitate future experimental data from wearable devices.
-
----
-
-## 2. Directory Structure
-
-```text
-AMI-project/
-├── configs/
-│   └── default.yaml                   # Central experiment configuration
-├── data/
-│   ├── README.md                      # Dataset acquisition & placement guide
-│   ├── raw/                           # Raw PTB-XL files (excluded from Git)
-│   ├── processed/                     # Preprocessed arrays and cached data
-│   └── external/                      # Mock or future wearable recordings
-├── models/                            # Saved model checkpoints (.pt, .joblib)
-├── notebooks/
-│   └── 01_ecg_exploration.ipynb      # Interactive signal exploration
-├── reports/
-│   ├── figures/                       # Waveform plots, ROC, PR, confusion matrices
-│   └── metrics/                       # JSON & CSV evaluation summaries
-├── scripts/
-│   ├── check_environment.py           # Dependency and workspace verification
-│   ├── inspect_dataset.py             # PTB-XL inspection & waveform plotting
-│   └── run_baseline.py                # Command-line baseline training runner
-├── src/
-│   └── ami_detection/
-│       ├── __init__.py
-│       ├── config.py                  # YAML config dataclasses
-│       ├── data_loader.py             # PTB-XL metadata, SCP mapping, patient splits
-│       ├── dataset.py                 # PyTorch Dataset and DataLoader builders
-│       ├── evaluate.py                # Medical classification metrics & plots
-│       ├── features.py                # Multichannel handcrafted ECG features
-│       ├── preprocessing.py           # Filtering, resampling, normalization, synthetic ECG
-│       ├── train_baseline.py          # scikit-learn baseline pipeline
-│       ├── train_cnn.py               # PyTorch 1D CNN architecture & training
-│       ├── utils.py                   # Patient leakage verification & utilities
-│       └── visualization.py           # 12-lead waveform & filter comparison plots
-├── tests/
-│   ├── conftest.py                    # Pytest fixtures and mock ECG data
-│   ├── test_preprocessing.py          # Unit tests for signal filtering and shapes
-│   ├── test_data_loader.py            # Unit tests for metadata and patient isolation
-│   ├── test_models.py                 # Unit tests for feature extraction and 1D CNN
-│   └── test_metrics.py                # Unit tests for medical evaluation metrics
-├── pyproject.toml                     # Package specification for editable install
-├── requirements.txt                   # Dependency pins
-└── README.md
-```
+| Module / Layer | INT8 Size | Held-Out Test Performance |
+|---|---:|---|
+| **10-Teacher Council** (server only) | — | `AMI/Norm 0.9806` · `MI/All 0.9417` · `ACS/OMI 0.8670` |
+| **Stage2-4L Chest** (`I, II, V2, V5`) | `324.41 KB` | `AMI/Norm 0.9786` (`Δ=0.00017`) · `MI/All 0.9373` · `Cardiac 0.8859` · `ACS/OMI 0.8587` |
+| **Stage1-Wrist 1L** (`Lead I`) | `323.19 KB` | `AMI/Norm 0.9144` · `MI/All 0.8154` · `2-Tier AUROC 0.8955` |
+| **Multimodal Cath Lab** (`ACS/OMI DSA`) | `+1.46 KB` | `STEMI 95.24%` (200/210) · `NSTEMI 73.54%` (139/189) |
+| **Personal Baseline + Conformal `α=0.02`** | `32.1 + 0.72 KB` | `[0.2365, 0.7398]` → `AMI/N`: **Sens `96.99%` / FPR `0.32%`** (`Ret 5.61%`) · `MI/All`: **FPR `1.11%`** · `Cardiac`: **FPR `2.15%`** |
+| **Real Same-Patient (`n=355`, `37+/318-`)** | — | `AUROC 0.9152` · `Sens 90.91%` · `FPR 6.87%` · `Retake 28.17%` |
+| **Culprit Artery** (`LAD / RCA / LCx / VF_VT`) | `~9.5 KB` | `LAD 0.8179` · `RCA 0.8003` · `LCx 0.7414` · `VF/VT 0.7166` (silent ER note only) |
+| **Arrhythmia Co-Screen** (`4 classes`) | `9.52 KB` | **Macro INT8 `0.9230`** — `AFib 0.9274` · `Tachy 0.9689` · `Brady 0.9263` · `Conduction 0.8692` |
+| **Virtual 12-Lead** (web/mobile companion) | `1.08 MB` | Mean precordial `r = 0.9475` (`V1 0.937`, `V3 0.934`, `V4 0.952`, `V6 0.966`) |
+| **Dry-Electrode Noise + Tightened SQI** | — | `Clean/24/18 dB`: `89.78%` pass (`FPR ≈1.1%`) · `6 dB`: `33.48%` reject · `0 dB`: **`100.0%` reject** |
 
 ---
 
-## 3. Environment Setup (Windows PowerShell)
+## Architecture
 
-### Prerequisites
-- Windows 10/11
-- Python 3.10+ (Python 3.14 compatible)
-- [`uv`](https://github.com/astral-sh/uv) (recommended) or standard Python `venv`
-
-### Step 1: Create and Activate Virtual Environment
-```powershell
-# Using uv (fastest):
-uv venv .venv
-
-# Activate environment in PowerShell:
-.venv\Scripts\Activate.ps1
+```mermaid
+flowchart LR
+    A["4-Lead ECG (500 Hz)\n+ IMU + PPG"] --> B["IMU & Tightened SQI\nGates"]
+    B --> C["Stage2-4L INT8\n(324 KB)"]
+    C --> D["Personal Baseline\n+ Conformal α=0.02"]
+    C --> E["Culprit Artery &\nArrhythmia Heads"]
+    D --> F["Dynamic Triage\nOMI + PAT + Safety"]
+    E --> F
+    F --> G["1D Grad-CAM +\nER Handoff QR / FHIR"]
 ```
 
-*(If PowerShell blocks script execution, run: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`)*
+Key entrypoints:
+- **Unified Python pipeline:** `src/ami_detection/pipeline_v4.py` (`IschaV4Pipeline.from_headers()`)
+- **Pure C99 zero-malloc engine:** `firmware/esp32_s3/main/ischa_inference_v4.h`
+- **C99 INT8 headers:** `exports/esp32_s3/*.h`
+- **Web showcase, 27-slide Keynote & 5-case Judge Sandbox:** `web-v1/` (`/presentation.html`, `JudgeSandboxSection.tsx`, `GradCamViewer.tsx`, `FeatureAtlasSection.tsx`)
+- **Legacy v1–v3 documents:** archived under `archive/legacy_v1_v3/`
 
-### Step 2: Install Dependencies & Editable Package
+---
+
+## Quickstart
+
+### 1. Run tests & manifest verification
 ```powershell
-uv pip install -r requirements.txt
-uv pip install -e .
+.\.venv\Scripts\python.exe scripts/sync_manifest.py --check
+.\.venv\Scripts\python.exe scripts/verify_c99_parity_v4.py --n-samples 4
+.\.venv\Scripts\python.exe -m pytest -q tests/test_c99_and_manifest_v4.py tests/test_p1_clinical_xai_noise.py tests/test_p2_pat_shock.py tests/test_p2_er_handoff.py tests/test_pipeline_v4_e2e.py
 ```
 
-### Step 3: Verify Environment
+### 2. Run the local live demo server (zero `.pt` / PTB-XL required)
 ```powershell
-python scripts/check_environment.py
+.\.venv\Scripts\python.exe scripts/live_demo_server.py
+# Open http://127.0.0.1:8050
+```
+
+### 3. Run with Docker (1 command)
+```powershell
+docker build -t ischa-v4-demo .
+docker run --rm -p 8050:8050 ischa-v4-demo
+```
+
+### 4. Build the web app
+```powershell
+cd web-v1
+npm ci
+npm run build
 ```
 
 ---
 
-## 4. Dataset Acquisition (PTB-XL)
-
-1. Navigate to the official PhysioNet page: [PTB-XL v1.0.3](https://physionet.org/content/ptb-xl/1.0.3/).
-2. Download `ptbxl_database.csv`, `scp_statements.csv`, and the `records100/` directory (for 100 Hz records).
-3. Place them into `data/raw/`:
-   ```text
-   data/raw/ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3/
-   ├── ptbxl_database.csv
-   ├── scp_statements.csv
-   └── records100/
-   ```
-
-*Note: For testing and validation without downloading PTB-XL, automated unit tests and scripts support synthetic ECG modes (`--mock` / `--use-mock`).*
-
----
-
-## 5. Usage & Execution Guide
-
-### Run Automated Unit Tests
-All unit tests run completely offline without needing the full dataset:
-```powershell
-pytest tests
-```
-
-### Inspect Dataset and Waveforms
-```powershell
-# To inspect the real dataset (once placed in data/raw):
-python scripts/inspect_dataset.py
-
-# To inspect using synthetic mock signals immediately:
-python scripts/inspect_dataset.py --use-mock
-```
-Output waveform plots will be saved to `reports/figures/sample_record_inspection.png` and `reports/figures/filter_comparison.png`.
-
-### Train Baseline Model (Random Forest on ECG Features)
-```powershell
-# Test run on mock data:
-python scripts/run_baseline.py --mock
-
-# Run on PTB-XL dataset:
-python scripts/run_baseline.py
-```
-Outputs:
-- Model checkpoint: `models/baseline_rf.joblib`
-- Metrics: `reports/metrics/baseline_rf_metrics.json`
-- Plots: `reports/figures/baseline_rf_confusion_matrix.png`, `roc_curve.png`, `pr_curve.png`
-
-### Train 1D CNN Model (PyTorch)
-```powershell
-python -c "from ami_detection.train_cnn import train_cnn_model; train_cnn_model()"
-```
-Outputs:
-- Best checkpoint: `models/cnn_1d_best.pt`
-- Training curves: `reports/figures/cnn_1d_training_history.png`
-- Metrics summary: `reports/metrics/cnn_1d_metrics.json`
-
----
-
-## 6. Clinical Metrics & Scientific Rationale
-
-In Acute Myocardial Infarction detection, **overall accuracy is an inappropriate metric**:
-- Because AMI prevalence is typically low, a trivial model predicting negative for 100% of samples can boast 90%+ accuracy while failing on every positive case.
-- In clinical practice, **Sensitivity (Recall)** measures the proportion of true heart attack cases detected (`TP / (TP + FN)`). A low sensitivity means missing acute cases with fatal consequences.
-- **Specificity** measures the proportion of non-AMI cases correctly identified (`TN / (TN + FP)`). High specificity prevents unnecessary invasive catheterization and ER alarms.
-- We report Sensitivity, Specificity, Precision, F1-Score, Balanced Accuracy, AUROC, and Precision-Recall AUC alongside the full Confusion Matrix.
-
----
-
-## 7. Troubleshooting
-
-- **`python` opens Microsoft Store**:
-  Windows App Execution Aliases intercept `python.exe`. Either activate your virtual environment (`.venv\Scripts\Activate.ps1`) or disable the Microsoft Store alias in *Windows Settings > Apps > Advanced app settings > App execution aliases*.
-- **Missing WFDB files**:
-  Ensure both the header (`.hea`) and binary waveform (`.dat`) files remain together in the directory specified by `filename_lr` in the metadata CSV.
+## Honest Limitations
+1. **Pre-hardware stage:** All metrics are retrospective on gel-electrode datasets (`PTB-XL`, `ACS/OMI DSA`); physical `ESP32-S3` + `316L` dry-electrode trials are next (`P2`).
+2. **Longitudinal subset (`n=355`):** Real same-patient pairs show `FPR 6.87%` / `Retake 28.17%` (reported separately from simulated-drift full-set figures).
+3. **Troponin ceiling:** `NSTEMI` ECG-only recall is `73.54%` — the system never reassures users as "normal/healthy".
+4. **Heuristic layers (`OMI`, `PAT`, `ST-Trend`):** Unit-tested on numeric features; raw sensor feature-extractor integration occurs in `P2`.
+5. **No v4 on-chip latency claim yet:** Native `ESP32-S3` (`esp-dl`) latency will be reported only after physical measurement.
