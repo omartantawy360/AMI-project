@@ -39,6 +39,7 @@ jobs:
         run: |
           for h in exports/esp32_s3/ischa_conformal_gate_v4.h \
                    exports/esp32_s3/ischa_dynamic_triage_v4.h \
+                   exports/esp32_s3/ischa_pat_shock_v4.h \
                    exports/esp32_s3/ischa_culprit_artery_v4_int8.h \
                    exports/esp32_s3/ischa_arrhythmia_coscreen_v4_int8.h \
                    exports/esp32_s3/ischa_personal_delta_v3_int8.h \
