@@ -150,24 +150,44 @@ export default function FeatureAtlasSection() {
             </h2>
           </div>
 
-          <a
-            href="/presentation.html"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              background: '#0D9488',
-              color: '#FFFFFF',
-              padding: '0.72rem 1.35rem',
-              borderRadius: 10,
-              fontWeight: 700,
-              fontSize: '0.92rem',
-              textDecoration: 'none',
-              border: '1px solid #2DD4BF',
-            }}
-          >
-            Open v4 Keynote (27 Slides) →
-          </a>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', alignItems: 'center' }}>
+            <a
+              href="/presentation.html"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                background: '#0D9488',
+                color: '#FFFFFF',
+                padding: '0.72rem 1.35rem',
+                borderRadius: 10,
+                fontWeight: 700,
+                fontSize: '0.92rem',
+                textDecoration: 'none',
+                border: '1px solid #2DD4BF',
+              }}
+            >
+              Open Swiss Keynote (14 Slides) →
+            </a>
+            <a
+              href="/presentation_ar_v4.html"
+              dir="rtl"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                background: 'rgba(15, 23, 42, 0.85)',
+                color: '#CBD5E1',
+                padding: '0.72rem 1.05rem',
+                borderRadius: 10,
+                fontWeight: 600,
+                fontSize: '0.84rem',
+                textDecoration: 'none',
+                border: '1px solid rgba(148, 163, 184, 0.3)',
+              }}
+            >
+              العرض العربي (27 شريحة)
+            </a>
+          </div>
         </div>
 
         <div
