@@ -3,1041 +3,842 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ISCHA v4 · Precision Clinical Cinema</title>
+<title>ISCHA v4 · Clinical Editorial Keynote</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
 <style>
   :root {
-    --bg: #050608;
-    --bg-elev: #0A0B0E;
-    --glass: rgba(12, 14, 19, 0.72);
-    --glass-strong: rgba(10, 11, 15, 0.90);
-    --ink: #F4F4F5;
-    --slate: #8E95A2;
-    --hair: rgba(255, 255, 255, 0.08);
-    --hair-strong: rgba(255, 255, 255, 0.16);
-    --crimson: #E11D48;
-    --crimson-deep: #DC2626;
-    --amber: #F59E0B;
-    --emerald: #10B981;
-    --font-display: 'Space Grotesk', 'Inter', sans-serif;
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --porcelain: #F6F4EF;
+    --white: #FFFFFF;
+    --sand: #ECE8DF;
+    --blush: #FDECEC;
+    --mint-bg: #ECFDF5;
+    --cream-bg: #FEF3C7;
+    --paper: #FFFDF9;
+    --ink: #111318;
+    --slate: #575B66;
+    --hair: rgba(17, 19, 24, 0.10);
+    --hair-strong: rgba(17, 19, 24, 0.18);
+    --vermilion: #D92D20;
+    --emerald: #047857;
+    --amber: #B45309;
+    --shadow: 0 24px 60px -15px rgba(18, 19, 22, 0.08);
+    --shadow-sm: 0 10px 28px -10px rgba(18, 19, 22, 0.07);
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-serif: 'Instrument Serif', Georgia, serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-    --font-ar: 'IBM Plex Sans Arabic', 'Inter', sans-serif;
+    --font-ar: 'Cairo', 'Plus Jakarta Sans', sans-serif;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 100%; height: 100%; overflow: hidden;
-    background: var(--bg); color: var(--ink);
-    font-family: var(--font-sans);
+    background: var(--porcelain); color: var(--ink);
+    font-family: var(--font-sans); font-size: 18px; line-height: 1.45;
     -webkit-font-smoothing: antialiased;
   }
   html[dir="rtl"] body { font-family: var(--font-ar); }
-  html[dir="rtl"] .mono, html[dir="rtl"] code, html[dir="rtl"] canvas, html[dir="rtl"] svg { direction: ltr; }
+  html[dir="rtl"] .mono, html[dir="rtl"] canvas { direction: ltr; }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   }
 
-  /* ── LAYER 0: AMBIENT TELEMETRY CANVAS + MICRO-GRID + GRAIN ── */
-  #ambient-canvas {
-    position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;
-  }
-  #micro-grid {
-    position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.03;
-    background-image:
-      linear-gradient(to right, rgba(255,255,255,0.6) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255,255,255,0.6) 1px, transparent 1px);
-    background-size: 48px 48px;
-  }
-  #film-grain {
-    position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.025;
-    background-image: radial-gradient(rgba(255,255,255,0.7) 0.5px, transparent 0.5px);
-    background-size: 3px 3px;
-  }
-
-  /* ── LAYER 1: PERSISTENT MORPHING HERO CENTERPIECE (NEVER UNMOUNTS) ── */
-  #hero-stage {
-    position: fixed; inset: 0; z-index: 2; pointer-events: none;
-    display: flex; align-items: center; justify-content: center;
-    overflow: hidden;
-  }
-  #hero-core {
-    position: relative; width: 520px; height: 520px;
-    will-change: transform, opacity;
-    transition: transform 900ms var(--ease), opacity 700ms var(--ease);
-  }
-  .hero-morph-layer {
-    position: absolute; inset: 0;
-    opacity: 0; transform: scale(0.92);
-    transition: opacity 720ms var(--ease), transform 820ms var(--ease);
-  }
-  .hero-morph-layer.active { opacity: 1; transform: scale(1); }
-
-  @keyframes arterialFlow { to { stroke-dashoffset: -44; } }
-  @keyframes heartPulse {
-    0%, 100% { transform: scale(1); }
-    14% { transform: scale(1.032); }
-    28% { transform: scale(1.005); }
-    42% { transform: scale(1.022); }
-  }
-  .artery-flow { stroke-dasharray: 10 12; animation: arterialFlow 1.35s linear infinite; }
-  .heart-beat { transform-origin: 260px 260px; animation: heartPulse 1.15s ease-in-out infinite; }
-
-  /* ── TOP CHROME ── */
+  /* ── TOP MINIMAL BAR ── */
   #top-bar {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 40;
-    padding: 20px 44px; display: flex; align-items: center; justify-content: space-between;
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    padding: 20px 48px; display: flex; align-items: center; justify-content: space-between;
     pointer-events: none;
   }
   #top-bar > * { pointer-events: auto; }
-  .brand-lockup {
-    display: inline-flex; align-items: center; gap: 10px;
-    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.16em;
-    text-transform: uppercase; color: var(--slate); text-decoration: none;
+  .brand {
+    display: inline-flex; align-items: center; gap: 10px; text-decoration: none;
+    font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink);
+    background: rgba(255,255,255,0.78); backdrop-filter: blur(16px);
+    padding: 8px 16px; border-radius: 999px; border: 1px solid var(--hair);
   }
-  .pulse-dot {
-    width: 7px; height: 7px; border-radius: 50%; background: var(--crimson);
-    box-shadow: 0 0 12px rgba(225,29,72,0.75);
-  }
-  .top-actions { display: flex; align-items: center; gap: 8px; }
-  .chrome-btn {
+  .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--vermilion); }
+  .top-pills { display: flex; align-items: center; gap: 8px; }
+  .pill-btn {
     appearance: none; cursor: pointer;
-    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase;
-    padding: 6px 12px; border-radius: 999px;
-    background: var(--glass); color: var(--ink);
-    border: 1px solid var(--hair-strong); backdrop-filter: blur(18px);
-    transition: border-color 180ms ease, background-color 180ms ease;
+    font-family: var(--font-sans); font-size: 13px; font-weight: 600;
+    padding: 8px 15px; border-radius: 999px;
+    background: rgba(255,255,255,0.84); color: var(--ink);
+    border: 1px solid var(--hair-strong); backdrop-filter: blur(16px);
+    box-shadow: var(--shadow-sm); transition: all 200ms var(--ease);
   }
-  .chrome-btn:hover, .chrome-btn.active { border-color: var(--crimson); background: rgba(225,29,72,0.14); }
-  .scene-counter {
-    font-family: var(--font-mono); font-size: 11px; color: var(--slate);
-    padding: 0 8px; font-variant-numeric: tabular-nums;
+  .pill-btn:hover, .pill-btn.active { background: var(--ink); color: var(--white); border-color: var(--ink); }
+  .pill-count {
+    font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--slate);
+    background: rgba(255,255,255,0.78); padding: 8px 14px; border-radius: 999px;
+    border: 1px solid var(--hair); font-variant-numeric: tabular-nums;
   }
 
-  /* ── LAYER 2: 14-SCENE STAGE ── */
-  #stage { position: relative; width: 100%; height: 100%; z-index: 10; }
-  .scene {
+  /* ── SLIDE STAGE ── */
+  #deck { position: relative; width: 100%; height: 100%; }
+  .slide {
     position: absolute; inset: 0;
-    padding: 76px 56px 70px 56px;
+    background: var(--porcelain);
+    padding: 86px 56px 52px 56px;
     display: flex; flex-direction: column; justify-content: space-between;
     opacity: 0; visibility: hidden; pointer-events: none;
-    transition: opacity 480ms var(--ease), transform 680ms var(--ease), clip-path 680ms var(--ease), visibility 0s linear 480ms;
+    transition: opacity 520ms var(--ease), transform 700ms var(--ease), clip-path 720ms var(--ease), visibility 0s linear 520ms;
   }
-  .scene.active {
+  .slide.active {
     opacity: 1; visibility: visible; pointer-events: auto;
     transform: none !important; clip-path: inset(0 0 0 0) !important;
-    transition: opacity 540ms var(--ease), transform 760ms var(--ease), clip-path 760ms var(--ease), visibility 0s linear 0s;
+    transition: opacity 520ms var(--ease), transform 760ms var(--ease), clip-path 760ms var(--ease), visibility 0s linear 0s;
   }
+  /* Distinct transition signatures */
+  .slide[data-tr="curtain"] { clip-path: inset(0 100% 0 0); }
+  .slide[data-tr="shift"]   { transform: translate3d(0, 34px, 0); }
+  .slide[data-tr="zoom"]    { transform: scale(0.96); }
+  .slide[data-tr="wipe-up"] { clip-path: inset(100% 0 0 0); }
 
-  /* 6 Signature Transition Grammars */
-  .scene[data-tr="sandwich"] { transform: scale(1.04); }
-  .scene[data-tr="glide"]    { transform: translate3d(42px, 0, 0); }
-  .scene[data-tr="expand"]   { transform: scale(0.95) translate3d(0, 18px, 0); }
-  .scene[data-tr="collapse"] { transform: translate3d(0, -24px, 0); }
-  .scene[data-tr="prism"]    { transform: scale(0.97) translate3d(-26px, 0, 0); }
-  .scene[data-tr="shutter"]  { clip-path: inset(0 100% 0 0); }
-
-  /* ── TYPOGRAPHY & TACTILE SURFACES ── */
-  .eyebrow {
-    font-family: var(--font-mono); font-size: 10.5px; font-weight: 500;
-    letter-spacing: 0.16em; text-transform: uppercase; color: var(--slate);
+  /* ── EDITORIAL TYPOGRAPHY ── */
+  .tag {
+    font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--slate);
   }
-  .eyebrow.crimson { color: var(--crimson); }
-  .eyebrow.emerald { color: var(--emerald); }
-  .eyebrow.amber { color: var(--amber); }
+  .tag.red { color: var(--vermilion); }
+  .tag.green { color: var(--emerald); }
+  .tag.amber { color: var(--amber); }
 
-  .display {
-    font-family: var(--font-display); font-weight: 700;
-    font-size: clamp(28px, 3.2vw, 48px); line-height: 1.05; letter-spacing: -0.03em;
-    color: var(--ink);
+  .h-xl {
+    font-family: var(--font-sans); font-weight: 800;
+    font-size: clamp(3rem, 4.6vw, 4.6rem); line-height: 1.02;
+    letter-spacing: -0.04em; color: var(--ink);
   }
-  .sub { font-size: clamp(13px, 1.05vw, 15.5px); line-height: 1.55; color: var(--slate); max-width: 64ch; }
+  .h-lg {
+    font-family: var(--font-sans); font-weight: 800;
+    font-size: clamp(2.4rem, 3.6vw, 3.6rem); line-height: 1.06;
+    letter-spacing: -0.035em; color: var(--ink);
+  }
+  .serif-i { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
+  .body-lg { font-size: clamp(18px, 1.25vw, 21px); line-height: 1.5; color: var(--slate); }
   .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-  code {
-    font-family: var(--font-mono); font-size: 0.86em;
-    background: rgba(255,255,255,0.055); border: 1px solid var(--hair);
-    padding: 1px 6px; border-radius: 4px; color: var(--ink);
+  .stat-mega {
+    font-family: var(--font-sans); font-weight: 800;
+    font-size: clamp(4.2rem, 7.6vw, 8.2rem); line-height: 0.92;
+    letter-spacing: -0.05em; font-variant-numeric: tabular-nums;
+  }
+  .stat-lg {
+    font-family: var(--font-sans); font-weight: 800;
+    font-size: clamp(2.4rem, 3.6vw, 3.8rem); line-height: 0.96;
+    letter-spacing: -0.04em; font-variant-numeric: tabular-nums;
   }
 
-  .glass {
-    background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-    border: 1px solid var(--hair); border-radius: 12px;
-    padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;
+  .surface {
+    background: var(--white); border-radius: 24px;
+    border: 1px solid var(--hair); box-shadow: var(--shadow);
+    padding: 26px 28px;
   }
-  .glass.crimson-edge { border-color: rgba(225, 29, 72, 0.36); }
-  .glass.emerald-edge { border-color: rgba(16, 185, 129, 0.34); }
-  .glass.amber-edge { border-color: rgba(245, 158, 11, 0.36); }
-  .glass h3 { font-family: var(--font-display); font-size: 15px; font-weight: 600; letter-spacing: -0.015em; }
-  .glass p { font-size: 12.5px; line-height: 1.5; color: var(--slate); }
-  .glass strong { color: var(--ink); font-weight: 600; }
-
-  .pill {
-    display: inline-flex; align-items: center; gap: 6px;
-    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase;
-    padding: 5px 11px; border-radius: 999px;
-    border: 1px solid var(--hair-strong); background: rgba(255,255,255,0.03); color: var(--ink);
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 14px; font-weight: 600; padding: 8px 16px; border-radius: 999px;
+    background: var(--white); color: var(--ink); border: 1px solid var(--hair-strong);
     white-space: nowrap; text-decoration: none;
   }
-  .pill.crimson { border-color: rgba(225,29,72,0.55); color: #FB7185; background: rgba(225,29,72,0.10); }
-  .pill.emerald { border-color: rgba(16,185,129,0.5); color: #34D399; background: rgba(16,185,129,0.10); }
-  .pill.amber { border-color: rgba(245,158,11,0.55); color: #FBBF24; background: rgba(245,158,11,0.10); }
+  .chip.red { background: var(--blush); color: var(--vermilion); border-color: rgba(217,45,32,0.25); }
+  .chip.green { background: var(--mint-bg); color: var(--emerald); border-color: rgba(4,120,87,0.24); }
+  .chip.amber { background: var(--cream-bg); color: var(--amber); border-color: rgba(180,83,9,0.26); }
 
-  .btn {
+  .action {
     appearance: none; cursor: pointer;
-    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
-    padding: 8px 14px; border-radius: 8px;
-    border: 1px solid var(--hair-strong); background: rgba(255,255,255,0.04); color: var(--ink);
-    transition: all 180ms ease;
+    font-family: var(--font-sans); font-size: 15px; font-weight: 700;
+    padding: 12px 22px; border-radius: 999px;
+    background: var(--white); color: var(--ink);
+    border: 1.5px solid var(--hair-strong); box-shadow: var(--shadow-sm);
+    transition: all 200ms var(--ease);
   }
-  .btn:hover, .btn.active { border-color: var(--crimson); background: rgba(225,29,72,0.15); }
-  .btn.emerald.active { border-color: var(--emerald); background: rgba(16,185,129,0.15); color: #34D399; }
+  .action:hover, .action.active { background: var(--ink); color: var(--white); border-color: var(--ink); }
+  .action.red.active { background: var(--vermilion); border-color: var(--vermilion); color: var(--white); }
+  .action.green.active { background: var(--emerald); border-color: var(--emerald); color: var(--white); }
 
-  .stat-val { font-family: var(--font-mono); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; line-height: 1; }
-  .stat-val.crimson { color: var(--crimson); }
-  .stat-val.emerald { color: var(--emerald); }
-  .stat-val.amber { color: var(--amber); }
-
-  /* ── SCENE-SPECIFIC LAYOUTS ── */
-  /* Scene 01: Depth-Sandwich IS [HEART] CHA */
-  .s01-sandwich {
-    flex: 1; display: grid; grid-template-columns: 1fr 380px 1fr; align-items: center; gap: 20px;
+  /* ── SLIDE 01: MAGAZINE COVER ── */
+  .s01-hero {
+    position: relative; flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 6px;
   }
   .s01-word {
-    font-family: var(--font-display); font-weight: 700;
-    font-size: clamp(92px, 12.5vw, 184px); line-height: 0.86; letter-spacing: -0.05em;
-    color: var(--ink); user-select: none;
+    font-family: var(--font-sans); font-weight: 800;
+    font-size: clamp(6.5rem, 15.5vw, 14.5rem); line-height: 0.84;
+    letter-spacing: -0.06em; color: var(--ink); user-select: none;
+    position: relative; z-index: 1;
   }
-  .s01-stats {
+  .s01-heart-img {
+    position: absolute; height: min(50vh, 430px); width: auto; object-fit: contain;
+    mix-blend-mode: multiply; z-index: 2; pointer-events: none;
+    transition: transform 240ms var(--ease);
+  }
+  .s01-strip {
     display: grid; grid-template-columns: repeat(4, 1fr);
-    border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair);
+    border-top: 1px solid var(--hair-strong); padding-top: 18px;
   }
-  .s01-stat { padding: 12px 16px; display: flex; flex-direction: column; gap: 3px; align-items: center; text-align: center; }
-  .s01-stat + .s01-stat { border-left: 1px solid var(--hair); }
+  .s01-cell { padding: 0 22px; display: flex; flex-direction: column; gap: 4px; }
+  .s01-cell + .s01-cell { border-left: 1px solid var(--hair-strong); }
 
-  /* Scene 03: Node-to-Card FLIP Expansion */
-  .hw-nodes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
-  .hw-node {
-    cursor: pointer; transition: border-color 220ms ease, transform 240ms var(--ease), background-color 220ms ease;
+  /* ── SLIDE 02: FULL-BLEED 50/50 SPLIT ── */
+  .s02-wrap {
+    position: absolute; inset: 0; display: grid; grid-template-columns: 52% 48%;
   }
-  .hw-node:hover, .hw-node.active { border-color: var(--crimson); background: rgba(225,29,72,0.09); transform: translateY(-4px); }
-  .node-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--crimson); box-shadow: 0 0 12px rgba(225,29,72,0.65); }
-
-  /* Scene 05: 10-Teacher Monolith Bars */
-  .teacher-bars { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; align-items: end; height: 185px; }
-  .t-col { display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
-  .t-bar-wrap { width: 100%; height: 130px; background: rgba(255,255,255,0.03); border: 1px solid var(--hair); border-radius: 6px; display: flex; align-items: flex-end; overflow: hidden; }
-  .t-bar { width: 100%; background: linear-gradient(180deg, #E11D48, rgba(225,29,72,0.28)); transition: height 850ms var(--ease); }
-  .t-bar.sub-bar { background: linear-gradient(180deg, rgba(244,244,245,0.55), rgba(244,244,245,0.12)); }
-
-  /* Scene 07 & 10 Sliders */
-  input[type="range"].clinical-range {
-    -webkit-appearance: none; width: 100%; height: 6px; border-radius: 999px; outline: none; cursor: pointer;
-    background: linear-gradient(90deg, #10B981 0% 23.65%, #F59E0B 23.65% 73.98%, #E11D48 73.98% 100%);
+  .s02-left {
+    background: var(--porcelain); padding: 100px 56px 56px 56px;
+    display: flex; flex-direction: column; justify-content: space-between;
   }
-  input[type="range"].clinical-range::-webkit-slider-thumb {
-    -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
-    background: #F4F4F5; border: 2px solid #050608; box-shadow: 0 0 0 2px #E11D48; cursor: pointer;
-  }
-  input[type="range"].snr-range {
-    -webkit-appearance: none; width: 100%; height: 6px; border-radius: 999px; outline: none; cursor: pointer;
-    background: linear-gradient(90deg, #10B981 0%, #F59E0B 66%, #E11D48 100%);
-  }
-  input[type="range"].snr-range::-webkit-slider-thumb {
-    -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
-    background: #F4F4F5; border: 2px solid #050608; box-shadow: 0 0 0 2px #F59E0B; cursor: pointer;
+  .s02-right {
+    background: var(--vermilion); color: var(--white); padding: 100px 52px 56px 52px;
+    display: flex; flex-direction: column; justify-content: space-between;
   }
 
-  /* Scene 07 Morphing FPR Bars */
-  .fpr-track { height: 10px; background: rgba(255,255,255,0.06); border-radius: 999px; overflow: hidden; }
-  .fpr-fill { height: 100%; border-radius: 999px; transition: width 760ms var(--ease), background-color 500ms ease; }
-
-  /* Scene 12 Expandable Accordions */
-  .lim-item { border: 1px solid var(--hair); border-radius: 10px; background: var(--glass); overflow: hidden; }
-  .lim-head { width: 100%; text-align: left; background: none; border: none; color: var(--ink); padding: 11px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-family: var(--font-sans); font-size: 13px; font-weight: 600; }
-  .lim-body { display: none; padding: 0 16px 12px 16px; font-size: 12px; color: var(--slate); line-height: 1.5; border-top: 1px solid var(--hair); padding-top: 8px; }
-  .lim-item.open .lim-body { display: block; }
-  .lim-item.open { border-color: rgba(245,158,11,0.45); }
-
-  /* ── BOTTOM ARTERIAL TIMELINE SCRUBBER ── */
-  #scrubber {
-    position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
-    padding: 0 44px 16px 44px; display: flex; flex-direction: column; gap: 6px;
+  /* ── SLIDE 03: HARDWARE STUDIO + 5 FLOATING CALLOUTS ── */
+  .s03-stage {
+    position: relative; flex: 1; display: grid; grid-template-columns: 1fr 440px 1fr;
+    align-items: center; gap: 24px;
   }
-  #scrub-preview {
-    align-self: center; font-family: var(--font-mono); font-size: 10.5px;
-    padding: 4px 12px; border-radius: 999px;
-    background: var(--glass-strong); border: 1px solid var(--hair-strong); color: var(--ink);
-    opacity: 0; transform: translateY(4px); pointer-events: none;
+  .hw-pill {
+    background: var(--white); border: 1px solid var(--hair); border-radius: 20px;
+    padding: 16px 20px; box-shadow: var(--shadow-sm); cursor: pointer;
+    transition: all 240ms var(--ease); display: flex; gap: 14px; align-items: flex-start;
+  }
+  .hw-pill:hover, .hw-pill.active {
+    border-color: var(--vermilion); transform: translateY(-3px); box-shadow: var(--shadow);
+  }
+  .hw-num {
+    font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+    width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+    background: var(--sand); color: var(--ink);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hw-pill.active .hw-num { background: var(--vermilion); color: var(--white); }
+
+  /* ── SLIDE 04: REAL CLINICAL ECG MILLIMETER PAPER ── */
+  .slide.ecg-paper {
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(to right, rgba(217, 45, 32, 0.14) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(217, 45, 32, 0.14) 1px, transparent 1px),
+      linear-gradient(to right, rgba(217, 45, 32, 0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(217, 45, 32, 0.055) 1px, transparent 1px);
+    background-size: 75px 75px, 75px 75px, 15px 15px, 15px 15px;
+  }
+
+  /* ── SLIDE 07: DRAGGABLE BEFORE / AFTER CURTAIN ── */
+  .ba-stage {
+    position: relative; flex: 1; max-height: 440px; border-radius: 28px;
+    overflow: hidden; border: 1px solid var(--hair-strong); box-shadow: var(--shadow);
+    user-select: none; touch-action: none;
+  }
+  .ba-layer {
+    position: absolute; inset: 0; padding: 30px 44px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .ba-after { background: var(--white); }
+  .ba-before { background: var(--blush); clip-path: inset(0 50% 0 0); }
+  .ba-handle {
+    position: absolute; top: 0; bottom: 0; left: 50%; width: 3px;
+    background: var(--ink); cursor: ew-resize; z-index: 10;
+  }
+  .ba-knob {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 48px; height: 48px; border-radius: 50%;
+    background: var(--ink); color: var(--white); font-weight: 800; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 10px 26px rgba(17,19,24,0.28); cursor: ew-resize;
+  }
+
+  /* ── SLIDE 09: EXPANDING VERTICAL BLADES ── */
+  .blades { display: flex; gap: 16px; flex: 1; max-height: 430px; }
+  .blade {
+    flex: 1; background: var(--white); border: 1px solid var(--hair);
+    border-radius: 28px; padding: 28px; box-shadow: var(--shadow-sm);
+    cursor: pointer; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+    transition: flex 580ms var(--ease), background-color 360ms ease, border-color 360ms ease, box-shadow 360ms ease;
+  }
+  .blade.active { flex: 3.1; border-color: var(--vermilion); box-shadow: var(--shadow); }
+  .blade .blade-detail { opacity: 0; max-height: 0; overflow: hidden; transition: opacity 380ms ease; }
+  .blade.active .blade-detail { opacity: 1; max-height: 300px; }
+
+  /* ── SLIDE 10: SWISS RED STAMP ── */
+  .swiss-stamp {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(253, 236, 236, 0.78); backdrop-filter: blur(2px);
+    opacity: 0; pointer-events: none; transition: opacity 280ms var(--ease);
+  }
+  .swiss-stamp.show { opacity: 1; }
+  .stamp-box {
+    border: 4px solid var(--vermilion); color: var(--vermilion);
+    background: rgba(255,255,255,0.94); padding: 14px 34px; border-radius: 12px;
+    font-family: var(--font-sans); font-weight: 800; font-size: clamp(22px, 2.4vw, 34px);
+    letter-spacing: 0.04em; transform: rotate(-2.5deg); box-shadow: var(--shadow);
+  }
+
+  /* ── SLIDERS ── */
+  input[type="range"].light-slider {
+    -webkit-appearance: none; width: 100%; height: 8px; border-radius: 999px; outline: none; cursor: pointer;
+    background: linear-gradient(90deg, #047857 0% 23.65%, #D97706 23.65% 73.98%, #D92D20 73.98% 100%);
+  }
+  input[type="range"].light-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%;
+    background: var(--white); border: 3px solid var(--ink); box-shadow: var(--shadow-sm); cursor: pointer;
+  }
+
+  /* ── BOTTOM 3px ARTERIAL PROGRESS LINE + HOVER PREVIEW ── */
+  #bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 55;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  #nav-preview {
+    margin-bottom: 10px; padding: 7px 16px; border-radius: 999px;
+    background: rgba(255,255,255,0.92); backdrop-filter: blur(18px);
+    border: 1px solid var(--hair-strong); box-shadow: var(--shadow-sm);
+    font-size: 13px; font-weight: 600; color: var(--ink);
+    opacity: 0; transform: translateY(6px); pointer-events: none;
     transition: opacity 180ms ease, transform 180ms ease;
   }
-  #scrub-preview.show { opacity: 1; transform: translateY(0); }
-  .scrub-rail {
-    display: grid; grid-template-columns: repeat(14, 1fr); gap: 5px; align-items: center; height: 14px;
+  #nav-preview.show { opacity: 1; transform: translateY(0); }
+  .prog-rail {
+    width: 100%; display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px;
+    padding: 8px 0 0 0; cursor: pointer;
   }
-  .scrub-seg {
-    height: 3px; border-radius: 99px; background: rgba(255,255,255,0.14); cursor: pointer;
-    transition: height 180ms ease, background-color 220ms ease;
+  .prog-seg {
+    height: 4px; background: rgba(17,19,24,0.12); transition: height 180ms ease, background-color 220ms ease;
   }
-  .scrub-seg:hover { height: 6px; background: rgba(255,255,255,0.45); }
-  .scrub-seg.done { background: rgba(225,29,72,0.48); }
-  .scrub-seg.active { height: 5px; background: var(--crimson); box-shadow: 0 0 10px rgba(225,29,72,0.7); }
+  .prog-seg:hover { height: 8px; background: rgba(217,45,32,0.55); }
+  .prog-seg.done { background: rgba(217,45,32,0.45); }
+  .prog-seg.active { height: 6px; background: var(--vermilion); }
 
-  /* ── JUDGE Q&A COMMAND PALETTE (PRESS Q) ── */
-  #qa-modal {
-    position: fixed; inset: 0; z-index: 80;
-    background: rgba(5,6,8,0.88); backdrop-filter: blur(22px);
-    display: none; align-items: center; justify-content: center; padding: 36px;
+  /* ── LIGHT-GLASS JUDGE Q&A DRAWER (PRESS Q) ── */
+  #qa-drawer {
+    position: fixed; inset: 0; z-index: 90;
+    background: rgba(17,19,24,0.28); backdrop-filter: blur(14px);
+    display: none; align-items: center; justify-content: center; padding: 32px;
   }
-  #qa-modal.open { display: flex; }
-  .qa-shell {
-    width: min(1060px, 94vw); max-height: 84vh; overflow-y: auto;
-    background: #0A0B0E; border: 1px solid var(--hair-strong); border-radius: 16px;
-    padding: 24px 28px; display: flex; flex-direction: column; gap: 18px;
+  #qa-drawer.open { display: flex; }
+  .qa-card {
+    width: min(1080px, 94vw); max-height: 85vh; overflow-y: auto;
+    background: rgba(255,255,255,0.95); backdrop-filter: blur(24px);
+    border: 1px solid var(--hair-strong); border-radius: 28px;
+    padding: 30px 34px; box-shadow: 0 32px 80px rgba(17,19,24,0.18);
+    display: flex; flex-direction: column; gap: 20px;
   }
-  .qa-tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--hair); padding-bottom: 12px; }
   .qa-pane { display: none; }
   .qa-pane.active { display: block; }
-  table.qa-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  table.qa-tbl th { text-align: left; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--slate); padding: 8px 10px; border-bottom: 1px solid var(--hair-strong); }
-  table.qa-tbl td { padding: 9px 10px; border-bottom: 1px solid var(--hair); font-family: var(--font-mono); }
-  table.qa-tbl td:first-child { font-family: var(--font-sans); font-weight: 600; color: var(--ink); }
+  table.clean-tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.clean-tbl th { text-align: left; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--slate); padding: 10px 12px; border-bottom: 1.5px solid var(--hair-strong); }
+  table.clean-tbl td { padding: 11px 12px; border-bottom: 1px solid var(--hair); }
+  table.clean-tbl td:last-child { font-family: var(--font-mono); font-weight: 600; }
 
   /* ── OPTIONAL PRESENTER HUD (PRESS P) ── */
-  #presenter-hud {
-    position: fixed; right: 24px; bottom: 52px; width: 340px; z-index: 65;
-    background: var(--glass-strong); border: 1px solid rgba(225,29,72,0.38); border-radius: 12px;
-    padding: 14px 16px; display: none; flex-direction: column; gap: 8px;
-    backdrop-filter: blur(18px);
+  #hud {
+    position: fixed; right: 24px; bottom: 26px; width: 350px; z-index: 70;
+    background: rgba(255,255,255,0.94); backdrop-filter: blur(18px);
+    border: 1px solid var(--hair-strong); border-radius: 20px;
+    padding: 16px 20px; box-shadow: var(--shadow);
+    display: none; flex-direction: column; gap: 8px;
   }
-  #presenter-hud.open { display: flex; }
+  #hud.open { display: flex; }
 
-  /* ── POC POP-OUT MODAL ── */
-  #poc-modal {
-    position: fixed; inset: 0; z-index: 75; background: rgba(5,6,8,0.82); backdrop-filter: blur(14px);
+  /* ── LIMITATIONS MODAL ── */
+  #lim-modal {
+    position: fixed; inset: 0; z-index: 85; background: rgba(17,19,24,0.28); backdrop-filter: blur(12px);
     display: none; align-items: center; justify-content: center; padding: 24px;
   }
-  #poc-modal.open { display: flex; }
-
-  canvas.scope { width: 100%; display: block; border-radius: 8px; border: 1px solid var(--hair); }
+  #lim-modal.open { display: flex; }
 </style>
 </head>
 <body>
 
-<!-- LAYER 0: AMBIENT TELEMETRY CANVAS -->
-<canvas id="ambient-canvas"></canvas>
-<div id="micro-grid"></div>
-<div id="film-grain"></div>
-
-<!-- LAYER 1: PERSISTENT MORPHING HERO CENTERPIECE (NEVER UNMOUNTS) -->
-<div id="hero-stage">
-  <div id="hero-core">
-    <!-- Morph State A: Procedural Anatomical Heart & Coronary Tree -->
-    <div class="hero-morph-layer active" data-hero="heart">
-      <svg viewBox="0 0 520 520" style="width:100%;height:100%;">
-        <defs>
-          <radialGradient id="arterialGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#E11D48" stop-opacity="0.28"/>
-            <stop offset="65%" stop-color="#E11D48" stop-opacity="0.04"/>
-            <stop offset="100%" stop-color="#050608" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <circle cx="260" cy="260" r="235" fill="url(#arterialGlow)"/>
-        <g class="heart-beat">
-          <!-- Anatomical myocardium contour -->
-          <path d="M222,124 C172,110 124,158 128,236 C132,338 196,422 266,458 C332,418 394,324 388,224 C382,150 332,110 278,132 C256,140 240,128 222,124 Z"
-                fill="rgba(16,18,24,0.88)" stroke="rgba(244,244,245,0.22)" stroke-width="1.6"/>
-          <!-- Ascending Aorta & Superior Vena Cava silhouette -->
-          <path d="M228,128 C228,68 302,60 310,120" fill="none" stroke="rgba(244,244,245,0.24)" stroke-width="14" stroke-linecap="round"/>
-          <path d="M294,124 L318,74" fill="none" stroke="rgba(142,149,162,0.22)" stroke-width="9" stroke-linecap="round"/>
-          <!-- RCA (Right Coronary Artery) -->
-          <path id="hero-rca" d="M284,132 C328,164 356,232 338,308 C324,362 302,390 280,414 M340,268 L368,292"
-                fill="none" stroke="#8E95A2" stroke-width="5.5" stroke-linecap="round" opacity="0.65"/>
-          <!-- LCx (Left Circumflex) -->
-          <path id="hero-lcx" d="M236,136 C192,160 156,204 154,262 C152,304 170,334 190,352 M162,240 L140,272"
-                fill="none" stroke="#8E95A2" stroke-width="5.5" stroke-linecap="round" opacity="0.65"/>
-          <!-- LAD (Left Anterior Descending - Primary Highlight) -->
-          <path id="hero-lad" class="artery-flow" d="M242,136 C250,192 254,256 248,326 C244,378 254,414 268,442 M252,218 L212,262 M252,282 L206,324 M250,340 L292,364"
-                fill="none" stroke="#E11D48" stroke-width="6.5" stroke-linecap="round"/>
-          <!-- LAD Occlusion Choke-Point (visible on Scene 02) -->
-          <g id="hero-choke" opacity="0" style="transition:opacity 500ms ease;">
-            <circle cx="250" cy="236" r="18" fill="rgba(225,29,72,0.22)" stroke="#E11D48" stroke-width="2"/>
-            <circle cx="250" cy="236" r="6" fill="#F4F4F5"/>
-            <text x="278" y="232" font-family="JetBrains Mono" font-size="11" fill="#FB7185" font-weight="600">LAD OCCLUSION</text>
-            <text x="278" y="248" font-family="JetBrains Mono" font-size="10" fill="#8E95A2">V2 ST-ELEVATION</text>
-          </g>
-        </g>
-      </svg>
-    </div>
-
-    <!-- Morph State B: Exploded CardioGuard Band Blueprint -->
-    <div class="hero-morph-layer" data-hero="hardware">
-      <svg viewBox="0 0 520 520" style="width:100%;height:100%;">
-        <rect x="65" y="135" width="390" height="250" rx="22" fill="rgba(12,14,19,0.55)" stroke="rgba(255,255,255,0.12)" stroke-dasharray="4 6"/>
-        <!-- Band Strap Contour -->
-        <path d="M90,260 C90,175 155,155 260,155 C365,155 430,175 430,260 C430,345 365,365 260,365 C155,365 90,345 90,260 Z"
-              fill="none" stroke="rgba(244,244,245,0.18)" stroke-width="2"/>
-        <!-- Exploded Chassis Layers -->
-        <rect x="86" y="190" width="104" height="140" rx="14" fill="rgba(244,244,245,0.05)" stroke="#F4F4F5" stroke-width="1.5"/>
-        <text x="138" y="264" text-anchor="middle" font-family="JetBrains Mono" font-size="10.5" fill="#F4F4F5">ESP32-S3</text>
-        <rect x="206" y="196" width="110" height="128" rx="12" fill="rgba(16,185,129,0.08)" stroke="#10B981" stroke-width="1.5"/>
-        <text x="261" y="255" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#34D399">MAX30001</text>
-        <text x="261" y="273" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#FBBF24">MAX30102</text>
-        <circle cx="378" cy="260" r="44" fill="rgba(225,29,72,0.08)" stroke="#E11D48" stroke-width="2.2"/>
-        <circle cx="378" cy="260" r="24" fill="none" stroke="#F4F4F5" stroke-width="1.2" stroke-dasharray="4 4"/>
-        <text x="378" y="264" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#FB7185">316L</text>
-      </svg>
-    </div>
-
-    <!-- Morph State C: 128-d Personal Fingerprint Ring -->
-    <div class="hero-morph-layer" data-hero="ring">
-      <svg viewBox="0 0 520 520" style="width:100%;height:100%;">
-        <circle cx="260" cy="260" r="185" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
-        <circle cx="260" cy="260" r="145" fill="none" stroke="rgba(16,185,129,0.35)" stroke-width="2" stroke-dasharray="6 6"/>
-        <circle cx="260" cy="260" r="102" fill="none" stroke="rgba(225,29,72,0.55)" stroke-width="2.5" class="artery-flow"/>
-        <text x="260" y="254" text-anchor="middle" font-family="JetBrains Mono" font-size="22" font-weight="700" fill="#F4F4F5">128-d</text>
-        <text x="260" y="276" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#8E95A2" letter-spacing="2">PERSONAL SPINE</text>
-      </svg>
-    </div>
-  </div>
-</div>
-
-<!-- TOP CHROME -->
+<!-- TOP MINIMAL FLOATING BAR -->
 <header id="top-bar">
-  <a href="/" class="brand-lockup"><span class="pulse-dot"></span>ischa v4 &middot; cardioguard band</a>
-  <div class="top-actions">
-    <span class="scene-counter" id="scene-counter">01 / 14</span>
-    <button class="chrome-btn" id="btn-lang" onclick="toggleLang()">AR</button>
-    <button class="chrome-btn" onclick="toggleQA()">Q&amp;A [Q]</button>
-    <button class="chrome-btn" onclick="togglePresenter()">HUD [P]</button>
-    <button class="chrome-btn" onclick="toggleFullscreen()">Full [F]</button>
+  <a href="/" class="brand"><span class="brand-dot"></span>ISCHA v4 &middot; CARDIOGUARD BAND</a>
+  <div class="top-pills">
+    <span class="pill-count" id="slide-counter">01 / 12</span>
+    <button class="pill-btn" id="btn-lang" onclick="toggleLang()">العربية</button>
+    <button class="pill-btn" onclick="toggleQA()">Q&amp;A</button>
+    <button class="pill-btn" onclick="toggleFullscreen()">Fullscreen</button>
   </div>
 </header>
 
-<!-- LAYER 2: 14-SCENE STORYBOARD -->
-<main id="stage">
+<main id="deck">
 
-  <!-- ═══ SCENE 01 — OPENING HOOK: IS [HEART] CHA (DEPTH-SANDWICH) ═══ -->
-  <section class="scene active" data-scene="0" data-tr="sandwich">
-    <div style="text-align:center;">
-      <span class="eyebrow crimson" data-i18n="s01_eye">CARDIOGUARD BAND &middot; ISCHA v4 &middot; OFFLINE EDGE-AI</span>
+  <!-- ═══ SLIDE 01 — MAGAZINE COVER HERO ═══ -->
+  <section class="slide active" data-slide="0" data-tr="zoom">
+    <div style="text-align:center; margin-top:4px;">
+      <p class="serif-i" style="font-size:clamp(26px, 2.5vw, 38px); color:var(--slate);" data-i18n="s01_sub">
+        Offline Edge-AI Early Heart Attack Screening.
+      </p>
     </div>
-    <div class="s01-sandwich">
-      <div class="s01-word" style="text-align:right;">IS</div>
-      <div></div>
-      <div class="s01-word" style="text-align:left;">CHA</div>
+    <div class="s01-hero">
+      <div class="s01-word">ISCHA</div>
+      <img src="./presentation-assets/heart-hero.png" alt="3D Porcelain Heart with Arterial Vermilion Coronary Vessels" class="s01-heart-img" id="hero-heart" />
     </div>
     <div style="display:flex; flex-direction:column; gap:14px;">
-      <p style="text-align:center; font-size:15px; color:var(--slate);" data-i18n="s01_sub">
-        Offline Edge-AI Early Acute Myocardial Infarction Screening &mdash; Zero Cloud Dependency.
-      </p>
-      <div class="s01-stats">
-        <div class="s01-stat"><span class="stat-val emerald" style="font-size:24px;">0.9786</span><span class="eyebrow">Stage2 AUROC</span></div>
-        <div class="s01-stat"><span class="stat-val crimson" style="font-size:24px;">95.24%</span><span class="eyebrow">Cath-Confirmed STEMI</span></div>
-        <div class="s01-stat"><span class="stat-val emerald" style="font-size:24px;">0.32%</span><span class="eyebrow">Healthy FPR</span></div>
-        <div class="s01-stat"><span class="stat-val" style="font-size:24px;">324 KB</span><span class="eyebrow">INT8 Edge Core</span></div>
+      <div class="s01-strip">
+        <div class="s01-cell"><span class="stat-lg" style="color:var(--emerald);">0.9786</span><span class="tag">Stage2 AUROC</span></div>
+        <div class="s01-cell"><span class="stat-lg" style="color:var(--vermilion);">95.24%</span><span class="tag">Cath-Confirmed STEMI</span></div>
+        <div class="s01-cell"><span class="stat-lg" style="color:var(--emerald);">0.32%</span><span class="tag">Healthy FPR</span></div>
+        <div class="s01-cell"><span class="stat-lg">324 KB</span><span class="tag">Offline INT8</span></div>
       </div>
-      <div style="text-align:center; font-family:var(--font-mono); font-size:10px; color:var(--slate); letter-spacing:0.06em;" data-i18n="s01_disc">
-        Educational Research Prototype (Pre-Hardware Stage) &mdash; Not a certified medical device; never replaces 12-Lead ECG or Troponin.
+      <div style="text-align:center; font-size:13px; color:var(--slate);" data-i18n="s01_disc">
+        Educational Research Prototype (Pre-Hardware Stage) &mdash; Never replaces 12-Lead ECG or Troponin.
       </div>
     </div>
   </section>
 
-  <!-- ═══ SCENE 02 — THE CLINICAL CRISIS: TIME IS MUSCLE (SPATIAL GLIDE) ═══ -->
-  <section class="scene" data-scene="1" data-tr="glide">
-    <div>
-      <span class="eyebrow crimson" data-i18n="s02_eye">02 // THE CLINICAL CRISIS</span>
-      <h2 class="display" style="margin-top:6px;" data-i18n="s02_title">Time is muscle. Cell death begins in ~20 minutes.</h2>
-    </div>
-    <div style="display:grid; grid-template-columns:1.15fr 0.85fr; gap:28px; align-items:center; flex:1;">
-      <div style="display:flex; flex-direction:column; gap:14px;">
-        <p class="sub" data-i18n="s02_sub">
-          Acute coronary occlusion (<code>AMI / STEMI / NSTEMI / OMI</code>) rapidly destroys myocardium while patients wait for symptoms to escalate. Compare what a consumer watch sees versus Ischa's 4-lead geometry:
-        </p>
-        <div style="display:flex; gap:8px;">
-          <button class="btn active" id="cmp-watch" onclick="setCrisisLens('watch')">Standard Smartwatch (Lead I)</button>
-          <button class="btn emerald" id="cmp-ischa" onclick="setCrisisLens('ischa')">Ischa 4-Lead (I, II, V2, V5 @ 500 Hz)</button>
+  <!-- ═══ SLIDE 02 — THE 20-MINUTE WINDOW (FULL-BLEED 50/50 SPLIT) ═══ -->
+  <section class="slide" data-slide="1" data-tr="curtain" style="padding:0;">
+    <div class="s02-wrap">
+      <div class="s02-left">
+        <span class="tag red" data-i18n="s02_tag">02 // THE 20-MINUTE WINDOW</span>
+        <div style="display:flex; flex-direction:column; gap:20px;">
+          <h2 class="h-xl" data-i18n="s02_title">Heart muscle dies in <span class="serif-i" style="color:var(--vermilion);">20 minutes.</span></h2>
+          <p class="body-lg" data-i18n="s02_body">
+            When an acute occlusion (<strong>AMI / STEMI / NSTEMI / OMI</strong>) blocks the <strong>LAD</strong>, <strong>RCA</strong>, or <strong>LCx</strong> artery, irreversible cell death begins before most patients ever reach an ER.
+          </p>
         </div>
-        <div class="glass crimson-edge" id="crisis-card" style="gap:10px; padding:20px;">
-          <span class="eyebrow crimson" id="crisis-tag">CONSUMER 1-LEAD LIMITATION</span>
-          <h3 id="crisis-head" style="font-size:18px;">AFib-focused &mdash; blind to Anterior V2 &amp; Inferior II</h3>
-          <p id="crisis-body">Single limb Lead I only glances at the lateral wall. Classic proximal LAD anterior ST-elevation (V2) and RCA inferior ischemia (Lead II) remain invisible until clinical collapse.</p>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;" id="crisis-pills">
-            <span class="pill crimson">V2 (LAD): Blind</span>
-            <span class="pill crimson">II (RCA): Blind</span>
-            <span class="pill amber">I (Lateral): Partial</span>
-          </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <span class="chip red">LAD &rarr; V2 Anterior</span>
+          <span class="chip">RCA &rarr; II Inferior</span>
+          <span class="chip">LCx &rarr; I / V5 Lateral</span>
         </div>
       </div>
-      <div></div>
-    </div>
-    <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10.5px; color:var(--slate);">
-      <span>CORONARY TERRITORIES: LAD &middot; RCA &middot; LCx</span>
-      <span>LIVE BACKGROUND ECG SHIFTED TO LAD ST-ELEVATION</span>
-    </div>
-  </section>
-
-  <!-- ═══ SCENE 03 — WEARABLE ARCHITECTURE & ESP32-C3 POC (NODE-TO-CARD EXPANSION) ═══ -->
-  <section class="scene" data-scene="2" data-tr="expand">
-    <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:16px;">
-      <div>
-        <span class="eyebrow" data-i18n="s03_eye">03 // WEARABLE ARCHITECTURE</span>
-        <h2 class="display" style="margin-top:6px;" data-i18n="s03_title">CardioGuard Band: 5 offline subsystems.</h2>
-      </div>
-      <button class="btn emerald active" onclick="togglePocModal()">Working Hardware PoC: firmware/esp32_c3_ppg_poc &rarr;</button>
-    </div>
-    <div style="flex:1;"></div>
-    <div class="hw-nodes">
-      <div class="glass hw-node active" onclick="selectHw(this)">
-        <div style="display:flex; justify-content:space-between; align-items:center;"><span class="node-dot"></span><span class="mono" style="font-size:10px; color:var(--slate);">01</span></div>
-        <h3>ESP32-S3</h3>
-        <p>Offline INT8 Edge Brain running zero-malloc C99 inference. Zero cloud.</p>
-      </div>
-      <div class="glass hw-node" onclick="selectHw(this)">
-        <div style="display:flex; justify-content:space-between; align-items:center;"><span class="node-dot" style="background:var(--emerald);"></span><span class="mono" style="font-size:10px; color:var(--slate);">02</span></div>
-        <h3>MAX30001</h3>
-        <p>500&nbsp;Hz clinical-grade ECG AFE with hardware Lead-Off detection.</p>
-      </div>
-      <div class="glass hw-node" onclick="selectHw(this)">
-        <div style="display:flex; justify-content:space-between; align-items:center;"><span class="node-dot" style="background:var(--amber);"></span><span class="mono" style="font-size:10px; color:var(--slate);">03</span></div>
-        <h3>MAX30102</h3>
-        <p>Dual-wavelength optical PPG synchronized for Pulse Arrival Time (<code>PAT</code>).</p>
-      </div>
-      <div class="glass hw-node" onclick="selectHw(this)">
-        <div style="display:flex; justify-content:space-between; align-items:center;"><span class="node-dot" style="background:var(--slate);"></span><span class="mono" style="font-size:10px; color:var(--slate);">04</span></div>
-        <h3>MPU6050</h3>
-        <p>6-axis IMU motion gate rejecting walking &amp; tremor artifacts pre-inference.</p>
-      </div>
-      <div class="glass hw-node" onclick="selectHw(this)">
-        <div style="display:flex; justify-content:space-between; align-items:center;"><span class="node-dot"></span><span class="mono" style="font-size:10px; color:var(--slate);">05</span></div>
-        <h3>316L Dry Electrodes</h3>
-        <p>Gel-free biocompatible metal contacts for rapid wrist + chest V2/V5 touch.</p>
-      </div>
-    </div>
-    <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10.5px; color:var(--slate);">
-      <span>CLICK ANY NODE TO INSPECT &middot; CLICK GREEN PILL FOR ESP32-C3 PPG POC</span>
-      <span>PRE-HARDWARE PROTOTYPE &middot; TARGET BOM &asymp; $25</span>
-    </div>
-  </section>
-
-  <!-- ═══ SCENE 04 — 4-LEAD SPATIAL MAP & SIGNAL ALCHEMY (TEMPORAL COLLAPSE) ═══ -->
-  <section class="scene" data-scene="3" data-tr="collapse">
-    <div style="display:flex; justify-content:space-between; align-items:flex-end;">
-      <div>
-        <span class="eyebrow emerald" data-i18n="s04_eye">04 // 4-LEAD SPATIAL MAP &amp; SIGNAL ALCHEMY</span>
-        <h2 class="display" style="margin-top:6px;" data-i18n="s04_title">12 noisy beats &rarr; 1 surgical Median Beat.</h2>
-      </div>
-      <div style="display:flex; gap:8px;">
-        <button class="btn active" id="btn-phase-a" onclick="setAlchemyPhase(0)">Phase A: Zero-Phase Filter</button>
-        <button class="btn emerald" id="btn-phase-b" onclick="setAlchemyPhase(1)">Phase B: 12-Beat Collapse</button>
-      </div>
-    </div>
-    <div style="display:grid; grid-template-columns:0.85fr 1.15fr; gap:20px; align-items:stretch; flex:1; max-height:430px;">
-      <div class="glass" style="justify-content:space-between;">
-        <span class="eyebrow">4 LEADS @ 500 Hz (10s = 5,000 PTS/LEAD)</span>
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--hair); padding-bottom:6px;"><strong class="mono">Lead I</strong><span class="mono" style="font-size:12px; color:var(--slate);">LCx Lateral (Wrist)</span></div>
-          <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--hair); padding-bottom:6px;"><strong class="mono">Lead II</strong><span class="mono" style="font-size:12px; color:var(--emerald);">RCA Inferior</span></div>
-          <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--hair); padding-bottom:6px;"><strong class="mono" style="color:var(--crimson);">Lead V2</strong><span class="mono" style="font-size:12px; color:#FB7185;">LAD / De Winter / Wellens</span></div>
-          <div style="display:flex; justify-content:space-between;"><strong class="mono">Lead V5</strong><span class="mono" style="font-size:12px; color:var(--slate);">LCx / LAD Apical</span></div>
-        </div>
-        <div style="display:flex; flex-wrap:wrap; gap:6px;">
-          <span class="pill">J-point</span><span class="pill crimson">ST40 / ST60 / ST80</span><span class="pill">ST Slope</span><span class="pill emerald">T/R Ratio</span><span class="pill">RMSSD / SDNN</span>
-        </div>
-      </div>
-      <div class="glass" style="padding:14px; justify-content:space-between;">
-        <canvas id="s04-alchemy" class="scope" width="840" height="340"></canvas>
-        <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:11px; color:var(--slate);">
-          <span id="alchemy-caption">Phase A: Zero-phase bandpass removes wander &amp; 50/60 Hz without shifting ST segment.</span>
-          <span>500 Hz CLINICAL PRECISION</span>
-        </div>
-      </div>
-    </div>
-    <div style="font-family:var(--font-mono); font-size:10.5px; color:var(--slate);">ZERO-PHASE FILTERING PRESERVES TRUE ST MORPHOLOGY FOR MEDIAN-BEAT CALIPER EXTRACTION</div>
-  </section>
-
-  <!-- ═══ SCENE 05 — DATA INTEGRITY & 10-TEACHER COUNCIL -> 324 KB (PRISM) ═══ -->
-  <section class="scene" data-scene="4" data-tr="prism">
-    <div>
-      <span class="eyebrow" data-i18n="s05_eye">05 // DATA INTEGRITY &amp; 10-TEACHER DISTILLATION</span>
-      <h2 class="display" style="margin-top:6px;" data-i18n="s05_title">Ten 12-lead teachers compressed 4&times; to 324.41&nbsp;KB.</h2>
-    </div>
-    <!-- Zero-Leakage Strip -->
-    <div class="glass" style="flex-direction:row; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:11px 18px;">
-      <span class="pill emerald">PTB-XL: Folds 1–8 Train &middot; Fold 9 Cal &middot; Fold 10 Hidden Test (n=2,055)</span>
-      <span class="pill crimson">External Cath ACS/OMI DSA: 210 STEMI / 189 NSTEMI</span>
-      <span class="mono" style="font-size:11px; color:var(--slate);">Pretraining: CODE-15% &middot; CinC 2021 &middot; Chapman-Shaoxing &middot; SPHDB</span>
-    </div>
-    <!-- 10 Proportional Vertical Monoliths -> Student Core -->
-    <div style="display:grid; grid-template-columns:1.5fr 0.72fr; gap:20px; align-items:center; flex:1;">
-      <div class="glass" style="gap:10px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span class="eyebrow">10-TEACHER COUNCIL WEIGHTS (12-LEAD)</span>
-          <span class="pill emerald">Council AUROC 0.9806 AMI/N</span>
-        </div>
-        <div class="teacher-bars" id="teacher-bars">
-          <div class="t-col"><span class="mono" style="font-size:9.5px; color:#FB7185;">32.0%</span><div class="t-bar-wrap"><div class="t-bar" data-h="100" style="height:0%;"></div></div><span class="mono" style="font-size:9px; color:var(--slate);">ECG_FM</span></div>
-          <div class="t-col"><span class="mono" style="font-size:9.5px; color:#FB7185;">24.8%</span><div class="t-bar-wrap"><div class="t-bar" data-h="77" style="height:0%;"></div></div><span class="mono" style="font-size:9px; color:var(--slate);">Founder</span></div>
-          <div class="t-col"><span class="mono" style="font-size:9.5px;">17.1%</span><div class="t-bar-wrap"><div class="t-bar" data-h="53" style="height:0%;"></div></div><span class="mono" style="font-size:9px; color:var(--slate);">M9</span></div>
-          <div class="t-col"><span class="mono" style="font-size:9.5px;">10.3%</span><div class="t-bar-wrap"><div class="t-bar sub-bar" data-h="32" style="height:0%;"></div></div><span class="mono" style="font-size:9px; color:var(--slate);">M5</span></div>
-          <div class="t-col"><span class="mono" style="font-size:9.5px;">8.1%</span><div class="t-bar-wrap"><div class="t-bar sub-bar" data-h="25" style="height:0%;"></div></div><span class="mono" style="font-size:9px; color:var(--slate);">M7</span></div>
-          <div class="t-col"><span class="mono" style="font-size:9.5px;">3.6%</span><div class="t-bar-wrap"><div class="t-bar sub-bar" data-h="12" style="height:0%;"></div></div><span class="mono" style="font-size:9px; color:var(--slate);">M8</span></div>
-          <div class="t-col"><span class="mono" style="font-size:9.5px;">2.8%</span><div class="t-bar-wrap"><div class="t-bar sub-bar" data-h="9" style="height:0%;"></div></div><span class="mono" style="font-size:9px; color:var(--slate);">XGB</span></div>
-          <div class="t-col"><span class="mono" style="font-size:9.5px;">0.45%</span><div class="t-bar-wrap"><div class="t-bar sub-bar" data-h="4" style="height:0%;"></div></div><span class="mono" style="font-size:9px; color:var(--slate);">M3</span></div>
-          <div class="t-col"><span class="mono" style="font-size:9.5px;">0.43%</span><div class="t-bar-wrap"><div class="t-bar sub-bar" data-h="4" style="height:0%;"></div></div><span class="mono" style="font-size:9px; color:var(--slate);">M2</span></div>
-          <div class="t-col"><span class="mono" style="font-size:9.5px;">0.40%</span><div class="t-bar-wrap"><div class="t-bar sub-bar" data-h="4" style="height:0%;"></div></div><span class="mono" style="font-size:9px; color:var(--slate);">M1</span></div>
-        </div>
-        <span class="mono" style="font-size:10.5px; color:var(--slate);">ECGFounder_12L pre-trained on 10M ECGs &middot; Council MI/All 0.9417 &middot; ACS/OMI 0.8670</span>
-      </div>
-      <div class="glass emerald-edge" style="gap:12px; padding:22px;">
-        <span class="eyebrow emerald">OPTICAL DISTILLATION &rarr; EDGE STUDENT</span>
-        <div class="stat-val" style="font-size:42px;">324.41 KB</div>
-        <p><strong>ResNetSE 4-Lead INT8 Student</strong> distilled directly from 10 hospital teachers via soft probability targets.</p>
+      <div class="s02-right">
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <span class="pill emerald">4&times; INT8 Compression</span>
-          <span class="pill">&Delta;AUROC = 0.00017</span>
+          <button class="action active" id="s02-btn-watch" onclick="setS02Mode('watch')" style="background:#FFFFFF; color:#D92D20; border-color:#FFFFFF;">Standard Smartwatch (1-Lead)</button>
+          <button class="action" id="s02-btn-ischa" onclick="setS02Mode('ischa')" style="background:rgba(255,255,255,0.16); color:#FFFFFF; border-color:rgba(255,255,255,0.4);">Ischa 4-Lead Geometry</button>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <canvas id="s02-wave" width="760" height="220" style="width:100%; height:220px; border-radius:18px; background:rgba(17,19,24,0.16);"></canvas>
+          <h3 id="s02-head" style="font-size:28px; font-weight:800; letter-spacing:-0.03em;">Blind to Anterior V2 &amp; Inferior II.</h3>
+          <p id="s02-desc" style="font-size:19px; line-height:1.5; color:rgba(255,255,255,0.88);">
+            Consumer watches record Lead I for AFib screening — leaving life-threatening proximal LAD and inferior RCA occlusions invisible.
+          </p>
+        </div>
+        <span class="mono" style="font-size:12px; color:rgba(255,255,255,0.72);">500 Hz MULTI-LEAD GEOMETRY &middot; I, II, V2, V5</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 03 — CARDIOGUARD BAND HARDWARE & REAL C3 POC ═══ -->
+  <section class="slide" data-slide="2" data-tr="shift" style="background:linear-gradient(180deg, #FFFFFF 0%, #F6F4EF 100%);">
+    <div style="text-align:center;">
+      <span class="tag" data-i18n="s03_tag">03 // HARDWARE ARCHITECTURE</span>
+      <h2 class="h-lg" style="margin-top:6px;" data-i18n="s03_title">Five offline sensors. <span class="serif-i" style="color:var(--vermilion);">Zero cloud.</span></h2>
+    </div>
+    <div class="s03-stage">
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="hw-pill active" onclick="pickHw(this)">
+          <span class="hw-num">01</span>
+          <div><strong style="font-size:18px;">ESP32-S3</strong><p style="font-size:15px; color:var(--slate);">Runs all quantized INT8 models locally offline.</p></div>
+        </div>
+        <div class="hw-pill" onclick="pickHw(this)">
+          <span class="hw-num">02</span>
+          <div><strong style="font-size:18px;">MAX30001</strong><p style="font-size:15px; color:var(--slate);">500 Hz clinical-grade ECG + lead-off detection.</p></div>
+        </div>
+        <div class="hw-pill" onclick="pickHw(this)">
+          <span class="hw-num">03</span>
+          <div><strong style="font-size:18px;">MAX30102</strong><p style="font-size:15px; color:var(--slate);">Optical PPG for Pulse Arrival Time (PAT).</p></div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; justify-content:center;">
+        <img src="./presentation-assets/band-hero.png" alt="CardioGuard Band 3D Studio Render" style="width:100%; max-height:400px; object-fit:contain; mix-blend-mode:multiply;" />
+      </div>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="hw-pill" onclick="pickHw(this)">
+          <span class="hw-num">04</span>
+          <div><strong style="font-size:18px;">MPU6050</strong><p style="font-size:15px; color:var(--slate);">IMU motion gate rejecting walking &amp; tremor.</p></div>
+        </div>
+        <div class="hw-pill" onclick="pickHw(this)">
+          <span class="hw-num">05</span>
+          <div><strong style="font-size:18px;">316L Electrodes</strong><p style="font-size:15px; color:var(--slate);">Gel-free dry medical steel for wrist + chest touch.</p></div>
         </div>
       </div>
     </div>
-    <div style="font-family:var(--font-mono); font-size:10.5px; color:var(--slate);">STRICT PATIENT-LEVEL SPLIT &middot; ZERO OVERLAP BETWEEN TRAIN, CALIBRATION, AND HELD-OUT TEST</div>
-  </section>
-
-  <!-- ═══ SCENE 06 — ADAPTIVE 2-TIER SCREENING + 12-FEATURE FUSION (SHUTTER WIPE) ═══ -->
-  <section class="scene" data-scene="5" data-tr="shutter">
-    <div>
-      <span class="eyebrow" data-i18n="s06_eye">06 // ADAPTIVE 2-TIER SCREENING + MULTIMODAL FUSION</span>
-      <h2 class="display" style="margin-top:6px;" data-i18n="s06_title">Wrist triage &rarr; 4-lead chest &rarr; +1.46&nbsp;KB clinical fusion.</h2>
-    </div>
-    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; flex:1; align-items:stretch; max-height:360px;">
-      <div class="glass" style="justify-content:space-between;">
-        <div><span class="eyebrow">TIER 1 &middot; WRIST (LEAD I)</span><h3 style="margin-top:4px;">323.19 KB INT8</h3></div>
-        <div class="stat-val" style="font-size:36px;">0.9144</div>
-        <p>AMI/N AUROC. Auto-resolves clear <code>&lt;0.25</code> or <code>&gt;0.85</code>; escalates ambiguous <strong>45.2%</strong> to chest.</p>
-        <span class="pill">2-Tier Adaptive AUROC 0.8955</span>
-      </div>
-      <div class="glass emerald-edge" style="justify-content:space-between;">
-        <div><span class="eyebrow emerald">TIER 2 &middot; CHEST (I, II, V2, V5)</span><h3 style="margin-top:4px;">324.41 KB INT8</h3></div>
-        <div class="stat-val emerald" style="font-size:36px;">0.9786</div>
-        <p>AMI/N <strong>0.9786</strong> &middot; MI/ALL <strong>0.9373</strong> &middot; Cardiac-Only <strong>0.8859</strong> &middot; External ACS/OMI <strong>0.8587</strong>.</p>
-        <span class="pill emerald">500 Hz 4-Lead Backbone</span>
-      </div>
-      <div class="glass crimson-edge" style="justify-content:space-between;">
-        <div><span class="eyebrow crimson">MULTIMODAL FUSION (+1.46 KB)</span><h3 style="margin-top:4px;">12 Clinical Features</h3></div>
-        <p style="font-size:11.5px; font-family:var(--font-mono); color:var(--ink);">ecg_logit &middot; age/sex &middot; hr_bpm &middot; rmssd/sdnn &middot; max_abs_st40/60/80 &middot; max_pos_st60 &middot; min_t_r_ratio &middot; max_abs_st_slope</p>
-        <div style="display:flex; flex-direction:column; gap:6px; border-top:1px solid var(--hair); padding-top:8px;">
-          <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:12px;"><span>STEMI (200/210)</span><strong style="color:var(--crimson);">94.29% &rarr; 95.24% (+0.95)</strong></div>
-          <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:12px;"><span>NSTEMI (139/189)</span><strong style="color:var(--amber);">72.49% &rarr; 73.54% (+1.05)</strong></div>
-        </div>
+    <div style="display:flex; justify-content:center;">
+      <div class="chip green" style="padding:12px 24px; font-size:15px;">
+        <strong>Working PoC Built:</strong> <span class="mono" style="font-size:13px;">firmware/esp32_c3_ppg_poc</span> &middot; ESP32-C3 + MAX30102 (4 wires) &middot; live HR + RMSSD + <span class="mono" style="font-size:13px;">ir &lt; 50,000</span> + <span class="mono" style="font-size:13px;">stage1_trigger</span>
       </div>
     </div>
-    <div style="font-family:var(--font-mono); font-size:10.5px; color:var(--slate);">CATHETERIZATION-CONFIRMED ACS/OMI DSA &middot; NSTEMI RESPECTS BIOLOGICAL TROPONIN CEILING</div>
   </section>
 
-  <!-- ═══ SCENE 07 — LIVE INTERACTIVE LAB 1: PERSONAL BASELINE + CONFORMAL ═══ -->
-  <section class="scene" data-scene="6" data-tr="glide">
-    <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:16px;">
+  <!-- ═══ SLIDE 04 — SIGNAL ALCHEMY ON REAL ECG PAPER ═══ -->
+  <section class="slide ecg-paper" data-slide="3" data-tr="wipe-up">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap;">
       <div>
-        <span class="eyebrow emerald" data-i18n="s07_eye">07 // LIVE INTERACTIVE LAB 1 &middot; PERSONAL BASELINE + CONFORMAL</span>
-        <h2 class="display" style="margin-top:6px;" data-i18n="s07_title">Compare your heart to itself. Know when to abstain.</h2>
+        <span class="tag red" data-i18n="s04_tag">04 // SIGNAL ALCHEMY &middot; 500 Hz CLINICAL PAPER</span>
+        <h2 class="h-lg" style="margin-top:4px;" data-i18n="s04_title">12 noisy beats &rarr; <span class="serif-i" style="color:var(--vermilion);">1 surgical Median Beat.</span></h2>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="action red active" id="s04-step1" onclick="setS04Step(0)">1. Zero-Phase Filter</button>
+        <button class="action" id="s04-step2" onclick="setS04Step(1)">2. Collapse 12 Beats &rarr; 1</button>
+      </div>
+    </div>
+    <div style="flex:1; display:flex; align-items:center;">
+      <canvas id="s04-canvas" width="1520" height="390" style="width:100%; height:390px; border-radius:20px; border:1px solid rgba(217,45,32,0.22); background:rgba(255,253,249,0.72);"></canvas>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+      <p id="s04-caption" style="font-size:18px; font-weight:600; color:var(--ink);">Zero-phase scanline erases drift &amp; powerline noise without distorting the ST segment.</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <span class="chip">J-point</span><span class="chip red">ST40 / ST60 / ST80</span><span class="chip">ST Slope</span><span class="chip green">T/R Ratio</span><span class="chip">RMSSD / SDNN</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 05 — 10-TEACHER COUNCIL -> 324 KB STUDENT ═══ -->
+  <section class="slide" data-slide="4" data-tr="shift">
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <span class="chip green">PTB-XL: Folds 1–8 Train &middot; Fold 9 Cal &middot; Fold 10 Hidden (n=2,055)</span>
+        <span class="chip red">External Cath ACS/OMI DSA: 210 STEMI / 189 NSTEMI</span>
+        <span class="chip">CODE-15% &middot; CinC 2021 &middot; Chapman &middot; SPHDB</span>
+      </div>
+      <h2 class="h-lg" data-i18n="s05_title">Ten 12-lead teachers distilled to <span class="serif-i" style="color:var(--vermilion);">324 KB.</span></h2>
+    </div>
+    <div style="display:grid; grid-template-columns:1.35fr 0.65fr; gap:36px; align-items:center; flex:1;">
+      <div style="display:flex; flex-direction:column; gap:12px;" id="s05-bars">
+        <div style="display:grid; grid-template-columns:220px 1fr 72px; gap:14px; align-items:center;"><strong>ECG_FM_12L</strong><div style="height:14px; background:var(--sand); border-radius:99px; overflow:hidden;"><div class="w-fill" data-w="100" style="width:0%; height:100%; background:var(--vermilion); border-radius:99px; transition:width 850ms var(--ease);"></div></div><span class="mono" style="font-weight:700;">32.03%</span></div>
+        <div style="display:grid; grid-template-columns:220px 1fr 72px; gap:14px; align-items:center;"><strong>ECGFounder_12L <span style="color:var(--slate); font-weight:500;">(10M)</span></strong><div style="height:14px; background:var(--sand); border-radius:99px; overflow:hidden;"><div class="w-fill" data-w="77.4" style="width:0%; height:100%; background:var(--vermilion); border-radius:99px; transition:width 850ms var(--ease);"></div></div><span class="mono" style="font-weight:700;">24.79%</span></div>
+        <div style="display:grid; grid-template-columns:220px 1fr 72px; gap:14px; align-items:center;"><strong>M9</strong><div style="height:14px; background:var(--sand); border-radius:99px; overflow:hidden;"><div class="w-fill" data-w="53.3" style="width:0%; height:100%; background:var(--ink); border-radius:99px; transition:width 850ms var(--ease);"></div></div><span class="mono">17.07%</span></div>
+        <div style="display:grid; grid-template-columns:220px 1fr 72px; gap:14px; align-items:center;"><strong>M5</strong><div style="height:14px; background:var(--sand); border-radius:99px; overflow:hidden;"><div class="w-fill" data-w="32.2" style="width:0%; height:100%; background:var(--ink); border-radius:99px; transition:width 850ms var(--ease);"></div></div><span class="mono">10.31%</span></div>
+        <div style="display:grid; grid-template-columns:220px 1fr 72px; gap:14px; align-items:center;"><strong>M7</strong><div style="height:14px; background:var(--sand); border-radius:99px; overflow:hidden;"><div class="w-fill" data-w="25.2" style="width:0%; height:100%; background:var(--slate); border-radius:99px; transition:width 850ms var(--ease);"></div></div><span class="mono">8.08%</span></div>
+        <div style="display:grid; grid-template-columns:220px 1fr 72px; gap:14px; align-items:center;"><strong>M8 &middot; Clinical_XGB</strong><div style="height:14px; background:var(--sand); border-radius:99px; overflow:hidden;"><div class="w-fill" data-w="20.1" style="width:0%; height:100%; background:var(--slate); border-radius:99px; transition:width 850ms var(--ease);"></div></div><span class="mono">6.44%</span></div>
+        <div style="display:grid; grid-template-columns:220px 1fr 72px; gap:14px; align-items:center;"><strong>M3 / M2 / M1</strong><div style="height:14px; background:var(--sand); border-radius:99px; overflow:hidden;"><div class="w-fill" data-w="5" style="width:0%; height:100%; background:var(--slate); border-radius:99px; transition:width 850ms var(--ease);"></div></div><span class="mono">1.28%</span></div>
+      </div>
+      <div class="surface" style="display:flex; flex-direction:column; gap:14px; text-align:center; padding:34px 28px;">
+        <span class="tag green">COUNCIL 0.9806 &rarr; EDGE STUDENT</span>
+        <div class="stat-lg" style="font-size:58px;">324.41 KB</div>
+        <p style="font-size:18px; color:var(--slate);">4&times; Smaller INT8 Student</p>
+        <div class="chip green" style="justify-content:center; font-family:var(--font-mono);">&Delta;AUROC = 0.00017</div>
+      </div>
+    </div>
+    <div style="font-size:14px; color:var(--slate);">Zero patient leakage across all splits &middot; Soft-target distillation preserves 12-lead clinical boundaries on 4 leads.</div>
+  </section>
+
+  <!-- ═══ SLIDE 06 — ADAPTIVE 2-TIER + 12-FEATURE FUSION ═══ -->
+  <section class="slide" data-slide="5" data-tr="curtain">
+    <span class="tag red" data-i18n="s06_tag">06 // ADAPTIVE 2-TIER + 12-FEATURE MULTIMODAL FUSION</span>
+    <div style="display:grid; grid-template-columns:1fr 1.08fr; gap:44px; align-items:center; flex:1;">
+      <div style="display:flex; flex-direction:column; gap:28px;">
+        <div>
+          <div class="stat-mega" style="color:var(--vermilion);">95.24%</div>
+          <p style="font-size:20px; font-weight:700; margin-top:6px;">Cath-Confirmed STEMI <span style="color:var(--slate); font-weight:500;">(200/210 &middot; up from 94.29%)</span></p>
+        </div>
+        <div style="border-top:1px solid var(--hair-strong); padding-top:22px;">
+          <div class="stat-lg" style="font-size:64px;">73.54%</div>
+          <p style="font-size:19px; color:var(--slate); margin-top:4px;">Cath-Confirmed NSTEMI (139/189 &middot; up from 72.49%, respecting Troponin ceiling)</p>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="surface" style="padding:20px 24px;">
+          <span class="tag">TIER 1 &middot; STAGE1-WRIST (LEAD I)</span>
+          <p style="font-size:19px; margin-top:4px;"><strong>323.19 KB INT8</strong> &middot; AUROC <strong>0.9144</strong> &middot; Escalates ambiguous <strong>45.2%</strong> to chest.</p>
+        </div>
+        <div class="surface" style="padding:20px 24px; border-color:rgba(4,120,87,0.28);">
+          <span class="tag green">TIER 2 &middot; STAGE2-4L (CHEST I, II, V2, V5)</span>
+          <p style="font-size:19px; margin-top:4px;"><strong>324.41 KB INT8</strong> &middot; AUROC <strong>0.9786</strong> &middot; Adaptive 2-Tier <strong>0.8955</strong>.</p>
+        </div>
+        <div class="surface" style="padding:20px 24px; background:var(--sand);">
+          <span class="tag red">+1.46 KB &middot; 12 MULTIMODAL FEATURES</span>
+          <p class="mono" style="font-size:13px; color:var(--ink); margin-top:6px; line-height:1.7;">
+            ecg_logit &middot; age/sex &middot; hr_bpm &middot; rmssd/sdnn &middot; max_abs_st40/60/80 &middot; max_pos_st60 &middot; min_t_r_ratio &middot; max_abs_st_slope
+          </p>
+        </div>
+      </div>
+    </div>
+    <div style="font-size:14px; color:var(--slate);">Independent External Catheterization Benchmark (ACS/OMI DSA)</div>
+  </section>
+
+  <!-- ═══ SLIDE 07 — SHOWSTOPPER: DRAGGABLE BEFORE / AFTER CURTAIN ═══ -->
+  <section class="slide" data-slide="6" data-tr="zoom">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap;">
+      <div>
+        <span class="tag green" data-i18n="s07_tag">07 // SHOWSTOPPER &middot; DRAG THE CURTAIN LIVE</span>
+        <h2 class="h-lg" style="margin-top:4px;" data-i18n="s07_title">Compare your heart <span class="serif-i" style="color:var(--vermilion);">to itself.</span></h2>
       </div>
       <div style="display:flex; gap:8px;">
-        <button class="btn" id="lab1-raw" onclick="setLab1Mode('raw')">Raw Stage2-4L</button>
-        <button class="btn emerald active" id="lab1-full" onclick="setLab1Mode('full')">Ischa v4 Full (128-d + &alpha;=0.02)</button>
+        <button class="action" onclick="setCurtain(82)">Show Raw</button>
+        <button class="action" onclick="setCurtain(50)">50 / 50 Split</button>
+        <button class="action green active" onclick="setCurtain(16)">Show Ischa v4 Full</button>
       </div>
     </div>
-    <div style="display:grid; grid-template-columns:1.18fr 0.82fr; gap:20px; align-items:stretch; flex:1; max-height:420px; margin:auto 0;">
-      <!-- Before / After Morphing FPR Collapse -->
-      <div class="glass" style="justify-content:space-between; gap:12px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span class="eyebrow">FALSE POSITIVE RATE COLLAPSE (FOLD 10)</span>
-          <span class="pill emerald" id="lab1-delta-pill">-93.8% FALSE ALARMS</span>
+    <!-- Draggable Curtain -->
+    <div class="ba-stage" id="ba-stage">
+      <!-- Right / Underneath: Ischa v4 Full -->
+      <div class="ba-layer ba-after">
+        <div style="display:flex; justify-content:flex-end; align-items:center; gap:12px;">
+          <span class="chip green">ISCHA v4 FULL &middot; 128-d BASELINE + CONFORMAL &alpha;=0.02 (T=1.373191)</span>
         </div>
-        <div style="display:flex; flex-direction:column; gap:14px;">
-          <div>
-            <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:12px; margin-bottom:5px;">
-              <span>AMI vs Norm FPR <span style="color:var(--slate);">(Sens 96.99% &middot; Acc 98.92% &middot; Retake 5.61%)</span></span>
-              <strong id="fpr-amin-txt" style="color:var(--emerald);">0.32%</strong>
-            </div>
-            <div class="fpr-track"><div class="fpr-fill" id="fpr-amin-bar" style="width:1.2%; background:#10B981;"></div></div>
-          </div>
-          <div>
-            <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:12px; margin-bottom:5px;">
-              <span>MI vs All FPR <span style="color:var(--slate);">(Sens 96.99% &middot; Acc 98.53% &middot; Retake 7.40%)</span></span>
-              <strong id="fpr-miall-txt" style="color:var(--emerald);">1.11%</strong>
-            </div>
-            <div class="fpr-track"><div class="fpr-fill" id="fpr-miall-bar" style="width:3.5%; background:#10B981;"></div></div>
-          </div>
-          <div>
-            <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:12px; margin-bottom:5px;">
-              <span>Cardiac-Only FPR <span style="color:var(--slate);">(Sens 96.99% &middot; Acc 97.54% &middot; Retake 11.09%)</span></span>
-              <strong id="fpr-card-txt" style="color:var(--emerald);">2.15%</strong>
-            </div>
-            <div class="fpr-track"><div class="fpr-fill" id="fpr-card-bar" style="width:6.5%; background:#10B981;"></div></div>
-          </div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:24px; text-align:right;">
+          <div><div class="stat-lg" style="color:var(--emerald); font-size:66px;">0.32%</div><p style="font-size:17px; font-weight:700;">AMI / Norm FPR <span style="color:var(--emerald);">(-93.8%)</span></p><p style="font-size:14px; color:var(--slate);">Sens 96.99% &middot; Acc 98.92% &middot; Retake 5.61%</p></div>
+          <div><div class="stat-lg" style="color:var(--emerald); font-size:66px;">1.11%</div><p style="font-size:17px; font-weight:700;">MI / All FPR <span style="color:var(--emerald);">(-93.8%)</span></p><p style="font-size:14px; color:var(--slate);">Acc 98.53% &middot; Retake 7.40%</p></div>
+          <div><div class="stat-lg" style="color:var(--emerald); font-size:66px;">2.15%</div><p style="font-size:17px; font-weight:700;">Cardiac-Only FPR <span style="color:var(--emerald);">(-93.6%)</span></p><p style="font-size:14px; color:var(--slate);">Acc 97.54% &middot; Retake 11.09%</p></div>
         </div>
-        <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:11px; color:var(--slate); border-top:1px solid var(--hair); padding-top:8px;">
-          <span>512-byte 128-d Baseline + 32.1 KB Delta Head (T=1.373191)</span>
-          <span>STTC 1.72% &middot; CD 2.18% &middot; HYP 4.32%</span>
-        </div>
+        <div style="text-align:right; font-family:var(--font-mono); font-size:13px; color:var(--slate);">Chronic Confounders FPR: STTC 1.72% &middot; CD 2.18% &middot; HYP 4.32%</div>
       </div>
-
-      <!-- Interactive Conformal Traffic-Light Scrub Bar -->
-      <div class="glass" style="justify-content:space-between; gap:12px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span class="eyebrow amber">CONFORMAL TRAFFIC LIGHT (&alpha;=0.02)</span>
-          <span class="mono" style="font-size:14px; font-weight:700;" id="conf-pct">48.0%</span>
+      <!-- Left / Clipped: Raw Stage2-4L -->
+      <div class="ba-layer ba-before" id="ba-before">
+        <div><span class="chip red">RAW STAGE2-4L (WITHOUT PERSONAL BASELINE)</span></div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:24px;">
+          <div><div class="stat-lg" style="color:var(--vermilion); font-size:66px;">5.13%</div><p style="font-size:17px; font-weight:700;">AMI / Norm FPR</p></div>
+          <div><div class="stat-lg" style="color:var(--vermilion); font-size:66px;">17.77%</div><p style="font-size:17px; font-weight:700;">MI / All FPR</p></div>
+          <div><div class="stat-lg" style="color:var(--vermilion); font-size:66px;">33.52%</div><p style="font-size:17px; font-weight:700;">Cardiac-Only FPR</p></div>
         </div>
-        <div class="glass amber-edge" id="conf-zone-box" style="padding:14px; gap:4px;">
-          <span class="eyebrow amber" id="conf-zone-code">RETAKE_10S</span>
-          <h3 id="conf-zone-title">Amber Zone (23.65% &ndash; 73.98%)</h3>
-          <p id="conf-zone-desc">Statistical humility: model refuses to guess in the gray zone and requests a calm 10-second retake.</p>
-        </div>
-        <div style="display:flex; flex-direction:column; gap:6px;">
-          <input type="range" class="clinical-range" id="conf-scrub" min="0" max="100" value="48" oninput="updateConfScrub(this.value)" />
-          <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10px;">
-            <span style="color:var(--emerald);">&le;23.65% NO_CLEAR_AMI</span>
-            <span style="color:var(--amber);">RETAKE_10S</span>
-            <span style="color:var(--crimson);">&ge;73.98% 2-OF-3</span>
-          </div>
-        </div>
+        <div style="font-family:var(--font-mono); font-size:13px; color:var(--vermilion);">High chronic-disease false alarms without 128-d baseline delta</div>
       </div>
+      <div class="ba-handle" id="ba-handle"><div class="ba-knob">&harr;</div></div>
     </div>
-    <div style="font-family:var(--font-mono); font-size:10.5px; color:var(--slate);">DRAG PROBABILITY CURSOR OR TOGGLE RAW VS FULL ABOVE &middot; GREEN NEVER SAYS "HEALTHY"</div>
-  </section>
-
-  <!-- ═══ SCENE 08 — MULTI-TASK INTELLIGENCE FROM ONE 128-D SPINE (PRISM FAN-OUT) ═══ -->
-  <section class="scene" data-scene="7" data-tr="prism">
-    <div>
-      <span class="eyebrow" data-i18n="s08_eye">08 // MULTI-TASK INTELLIGENCE FROM ONE 128-D SPINE</span>
-      <h2 class="display" style="margin-top:6px;" data-i18n="s08_title">Four clinical modules. Zero redundant neural networks.</h2>
-    </div>
-    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:14px; flex:1; align-items:stretch; max-height:410px;">
-      <!-- Card 1: Culprit Artery -->
-      <div class="glass crimson-edge" style="justify-content:space-between;">
-        <div><span class="eyebrow crimson">CULPRIT ARTERY &middot; 9.5 KB</span><h3 style="margin-top:4px;">Territory Localization</h3></div>
-        <div style="display:flex; flex-direction:column; gap:6px; font-family:var(--font-mono); font-size:12px;">
-          <div style="display:flex; justify-content:space-between;"><span>LAD (V2)</span><strong style="color:var(--crimson);">0.8179</strong></div>
-          <div style="display:flex; justify-content:space-between;"><span>RCA (II)</span><strong>0.8003</strong></div>
-          <div style="display:flex; justify-content:space-between;"><span>LCx (I/V5)</span><span>0.7414</span></div>
-        </div>
-        <p style="font-size:11.5px; border-top:1px solid var(--hair); padding-top:8px;"><strong>Silent VF/VT (0.7166, Spec 44.7%):</strong> ER report note only to prevent alarm fatigue.</p>
-      </div>
-      <!-- Card 2: Arrhythmia Co-Screen -->
-      <div class="glass emerald-edge" style="justify-content:space-between;">
-        <div><span class="eyebrow emerald">ARRHYTHMIA &middot; 9.52 KB</span><h3 style="margin-top:4px;">Macro AUROC 0.9230</h3></div>
-        <div style="display:flex; flex-direction:column; gap:6px; font-family:var(--font-mono); font-size:12px;">
-          <div style="display:flex; justify-content:space-between;"><span>AFIB / AFLT</span><strong style="color:var(--emerald);">0.9274 (92.7%)</strong></div>
-          <div style="display:flex; justify-content:space-between;"><span>TACHY</span><strong>0.9689</strong></div>
-          <div style="display:flex; justify-content:space-between;"><span>BRADY</span><strong>0.9263</strong></div>
-          <div style="display:flex; justify-content:space-between;"><span>CONDUCTION</span><span>0.8692</span></div>
-        </div>
-        <span class="pill emerald">Fixed conf=0.0 Fold 10</span>
-      </div>
-      <!-- Card 3: Virtual 12-Lead -->
-      <div class="glass" style="justify-content:space-between;">
-        <div><span class="eyebrow">VIRTUAL 12-LEAD (COMPANION)</span><h3 style="margin-top:4px;">Mean r = 0.9475</h3></div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-family:var(--font-mono); font-size:12px;">
-          <div style="padding:6px; border:1px solid var(--hair); border-radius:6px;">V6 <strong>0.966</strong></div>
-          <div style="padding:6px; border:1px solid var(--hair); border-radius:6px;">V4 <strong>0.952</strong></div>
-          <div style="padding:6px; border:1px solid var(--hair); border-radius:6px;">V1 <strong>0.937</strong></div>
-          <div style="padding:6px; border:1px solid var(--hair); border-radius:6px;">V3 <strong>0.934</strong></div>
-        </div>
-        <div class="pill crimson" style="font-size:9px; justify-content:center;">VIRTUAL_NOT_FOR_INTERVENTION</div>
-      </div>
-      <!-- Card 4: Bilingual Explainer -->
-      <div class="glass amber-edge" style="justify-content:space-between;">
-        <div><span class="eyebrow amber">CLINICAL_EXPLAINER.PY</span><h3 style="margin-top:4px;">Bilingual EN / AR</h3></div>
-        <p style="font-size:12px; color:var(--ink);">"ST elevation +0.24 mV in V2 consistent with anterior (LAD) injury pattern."</p>
-        <p dir="rtl" style="font-family:var(--font-ar); font-size:12px; color:var(--slate); border-top:1px solid var(--hair); padding-top:8px;">"ارتفاع قطعة ST في القطب V2 يتماشى مع اشتباه إصابة الشريان الأمامي LAD."</p>
-        <span class="pill">500 Hz Median Beat</span>
-      </div>
-    </div>
-    <div style="font-family:var(--font-mono); font-size:10.5px; color:var(--slate);">ALL HEADS SHARE ONE 128-FLOAT EMBEDDING &middot; TOTAL CO-SCREEN OVERHEAD &lt; 20 KB INT8</div>
-  </section>
-
-  <!-- ═══ SCENE 09 — HIDDEN KILLERS (OMI EQUIVALENTS) & DYNAMIC TRIAGE (EXPAND) ═══ -->
-  <section class="scene" data-scene="8" data-tr="expand">
-    <div>
-      <span class="eyebrow crimson" data-i18n="s09_eye">09 // HIDDEN KILLERS (OMI EQUIVALENTS) &amp; DYNAMIC TRIAGE</span>
-      <h2 class="display" style="margin-top:6px;" data-i18n="s09_title">Catching high-risk occlusions classic STEMI rules miss.</h2>
-    </div>
-    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px; flex:1; max-height:310px;">
-      <div class="glass crimson-edge" style="justify-content:space-between;">
-        <div><span class="eyebrow crimson">01 &middot; LBBB OVERRIDE</span><h3>Smith-Modified Sgarbossa</h3></div>
-        <svg viewBox="0 0 280 90" style="width:100%;height:86px;background:rgba(5,6,8,0.65);border-radius:8px;border:1px solid var(--hair);">
-          <path d="M10,55 L58,55 L68,26 L84,78 L98,38 C118,32 136,40 156,52 L270,55" fill="none" stroke="#E11D48" stroke-width="2.4"/>
-          <text x="12" y="18" font-family="JetBrains Mono" font-size="9.5" fill="#FB7185">ST_J / |S| &ge; 0.25</text>
-        </svg>
-        <p>Detects hidden acute MI inside Left Bundle Branch Block (<code>QRS &ge; 120 ms</code>).</p>
-      </div>
-      <div class="glass amber-edge" style="justify-content:space-between;">
-        <div><span class="eyebrow amber">02 &middot; PROXIMAL LAD</span><h3>De Winter Pattern</h3></div>
-        <svg viewBox="0 0 280 90" style="width:100%;height:86px;background:rgba(5,6,8,0.65);border-radius:8px;border:1px solid var(--hair);">
-          <path d="M10,55 L64,55 L74,22 L84,72 C98,66 116,12 138,16 C156,20 166,55 186,55 L270,55" fill="none" stroke="#F59E0B" stroke-width="2.4"/>
-          <text x="12" y="18" font-family="JetBrains Mono" font-size="9.5" fill="#FBBF24">UPSLOPING ST + HYPERACUTE T</text>
-        </svg>
-        <p>Upsloping ST depression + tall symmetric T-wave in V2 &rarr; STEMI-equivalent LAD.</p>
-      </div>
-      <div class="glass" style="justify-content:space-between;">
-        <div><span class="eyebrow">03 &middot; STRESS-TEST CONTRAINDICATION</span><h3>Wellens' Syndrome</h3></div>
-        <svg viewBox="0 0 280 90" style="width:100%;height:86px;background:rgba(5,6,8,0.65);border-radius:8px;border:1px solid var(--hair);">
-          <path d="M10,45 L64,45 L74,16 L84,56 L108,46 C126,84 148,84 166,46 L270,45" fill="none" stroke="#F4F4F5" stroke-width="2.4"/>
-          <text x="12" y="18" font-family="JetBrains Mono" font-size="9.5" fill="#8E95A2">DEEP INVERTED T IN V2</text>
-        </svg>
-        <p>Critical proximal LAD stenosis warning &mdash; flags high risk during exercise testing.</p>
-      </div>
-    </div>
-    <!-- Bottom Dynamic Triage Velocity Ribbon -->
-    <div class="glass" style="flex-direction:row; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <span class="eyebrow">dST/dt VELOCITY:</span>
-        <span class="pill">INSUFFICIENT</span>
-        <span class="pill emerald">STABLE</span>
-        <span class="pill amber">EVOLVING &ge;0.015 mV/min</span>
-        <span class="pill crimson">ACUTE_SURGE &ge;0.050 mV/min</span>
-      </div>
-      <div style="display:flex; gap:8px;">
-        <span class="pill">Grade 0&ndash;3</span>
-        <span class="pill">Posterior MI Flag</span>
-        <span class="pill">Pericarditis Flag</span>
-      </div>
+    <!-- Bottom Interactive Conformal Traffic-Light Scrubber -->
+    <div class="surface" style="padding:14px 24px; display:flex; align-items:center; gap:20px;">
+      <span class="mono" style="font-size:15px; font-weight:700; white-space:nowrap;" id="s07-prob">48.0%</span>
+      <input type="range" class="light-slider" min="0" max="100" value="48" oninput="updateS07Traffic(this.value)" />
+      <span class="chip amber" id="s07-status" style="min-width:290px; justify-content:center;">RETAKE_10S (23.65% &ndash; 73.98%)</span>
     </div>
   </section>
 
-  <!-- ═══ SCENE 10 — LIVE INTERACTIVE LAB 2: 4-GATE ENGINE & NOISE STRESS TEST (SHUTTER) ═══ -->
-  <section class="scene" data-scene="9" data-tr="shutter">
+  <!-- ═══ SLIDE 08 — ONE 128-D SPINE, FOUR CLINICAL SUPERPOWERS ═══ -->
+  <section class="slide" data-slide="7" data-tr="shift">
     <div>
-      <span class="eyebrow amber" data-i18n="s10_eye">10 // LIVE INTERACTIVE LAB 2 &middot; 4-GATE ENGINE &amp; DRY-ELECTRODE STRESS TEST</span>
-      <h2 class="display" style="margin-top:6px;" data-i18n="s10_title">Drag noise to 0&nbsp;dB: watch the SQI gate lock at 100.00%.</h2>
+      <span class="tag" data-i18n="s08_tag">08 // ONE 128-D SPINE &middot; FOUR CLINICAL SUPERPOWERS</span>
+      <h2 class="h-lg" style="margin-top:4px;" data-i18n="s08_title">Shared embedding. <span class="serif-i" style="color:var(--vermilion);">Zero redundant networks.</span></h2>
     </div>
-    <!-- 4 Sequential Illuminated Gates -->
-    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px;">
-      <div class="glass" style="padding:11px 14px;"><span class="eyebrow">GATE 1 &middot; IMU REST</span><p class="mono" style="font-size:11px;">std_g &le; 0.04 &middot; peak_delta &le; 0.15</p></div>
-      <div class="glass emerald-edge" id="gate2-card" style="padding:11px 14px;"><span class="eyebrow emerald" id="gate2-lbl">GATE 2 &middot; TIGHTENED SQI</span><p class="mono" style="font-size:11px;" id="gate2-txt">PASS &middot; SNR &ge; 6.0 dB</p></div>
-      <div class="glass" style="padding:11px 14px;"><span class="eyebrow">GATE 3 &middot; BASELINE &Delta;</span><p class="mono" style="font-size:11px;">128-d fingerprint + Conformal</p></div>
-      <div class="glass crimson-edge" style="padding:11px 14px;"><span class="eyebrow crimson">GATE 4 &middot; TEMPORAL</span><p class="mono" style="font-size:11px;">2-of-3 Voting + 0.92 Override</p></div>
+    <div style="display:grid; grid-template-columns:1.08fr 0.92fr; gap:24px; flex:1; align-items:stretch; max-height:470px;">
+      <!-- Large Hero Module Left: Culprit Artery -->
+      <div class="surface" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <span class="tag red">CULPRIT ARTERY &middot; 9.5 KB INT8</span>
+          <h3 style="font-size:28px; font-weight:800; margin-top:6px;">Coronary Territory Localization</h3>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; padding:12px 16px; border-radius:14px; background:var(--blush);">
+            <strong style="font-size:20px; color:var(--vermilion);">LAD &middot; Anterior (V2)</strong><span class="stat-lg" style="font-size:32px; color:var(--vermilion);">0.8179</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:baseline; padding:12px 16px; border-radius:14px; background:var(--porcelain);">
+            <strong style="font-size:20px;">RCA &middot; Inferior (II)</strong><span class="stat-lg" style="font-size:32px;">0.8003</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:baseline; padding:12px 16px; border-radius:14px; background:var(--porcelain);">
+            <strong style="font-size:20px;">LCx &middot; Lateral (I/V5)</strong><span class="stat-lg" style="font-size:32px; color:var(--slate);">0.7414</span>
+          </div>
+        </div>
+        <p style="font-size:15px; color:var(--slate);"><strong>Silent VF/VT (0.7166, Spec 44.7%):</strong> Logged silently in ER report only to prevent alarm fatigue.</p>
+      </div>
+      <!-- 3 Stacked Crisp Light Modules Right -->
+      <div style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+        <div class="surface" style="padding:18px 22px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;"><span class="tag green">ARRHYTHMIA CO-SCREEN &middot; 9.52 KB</span><strong class="mono" style="color:var(--emerald);">Macro 0.9230</strong></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; font-size:15px;">
+            <div><strong>AFIB/AFLT:</strong> <span class="mono" style="color:var(--emerald);">0.9274 (92.7%)</span></div>
+            <div><strong>TACHY:</strong> <span class="mono">0.9689</span></div>
+            <div><strong>BRADY:</strong> <span class="mono">0.9263</span></div>
+            <div><strong>CONDUCTION:</strong> <span class="mono">0.8692</span></div>
+          </div>
+        </div>
+        <div class="surface" style="padding:18px 22px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;"><span class="tag amber">VIRTUAL 12-LEAD &middot; MEAN r = 0.9475</span><span class="chip amber" style="font-size:11px; padding:4px 10px;">VIRTUAL_NOT_FOR_INTERVENTION</span></div>
+          <p class="mono" style="font-size:14px; margin-top:8px; color:var(--ink);">V6 0.966 &middot; V4 0.952 &middot; V1 0.937 &middot; V3 0.934</p>
+        </div>
+        <div class="surface" style="padding:18px 22px; background:var(--sand);">
+          <span class="tag">BILINGUAL EXPLAINER &middot; CLINICAL_EXPLAINER.PY</span>
+          <p style="font-size:15px; margin-top:6px;"><strong>EN:</strong> "ST elevation +0.24 mV in V2 consistent with anterior (LAD) injury."</p>
+          <p dir="rtl" style="font-family:var(--font-ar); font-size:15px; color:var(--slate); margin-top:4px;"><strong>AR:</strong> "ارتفاع قطعة ST في القطب V2 يتماشى مع اشتباه إصابة الشريان الأمامي LAD."</p>
+        </div>
+      </div>
     </div>
-    <!-- Live SNR Slider + Wave + SSOT Readouts -->
-    <div class="glass" style="gap:12px; padding:16px 20px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <span class="mono" style="font-size:13px;">Noise Stress Level: <strong id="snr-label" style="color:var(--emerald);">Clean (Fold 10, n=2,055)</strong></span>
+    <div></div>
+  </section>
+
+  <!-- ═══ SLIDE 09 — HIDDEN KILLERS (EXPANDING VERTICAL BLADES) ═══ -->
+  <section class="slide" data-slide="8" data-tr="curtain">
+    <div>
+      <span class="tag red" data-i18n="s09_tag">09 // HIDDEN KILLERS &middot; CLICK ANY BLADE TO EXPAND</span>
+      <h2 class="h-lg" style="margin-top:4px;" data-i18n="s09_title">Non-classic OMI equivalents <span class="serif-i" style="color:var(--vermilion);">classic STEMI misses.</span></h2>
+    </div>
+    <div class="blades">
+      <div class="blade active" onclick="openBlade(0)">
+        <div style="display:flex; justify-content:space-between; align-items:center;"><span class="tag red">01 &middot; LBBB OVERRIDE</span><span class="chip red">QRS &ge; 120 ms</span></div>
+        <h3 style="font-size:30px; font-weight:800; letter-spacing:-0.03em;">Smith-Modified Sgarbossa</h3>
+        <div class="blade-detail">
+          <canvas id="b0-wave" width="640" height="140" style="width:100%; height:140px; border-radius:14px; background:var(--paper); border:1px solid rgba(217,45,32,0.2); margin:12px 0;"></canvas>
+          <p class="body-lg">Detects hidden acute myocardial infarction inside Left Bundle Branch Block via concordant ST shift or <span class="mono">ST_J / |S| &ge; 0.25</span>.</p>
+        </div>
+      </div>
+      <div class="blade" onclick="openBlade(1)">
+        <div style="display:flex; justify-content:space-between; align-items:center;"><span class="tag amber">02 &middot; PROXIMAL LAD</span></div>
+        <h3 style="font-size:30px; font-weight:800; letter-spacing:-0.03em;">De Winter Pattern</h3>
+        <div class="blade-detail">
+          <canvas id="b1-wave" width="640" height="140" style="width:100%; height:140px; border-radius:14px; background:var(--paper); border:1px solid rgba(180,83,9,0.25); margin:12px 0;"></canvas>
+          <p class="body-lg">Upsloping ST depression + hyperacute tall symmetric T-wave in V2 &mdash; high-priority proximal LAD occlusion equivalent.</p>
+        </div>
+      </div>
+      <div class="blade" onclick="openBlade(2)">
+        <div style="display:flex; justify-content:space-between; align-items:center;"><span class="tag">03 &middot; NO STRESS TEST</span></div>
+        <h3 style="font-size:30px; font-weight:800; letter-spacing:-0.03em;">Wellens' Syndrome</h3>
+        <div class="blade-detail">
+          <canvas id="b2-wave" width="640" height="140" style="width:100%; height:140px; border-radius:14px; background:var(--paper); border:1px solid var(--hair-strong); margin:12px 0;"></canvas>
+          <p class="body-lg">Deep symmetric inverted T-wave in V2 with flat ST &mdash; critical LAD warning where stress testing is contraindicated.</p>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-top:1px solid var(--hair-strong); padding-top:14px;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <span class="chip green">STABLE</span>
+        <span class="chip amber">EVOLVING (&ge; 0.015 mV/min)</span>
+        <span class="chip red">ACUTE_SURGE (&ge; 0.050 mV/min)</span>
+      </div>
+      <span style="font-size:15px; color:var(--slate);">Morphology Grades 0&ndash;3 &middot; Posterior MI &amp; Pericarditis differential flags</span>
+    </div>
+  </section>
+
+  <!-- ═══ SLIDE 10 — LIVE LAB: DRY-ELECTRODE NOISE STRESS TEST ═══ -->
+  <section class="slide" data-slide="9" data-tr="wipe-up" style="background:var(--white);">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;">
+      <div>
+        <span class="tag amber" data-i18n="s10_tag">10 // LIVE LAB &middot; DRY-ELECTRODE NOISE STRESS TEST</span>
+        <h2 class="h-lg" style="margin-top:4px;" data-i18n="s10_title">Drag to 0&nbsp;dB: <span class="serif-i" style="color:var(--vermilion);">SQI locks at 100%.</span></h2>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <span class="chip">1. IMU Rest (&le;0.04g)</span>
+        <span class="chip green" id="s10-gate2">2. Hardened SQI</span>
+        <span class="chip">3. Personal Baseline</span>
+        <span class="chip red">4. 2-of-3 + 0.92 Override</span>
+      </div>
+    </div>
+    <div style="position:relative; border-radius:24px; overflow:hidden; border:1px solid rgba(217,45,32,0.22);">
+      <canvas id="s10-canvas" width="1480" height="240" style="width:100%; height:240px; display:block; background:var(--paper);"></canvas>
+      <div class="swiss-stamp" id="s10-stamp"><div class="stamp-box">100.00% REJECTED &mdash; SQI LOCKED</div></div>
+    </div>
+    <div class="surface" style="background:var(--porcelain); padding:20px 28px; display:flex; flex-direction:column; gap:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <strong style="font-size:20px;" id="s10-level">Clean (PTB-XL Fold 10, n=2,055)</strong>
         <div style="display:flex; gap:10px;">
-          <span class="pill emerald" id="snr-accept">SQI Accept: 89.78%</span>
-          <span class="pill amber" id="snr-reject">Reject: 10.22%</span>
-          <span class="pill" id="snr-fpr">Conf FPR: 1.11%</span>
+          <span class="chip green" id="s10-pass">SQI Pass: 89.78%</span>
+          <span class="chip amber" id="s10-rej">Reject: 10.22%</span>
+          <span class="chip" id="s10-fpr">Conf FPR: 1.11%</span>
         </div>
       </div>
-      <canvas id="s10-ecg" class="scope" width="1280" height="145"></canvas>
-      <div style="display:flex; flex-direction:column; gap:6px;">
-        <input type="range" class="snr-range" id="snr-slider" min="0" max="5" step="1" value="0" oninput="updateSnrLab(this.value)" />
-        <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10.5px; color:var(--slate);">
-          <span>Clean</span><span>24 dB</span><span>18 dB</span><span>12 dB</span><span>6 dB</span><span style="color:var(--crimson); font-weight:700;">0 dB (LOCK)</span>
-        </div>
+      <input type="range" class="light-slider" min="0" max="5" step="1" value="0" oninput="updateS10Noise(this.value)" />
+      <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:13px; color:var(--slate);">
+        <span>Clean</span><span>24 dB</span><span>18 dB</span><span>12 dB</span><span>6 dB (33.48% rej)</span><span style="color:var(--vermilion); font-weight:700;">0 dB (100% LOCK)</span>
       </div>
     </div>
-    <!-- 3-Tier Safety Ladder -->
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <span class="pill emerald">L0 NO_CLEAR_AMI_TROPONIN_WARN</span>
-        <span class="pill amber">L1 RETAKE_10S</span>
-        <span class="pill crimson">L2 URGENT_EVAL</span>
-        <span class="pill crimson">L3 EMERGENCY_SIREN</span>
+        <span class="chip green">L0 NO_CLEAR_AMI_TROPONIN_WARN</span>
+        <span class="chip amber">L1 RETAKE_10S</span>
+        <span class="chip red">L2 URGENT_EVAL</span>
+        <span class="chip red">L3 EMERGENCY_SIREN</span>
       </div>
-      <span class="mono" style="font-size:10.5px; color:var(--slate);">0 dB reject upgraded 1.27% &rarr; 100.00%</span>
+      <span class="mono" style="font-size:13px; color:var(--slate);">0 dB reject upgraded 1.27% &rarr; 100.00%</span>
     </div>
   </section>
 
-  <!-- ═══ SCENE 11 — 1D GRAD-CAM, PAT SHOCK MONITOR & ER HANDOFF (SHUTTER) ═══ -->
-  <section class="scene" data-scene="10" data-tr="shutter">
+  <!-- ═══ SLIDE 11 — CLINICAL TRUST: 1D GRAD-CAM, PAT SHOCK & ER HANDOFF ═══ -->
+  <section class="slide" data-slide="10" data-tr="shift">
     <div>
-      <span class="eyebrow" data-i18n="s11_eye">11 // EXPLAINABLE AI, HEMODYNAMICS &amp; ER HANDOFF</span>
-      <h2 class="display" style="margin-top:6px;" data-i18n="s11_title">Auditable attention, shock timing, and offline FHIR handoff.</h2>
+      <span class="tag" data-i18n="s11_tag">11 // CLINICAL TRUST &middot; EXPLAINABILITY, HEMODYNAMICS &amp; FHIR</span>
+      <h2 class="h-lg" style="margin-top:4px;" data-i18n="s11_title">Show the wave. <span class="serif-i" style="color:var(--vermilion);">Hand off to the ER.</span></h2>
     </div>
-    <div style="display:grid; grid-template-columns:1.08fr 1.02fr 0.9fr; gap:16px; flex:1; max-height:430px;">
-      <!-- Col 1: 1D Grad-CAM -->
-      <div class="glass crimson-edge" style="justify-content:space-between;">
-        <div><span class="eyebrow crimson">1D GRAD-CAM (MODEL.LAYER4)</span><h3 style="margin-top:4px;">Top-3 ST Saliency Windows</h3></div>
-        <canvas id="s11-gc" class="scope" width="460" height="210"></canvas>
-        <p style="font-size:11.5px;">Translucent crimson bands verify Stage2-4L attends to clinical ST morphology &mdash; not baseline artifact.</p>
+    <div style="display:grid; grid-template-columns:1.1fr 1.05fr 0.85fr; gap:24px; align-items:stretch; flex:1; max-height:460px;">
+      <!-- 1D Grad-CAM -->
+      <div class="surface" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div><span class="tag red">1D GRAD-CAM (MODEL.LAYER4)</span><h3 style="font-size:21px; font-weight:800; margin-top:4px;">Top-3 ST Attention Windows</h3></div>
+        <canvas id="s11-gc" width="480" height="220" style="width:100%; height:220px; border-radius:14px; background:var(--paper); border:1px solid rgba(217,45,32,0.18);"></canvas>
+        <p style="font-size:15px; color:var(--slate);">Translucent crimson ribbons prove Stage2-4L focuses on clinical ST morphology.</p>
       </div>
-      <!-- Col 2: PAT Shock Monitor -->
-      <div class="glass amber-edge" style="justify-content:space-between;">
-        <div><span class="eyebrow amber">CARDIOGENIC SHOCK (ECG+PPG &rarr; PAT)</span><h3 style="margin-top:4px;">R-Peak to PPG Foot (80&ndash;450 ms)</h3></div>
-        <canvas id="s11-pat" class="scope" width="460" height="210"></canvas>
-        <p style="font-size:11.5px;"><code>WATCH</code>: |&Delta;PAT|&ge;20ms &amp; HR&ge;95 (or &ge;25ms+AMI) &middot; <code>HIGH_RISK</code>: &ge;35ms + AMI + HR&ge;100.</p>
+      <!-- PAT Shock Monitor -->
+      <div class="surface" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div><span class="tag amber">CARDIOGENIC SHOCK (ECG+PPG &rarr; PAT)</span><h3 style="font-size:21px; font-weight:800; margin-top:4px;">R-Peak to PPG Foot (80&ndash;450 ms)</h3></div>
+        <canvas id="s11-pat" width="480" height="220" style="width:100%; height:220px; border-radius:14px; background:var(--paper); border:1px solid var(--hair);"></canvas>
+        <p style="font-size:14.5px; color:var(--slate);"><strong>WATCH:</strong> |&Delta;PAT|&ge;20ms &amp; HR&ge;95 &middot; <strong>HIGH_RISK:</strong> &ge;35ms + AMI + HR&ge;100.</p>
       </div>
-      <!-- Col 3: ER Handoff JSON + QR -->
-      <div class="glass emerald-edge" style="justify-content:space-between;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span class="eyebrow emerald">ISCHA.ER_HANDOFF.V1</span>
-          <span class="pill emerald" style="font-size:9px;">HL7 FHIR</span>
-        </div>
-        <pre class="mono" style="font-size:10px; line-height:1.45; color:#CBD5E1; background:rgba(5,6,8,0.75); padding:10px; border-radius:8px; border:1px solid var(--hair); overflow:hidden;">{
-  "schema": "ischa.er_handoff.v1",
-  "ami_prob": 0.88,
-  "confirmed_2of3": true,
-  "culprit": "LAD",
-  "omi_eq": "de_winter",
-  "pat_risk": "watch",
-  "virtual_12l": "NOT_FOR_INTERVENTION"
-}</pre>
-        <div style="display:flex; align-items:center; gap:12px;">
-          <div id="s11-qr-box" style="background:#F4F4F5; padding:5px; border-radius:6px; flex-shrink:0;"><svg width="112" height="112" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 63 63" shape-rendering="crispEdges"><path fill="#F4F4F5" d="M0 0h63v63H0z"/><path stroke="#050608" d="M1 1.5h7m2 0h3m8 0h1m1 0h1m1 0h1m3 0h1m1 0h2m1 0h1m2 0h1m2 0h1m1 0h4m3 0h1m2 0h2m1 0h7M1 2.5h1m5 0h1m5 0h3m1 0h3m1 0h1m1 0h9m2 0h4m1 0h1m2 0h1m4 0h3m2 0h2m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h2m3 0h1m2 0h2m1 0h1m4 0h1m3 0h4m2 0h1m2 0h4m1 0h2m1 0h1m2 0h1m1 0h3m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h2m2 0h3m2 0h2m1 0h3m2 0h1m2 0h1m4 0h4m1 0h1m2 0h1m1 0h1m1 0h6m1 0h1m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h2m5 0h5m1 0h6m1 0h1m2 0h6m2 0h1m2 0h1m1 0h2m2 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h5m1 0h2m1 0h1m1 0h1m1 0h1m1 0h2m2 0h2m3 0h2m2 0h1m3 0h1m5 0h1m1 0h3m3 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1m1 0h2m2 0h5m2 0h1m4 0h3m3 0h1m2 0h1m1 0h3m2 0h2m1 0h1m1 0h2m1 0h1M1 9.5h1m1 0h5m2 0h1m1 0h9m3 0h1m1 0h1m2 0h9m1 0h1m2 0h3m3 0h2m1 0h3m1 0h5M2 10.5h2m1 0h2m1 0h1m2 0h2m1 0h2m1 0h1m2 0h4m3 0h2m4 0h1m3 0h2m3 0h3m1 0h1m1 0h1m5 0h2m3 0h1m1 0h1M2 11.5h2m2 0h4m1 0h4m1 0h1m1 0h1m2 0h1m2 0h1m4 0h4m1 0h8m2 0h1m1 0h3m2 0h6m2 0h3M2 12.5h1m1 0h1m3 0h1m1 0h3m1 0h2m4 0h2m1 0h2m3 0h1m1 0h3m1 0h1m1 0h1m1 0h4m1 0h1m1 0h2m3 0h3m4 0h1M1 13.5h1m2 0h1m2 0h1m4 0h3m1 0h1m1 0h1m1 0h1m1 0h3m3 0h2m2 0h9m3 0h1m1 0h4m1 0h6m1 0h2m1 0h1M4 14.5h3m1 0h1m3 0h2m3 0h1m1 0h2m1 0h1m1 0h1m2 0h3m1 0h3m4 0h1m1 0h4m5 0h2m1 0h1m1 0h2m3 0h1M1 15.5h1m1 0h1m3 0h1m4 0h4m4 0h1m2 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h2m1 0h1m4 0h2m1 0h1m6 0h2m3 0h3m1 0h1M3 16.5h1m1 0h2m2 0h1m2 0h1m1 0h1m1 0h3m1 0h3m1 0h2m1 0h1m2 0h2m2 0h1m1 0h2m1 0h1m2 0h2m1 0h1m4 0h3m1 0h1m2 0h1M4 17.5h2m1 0h1m2 0h1m4 0h1m2 0h1m1 0h2m1 0h2m12 0h2m1 0h1m2 0h2m4 0h2m1 0h1m1 0h2m3 0h1M1 18.5h3m4 0h5m2 0h4m3 0h1m4 0h2m4 0h1m2 0h3m3 0h2m4 0h1m1 0h1m3 0h2m1 0h4M1 19.5h2m1 0h1m1 0h2m2 0h5m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m2 0h5m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m4 0h1m1 0h1m5 0h3M1 20.5h1m3 0h2m3 0h1m2 0h2m1 0h1m3 0h1m1 0h2m2 0h1m3 0h2m1 0h2m2 0h1m3 0h3m1 0h2m1 0h1m1 0h2m1 0h2m2 0h2m1 0h1M3 21.5h1m1 0h1m1 0h2m2 0h1m1 0h3m2 0h1m5 0h2m2 0h10m1 0h1m2 0h3m1 0h6m1 0h1m1 0h2m1 0h2m1 0h1M1 22.5h2m2 0h2m6 0h3m2 0h2m2 0h2m1 0h2m1 0h1m1 0h1m2 0h2m1 0h2m4 0h2m1 0h1m4 0h1m1 0h1m2 0h1m1 0h2M1 23.5h5m1 0h1m1 0h2m3 0h1m3 0h1m2 0h2m3 0h2m4 0h1m1 0h2m1 0h5m5 0h1m3 0h3m4 0h4M3 24.5h4m1 0h1m3 0h5m1 0h1m2 0h2m2 0h4m1 0h1m1 0h1m1 0h1m5 0h2m3 0h3m2 0h3m1 0h2m1 0h1m2 0h2M1 25.5h2m2 0h1m1 0h1m4 0h1m1 0h1m4 0h1m4 0h3m4 0h2m4 0h2m4 0h1m2 0h2m1 0h3m1 0h4M1 26.5h2m1 0h1m6 0h1m1 0h1m1 0h1m1 0h2m3 0h1m2 0h4m1 0h1m3 0h1m2 0h1m3 0h1m1 0h1m1 0h2m2 0h2m3 0h3m2 0h1M1 27.5h2m3 0h2m3 0h1m1 0h1m1 0h1m1 0h1m5 0h7m1 0h3m2 0h1m1 0h1m2 0h1m2 0h1m1 0h6m7 0h3M2 28.5h1m3 0h1m3 0h2m1 0h2m1 0h2m3 0h1m3 0h1m1 0h2m1 0h2m1 0h4m1 0h1m1 0h1m1 0h1m4 0h1m1 0h1m2 0h1m1 0h3m3 0h1M1 29.5h3m1 0h8m1 0h2m2 0h3m1 0h1m1 0h1m1 0h1m2 0h5m2 0h2m1 0h1m4 0h1m1 0h4m1 0h1m1 0h7m1 0h1M2 30.5h1m2 0h1m3 0h4m2 0h3m2 0h1m2 0h3m1 0h3m3 0h1m6 0h1m1 0h2m6 0h1m2 0h1m3 0h1m1 0h1M2 31.5h2m1 0h1m1 0h1m1 0h4m2 0h5m1 0h4m1 0h4m1 0h1m1 0h1m1 0h1m1 0h3m4 0h1m1 0h4m1 0h3m1 0h1m1 0h3m1 0h1M1 32.5h2m1 0h2m3 0h1m1 0h1m1 0h2m1 0h3m2 0h1m2 0h1m2 0h3m3 0h1m1 0h1m2 0h6m1 0h1m1 0h1m2 0h4m3 0h1M1 33.5h1m3 0h5m1 0h2m3 0h1m2 0h1m2 0h2m5 0h5m1 0h1m1 0h1m1 0h1m4 0h1m2 0h5m1 0h7M4 34.5h3m5 0h2m1 0h2m1 0h4m3 0h3m2 0h4m3 0h1m2 0h6m2 0h1m1 0h1m2 0h4m3 0h1M5 35.5h1m1 0h1m2 0h1m1 0h1m2 0h2m3 0h2m3 0h1m2 0h1m1 0h1m2 0h1m1 0h2m2 0h1m3 0h4m2 0h2m2 0h3m1 0h2m2 0h1M2 36.5h2m2 0h1m1 0h2m1 0h1m1 0h3m3 0h3m1 0h2m2 0h1m4 0h1m2 0h1m1 0h4m2 0h4m3 0h2m3 0h1M2 37.5h7m1 0h3m2 0h1m2 0h4m4 0h1m1 0h1m1 0h4m2 0h1m2 0h1m1 0h1m2 0h1m2 0h3m2 0h3m2 0h3m1 0h1M2 38.5h1m3 0h1m2 0h2m3 0h1m3 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h5m6 0h5m3 0h1m1 0h1m1 0h1m3 0h1m1 0h1M1 39.5h4m1 0h4m1 0h1m2 0h1m2 0h1m3 0h4m1 0h5m1 0h5m2 0h1m1 0h1m4 0h1m2 0h1m1 0h3m1 0h6M5 40.5h1m2 0h1m1 0h4m3 0h1m4 0h1m1 0h2m1 0h1m1 0h2m1 0h1m2 0h1m1 0h1m1 0h4m2 0h1m2 0h1m1 0h1m1 0h2m7 0h1M7 41.5h7m4 0h3m1 0h2m1 0h10m1 0h2m1 0h1m3 0h1m5 0h1m1 0h2m1 0h2m1 0h1m1 0h1m1 0h1M2 42.5h1m3 0h1m1 0h2m3 0h2m1 0h2m1 0h3m1 0h2m7 0h3m2 0h1m2 0h4m8 0h4M1 43.5h4m2 0h4m3 0h3m2 0h1m2 0h2m2 0h1m1 0h3m2 0h4m2 0h2m1 0h1m1 0h4m1 0h3m2 0h2m1 0h5M1 44.5h1m1 0h4m2 0h2m1 0h7m3 0h1m1 0h1m3 0h1m1 0h1m1 0h1m2 0h1m2 0h4m1 0h1m1 0h2m13 0h1M5 45.5h5m1 0h3m1 0h2m2 0h2m1 0h5m1 0h1m1 0h6m1 0h1m1 0h1m6 0h4m1 0h3m1 0h4m1 0h2M1 46.5h3m2 0h1m7 0h3m2 0h1m3 0h3m1 0h3m2 0h2m1 0h1m2 0h3m1 0h2m4 0h3m1 0h1m3 0h1m1 0h1M1 47.5h1m2 0h1m1 0h5m3 0h1m1 0h5m3 0h2m1 0h1m3 0h4m2 0h1m2 0h1m1 0h1m4 0h1m1 0h1m1 0h2m1 0h3m1 0h4M1 48.5h3m1 0h1m3 0h1m2 0h1m2 0h3m1 0h2m1 0h5m2 0h4m1 0h1m7 0h3m4 0h1m1 0h1m1 0h2m2 0h1M1 49.5h2m2 0h1m1 0h2m2 0h3m5 0h1m1 0h3m2 0h1m2 0h1m1 0h1m2 0h2m1 0h2m4 0h2m3 0h3m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1M1 50.5h2m1 0h3m1 0h2m1 0h2m2 0h2m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h4m4 0h1m2 0h4m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m3 0h1M3 51.5h5m1 0h2m1 0h1m1 0h1m6 0h1m1 0h1m1 0h1m1 0h4m1 0h1m2 0h2m2 0h1m1 0h1m2 0h2m1 0h2m1 0h6m2 0h2m1 0h1M1 52.5h3m1 0h1m2 0h1m1 0h2m1 0h1m2 0h2m2 0h3m5 0h3m3 0h1m5 0h5m1 0h2m2 0h1m1 0h2m2 0h1M1 53.5h4m2 0h4m1 0h2m1 0h1m1 0h1m1 0h2m1 0h1m5 0h7m2 0h1m1 0h1m2 0h3m3 0h2m2 0h8m1 0h1M9 54.5h2m2 0h1m3 0h3m1 0h9m3 0h1m7 0h3m1 0h1m2 0h1m1 0h1m1 0h2m3 0h1M1 55.5h7m2 0h5m1 0h1m1 0h5m3 0h1m2 0h1m1 0h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m2 0h2m1 0h2m1 0h1m1 0h1m3 0h1M1 56.5h1m5 0h1m1 0h1m6 0h1m1 0h2m1 0h2m1 0h1m3 0h2m3 0h8m1 0h1m2 0h1m2 0h1m1 0h1m2 0h1m3 0h1m2 0h1M1 57.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h4m2 0h3m2 0h1m1 0h6m3 0h1m1 0h2m1 0h1m1 0h1m2 0h4m1 0h6m1 0h3M1 58.5h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h2m5 0h4m1 0h3m1 0h2m3 0h2m4 0h5m1 0h3m2 0h1m1 0h2m1 0h1m2 0h1M1 59.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h4m1 0h1m2 0h1m2 0h2m2 0h1m1 0h1m6 0h1m1 0h1m1 0h2m1 0h1m1 0h2m3 0h2m1 0h3m2 0h1m1 0h1M1 60.5h1m5 0h1m4 0h1m3 0h1m2 0h2m4 0h2m2 0h2m2 0h2m2 0h1m3 0h1m1 0h1m1 0h1m6 0h1m1 0h3m4 0h1M1 61.5h7m1 0h1m3 0h1m1 0h2m1 0h1m2 0h1m2 0h2m4 0h1m1 0h1m1 0h4m1 0h1m3 0h1m5 0h4m2 0h1m1 0h5"/></svg></div>
-          <p style="font-size:11px;">Offline QR / BLE packet carrying <code>Observation + DiagnosticReport</code> FHIR fields &amp; mandatory Troponin warning.</p>
+      <!-- White-Bezel Mobile ER Handoff Preview -->
+      <div class="surface" style="display:flex; flex-direction:column; justify-content:space-between; border:4px solid var(--ink); border-radius:30px; padding:18px 20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;"><span class="mono" style="font-size:11px; font-weight:700;">ischa.er_handoff.v1</span><span class="chip green" style="font-size:11px; padding:3px 10px;">HL7 FHIR</span></div>
+        <div style="display:flex; justify-content:center; padding:6px 0;" id="s11-qr"><svg width="116" height="116" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 63 63" shape-rendering="crispEdges"><path fill="#FFFFFF" d="M0 0h63v63H0z"/><path stroke="#111318" d="M1 1.5h7m2 0h3m8 0h1m1 0h1m1 0h1m3 0h1m1 0h2m1 0h1m2 0h1m2 0h1m1 0h4m3 0h1m2 0h2m1 0h7M1 2.5h1m5 0h1m5 0h3m1 0h3m1 0h1m1 0h9m2 0h4m1 0h1m2 0h1m4 0h3m2 0h2m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h2m3 0h1m2 0h2m1 0h1m4 0h1m3 0h4m2 0h1m2 0h4m1 0h2m1 0h1m2 0h1m1 0h3m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h2m2 0h3m2 0h2m1 0h3m2 0h1m2 0h1m4 0h4m1 0h1m2 0h1m1 0h1m1 0h6m1 0h1m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h2m5 0h5m1 0h6m1 0h1m2 0h6m2 0h1m2 0h1m1 0h2m2 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h5m1 0h2m1 0h1m1 0h1m1 0h1m1 0h2m2 0h2m3 0h2m2 0h1m3 0h1m5 0h1m1 0h3m3 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1m1 0h2m2 0h5m2 0h1m4 0h3m3 0h1m2 0h1m1 0h3m2 0h2m1 0h1m1 0h2m1 0h1M1 9.5h1m1 0h5m2 0h1m1 0h9m3 0h1m1 0h1m2 0h9m1 0h1m2 0h3m3 0h2m1 0h3m1 0h5M2 10.5h2m1 0h2m1 0h1m2 0h2m1 0h2m1 0h1m2 0h4m3 0h2m4 0h1m3 0h2m3 0h3m1 0h1m1 0h1m5 0h2m3 0h1m1 0h1M2 11.5h2m2 0h4m1 0h4m1 0h1m1 0h1m2 0h1m2 0h1m4 0h4m1 0h8m2 0h1m1 0h3m2 0h6m2 0h3M2 12.5h1m1 0h1m3 0h1m1 0h3m1 0h2m4 0h2m1 0h2m3 0h1m1 0h3m1 0h1m1 0h1m1 0h4m1 0h1m1 0h2m3 0h3m4 0h1M1 13.5h1m2 0h1m2 0h1m4 0h3m1 0h1m1 0h1m1 0h1m1 0h3m3 0h2m2 0h9m3 0h1m1 0h4m1 0h6m1 0h2m1 0h1M4 14.5h3m1 0h1m3 0h2m3 0h1m1 0h2m1 0h1m1 0h1m2 0h3m1 0h3m4 0h1m1 0h4m5 0h2m1 0h1m1 0h2m3 0h1M1 15.5h1m1 0h1m3 0h1m4 0h4m4 0h1m2 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h2m1 0h1m4 0h2m1 0h1m6 0h2m3 0h3m1 0h1M3 16.5h1m1 0h2m2 0h1m2 0h1m1 0h1m1 0h3m1 0h3m1 0h2m1 0h1m2 0h2m2 0h1m1 0h2m1 0h1m2 0h2m1 0h1m4 0h3m1 0h1m2 0h1M4 17.5h2m1 0h1m2 0h1m4 0h1m2 0h1m1 0h2m1 0h2m12 0h2m1 0h1m2 0h2m4 0h2m1 0h1m1 0h2m3 0h1M1 18.5h3m4 0h5m2 0h4m3 0h1m4 0h2m4 0h1m2 0h3m3 0h2m4 0h1m1 0h1m3 0h2m1 0h4M1 19.5h2m1 0h1m1 0h2m2 0h5m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m2 0h5m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m4 0h1m1 0h1m5 0h3M1 20.5h1m3 0h2m3 0h1m2 0h2m1 0h1m3 0h1m1 0h2m2 0h1m3 0h2m1 0h2m2 0h1m3 0h3m1 0h2m1 0h1m1 0h2m1 0h2m2 0h2m1 0h1M3 21.5h1m1 0h1m1 0h2m2 0h1m1 0h3m2 0h1m5 0h2m2 0h10m1 0h1m2 0h3m1 0h6m1 0h1m1 0h2m1 0h2m1 0h1M1 22.5h2m2 0h2m6 0h3m2 0h2m2 0h2m1 0h2m1 0h1m1 0h1m2 0h2m1 0h2m4 0h2m1 0h1m4 0h1m1 0h1m2 0h1m1 0h2M1 23.5h5m1 0h1m1 0h2m3 0h1m3 0h1m2 0h2m3 0h2m4 0h1m1 0h2m1 0h5m5 0h1m3 0h3m4 0h4M3 24.5h4m1 0h1m3 0h5m1 0h1m2 0h2m2 0h4m1 0h1m1 0h1m1 0h1m5 0h2m3 0h3m2 0h3m1 0h2m1 0h1m2 0h2M1 25.5h2m2 0h1m1 0h1m4 0h1m1 0h1m4 0h1m4 0h3m4 0h2m4 0h2m4 0h1m2 0h2m1 0h3m1 0h4M1 26.5h2m1 0h1m6 0h1m1 0h1m1 0h1m1 0h2m3 0h1m2 0h4m1 0h1m3 0h1m2 0h1m3 0h1m1 0h1m1 0h2m2 0h2m3 0h3m2 0h1M1 27.5h2m3 0h2m3 0h1m1 0h1m1 0h1m1 0h1m5 0h7m1 0h3m2 0h1m1 0h1m2 0h1m2 0h1m1 0h6m7 0h3M2 28.5h1m3 0h1m3 0h2m1 0h2m1 0h2m3 0h1m3 0h1m1 0h2m1 0h2m1 0h4m1 0h1m1 0h1m1 0h1m4 0h1m1 0h1m2 0h1m1 0h3m3 0h1M1 29.5h3m1 0h8m1 0h2m2 0h3m1 0h1m1 0h1m1 0h1m2 0h5m2 0h2m1 0h1m4 0h1m1 0h4m1 0h1m1 0h7m1 0h1M2 30.5h1m2 0h1m3 0h4m2 0h3m2 0h1m2 0h3m1 0h3m3 0h1m6 0h1m1 0h2m6 0h1m2 0h1m3 0h1m1 0h1M2 31.5h2m1 0h1m1 0h1m1 0h4m2 0h5m1 0h4m1 0h4m1 0h1m1 0h1m1 0h1m1 0h3m4 0h1m1 0h4m1 0h3m1 0h1m1 0h3m1 0h1M1 32.5h2m1 0h2m3 0h1m1 0h1m1 0h2m1 0h3m2 0h1m2 0h1m2 0h3m3 0h1m1 0h1m2 0h6m1 0h1m1 0h1m2 0h4m3 0h1M1 33.5h1m3 0h5m1 0h2m3 0h1m2 0h1m2 0h2m5 0h5m1 0h1m1 0h1m1 0h1m4 0h1m2 0h5m1 0h7M4 34.5h3m5 0h2m1 0h2m1 0h4m3 0h3m2 0h4m3 0h1m2 0h6m2 0h1m1 0h1m2 0h4m3 0h1M5 35.5h1m1 0h1m2 0h1m1 0h1m2 0h2m3 0h2m3 0h1m2 0h1m1 0h1m2 0h1m1 0h2m2 0h1m3 0h4m2 0h2m2 0h3m1 0h2m2 0h1M2 36.5h2m2 0h1m1 0h2m1 0h1m1 0h3m3 0h3m1 0h2m2 0h1m4 0h1m2 0h1m1 0h4m2 0h4m3 0h2m3 0h1M2 37.5h7m1 0h3m2 0h1m2 0h4m4 0h1m1 0h1m1 0h4m2 0h1m2 0h1m1 0h1m2 0h1m2 0h3m2 0h3m2 0h3m1 0h1M2 38.5h1m3 0h1m2 0h2m3 0h1m3 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h5m6 0h5m3 0h1m1 0h1m1 0h1m3 0h1m1 0h1M1 39.5h4m1 0h4m1 0h1m2 0h1m2 0h1m3 0h4m1 0h5m1 0h5m2 0h1m1 0h1m4 0h1m2 0h1m1 0h3m1 0h6M5 40.5h1m2 0h1m1 0h4m3 0h1m4 0h1m1 0h2m1 0h1m1 0h2m1 0h1m2 0h1m1 0h1m1 0h4m2 0h1m2 0h1m1 0h1m1 0h2m7 0h1M7 41.5h7m4 0h3m1 0h2m1 0h10m1 0h2m1 0h1m3 0h1m5 0h1m1 0h2m1 0h2m1 0h1m1 0h1m1 0h1M2 42.5h1m3 0h1m1 0h2m3 0h2m1 0h2m1 0h3m1 0h2m7 0h3m2 0h1m2 0h4m8 0h4M1 43.5h4m2 0h4m3 0h3m2 0h1m2 0h2m2 0h1m1 0h3m2 0h4m2 0h2m1 0h1m1 0h4m1 0h3m2 0h2m1 0h5M1 44.5h1m1 0h4m2 0h2m1 0h7m3 0h1m1 0h1m3 0h1m1 0h1m1 0h1m2 0h1m2 0h4m1 0h1m1 0h2m13 0h1M5 45.5h5m1 0h3m1 0h2m2 0h2m1 0h5m1 0h1m1 0h6m1 0h1m1 0h1m6 0h4m1 0h3m1 0h4m1 0h2M1 46.5h3m2 0h1m7 0h3m2 0h1m3 0h3m1 0h3m2 0h2m1 0h1m2 0h3m1 0h2m4 0h3m1 0h1m3 0h1m1 0h1M1 47.5h1m2 0h1m1 0h5m3 0h1m1 0h5m3 0h2m1 0h1m3 0h4m2 0h1m2 0h1m1 0h1m4 0h1m1 0h1m1 0h2m1 0h3m1 0h4M1 48.5h3m1 0h1m3 0h1m2 0h1m2 0h3m1 0h2m1 0h5m2 0h4m1 0h1m7 0h3m4 0h1m1 0h1m1 0h2m2 0h1M1 49.5h2m2 0h1m1 0h2m2 0h3m5 0h1m1 0h3m2 0h1m2 0h1m1 0h1m2 0h2m1 0h2m4 0h2m3 0h3m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1M1 50.5h2m1 0h3m1 0h2m1 0h2m2 0h2m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h4m4 0h1m2 0h4m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m3 0h1M3 51.5h5m1 0h2m1 0h1m1 0h1m6 0h1m1 0h1m1 0h1m1 0h4m1 0h1m2 0h2m2 0h1m1 0h1m2 0h2m1 0h2m1 0h6m2 0h2m1 0h1M1 52.5h3m1 0h1m2 0h1m1 0h2m1 0h1m2 0h2m2 0h3m5 0h3m3 0h1m5 0h5m1 0h2m2 0h1m1 0h2m2 0h1M1 53.5h4m2 0h4m1 0h2m1 0h1m1 0h1m1 0h2m1 0h1m5 0h7m2 0h1m1 0h1m2 0h3m3 0h2m2 0h8m1 0h1M9 54.5h2m2 0h1m3 0h3m1 0h9m3 0h1m7 0h3m1 0h1m2 0h1m1 0h1m1 0h2m3 0h1M1 55.5h7m2 0h5m1 0h1m1 0h5m3 0h1m2 0h1m1 0h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m2 0h2m1 0h2m1 0h1m1 0h1m3 0h1M1 56.5h1m5 0h1m1 0h1m6 0h1m1 0h2m1 0h2m1 0h1m3 0h2m3 0h8m1 0h1m2 0h1m2 0h1m1 0h1m2 0h1m3 0h1m2 0h1M1 57.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h4m2 0h3m2 0h1m1 0h6m3 0h1m1 0h2m1 0h1m1 0h1m2 0h4m1 0h6m1 0h3M1 58.5h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h2m5 0h4m1 0h3m1 0h2m3 0h2m4 0h5m1 0h3m2 0h1m1 0h2m1 0h1m2 0h1M1 59.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h4m1 0h1m2 0h1m2 0h2m2 0h1m1 0h1m6 0h1m1 0h1m1 0h2m1 0h1m1 0h2m3 0h2m1 0h3m2 0h1m1 0h1M1 60.5h1m5 0h1m4 0h1m3 0h1m2 0h2m4 0h2m2 0h2m2 0h2m2 0h1m3 0h1m1 0h1m1 0h1m6 0h1m1 0h3m4 0h1M1 61.5h7m1 0h1m3 0h1m1 0h2m1 0h1m2 0h1m2 0h2m4 0h1m1 0h1m1 0h4m1 0h1m3 0h1m5 0h4m2 0h1m1 0h5"/></svg></div>
+        <div class="mono" style="font-size:11.5px; background:var(--porcelain); padding:10px 12px; border-radius:12px; line-height:1.55;">
+          ami_prob: <strong>0.88</strong> &middot; 2of3: <strong>true</strong><br/>
+          culprit: <strong style="color:var(--vermilion);">LAD</strong> &middot; pat: <strong>watch</strong><br/>
+          <span style="color:var(--vermilion);">VIRTUAL_NOT_FOR_INTERVENTION</span>
         </div>
       </div>
     </div>
-    <div style="font-family:var(--font-mono); font-size:10.5px; color:var(--slate);">LOADS LIVE /gradcam_demo.json &amp; /sandbox_cases_v4.json WHEN SERVED OVER HTTP</div>
+    <div></div>
   </section>
 
-  <!-- ═══ SCENE 12 — RADICAL SCIENTIFIC HONESTY (COLLAPSE) ═══ -->
-  <section class="scene" data-scene="11" data-tr="collapse">
+  <!-- ═══ SLIDE 12 — RADICAL SCIENTIFIC HONESTY, C99 PROOF & ROADMAP ═══ -->
+  <section class="slide" data-slide="11" data-tr="curtain">
     <div>
-      <span class="eyebrow amber" data-i18n="s12_eye">12 // RADICAL SCIENTIFIC HONESTY</span>
-      <h2 class="display" style="margin-top:6px;" data-i18n="s12_title">Judges remember honesty more than hype.</h2>
+      <span class="tag amber" data-i18n="s12_tag">12 // RADICAL SCIENTIFIC HONESTY &amp; ROADMAP</span>
+      <h2 class="h-lg" style="margin-top:4px;" data-i18n="s12_title">Honest science. <span class="serif-i" style="color:var(--vermilion);">Clear path to clinic.</span></h2>
     </div>
-    <div style="display:grid; grid-template-columns:0.95fr 1.05fr; gap:20px; align-items:center; flex:1;">
-      <div style="display:flex; flex-direction:column; gap:14px;">
-        <div class="glass amber-edge" style="gap:12px; padding:20px;">
-          <span class="eyebrow amber">REAL SAME-PATIENT STRESS TEST (PTB-XL FOLD 10 &middot; n=355)</span>
-          <p>37 positive / 318 negative real longitudinal pairs &mdash; reported transparently and separately from full-set simulated drift:</p>
-          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; text-align:center;">
-            <div style="padding:10px 6px; border:1px solid var(--hair); border-radius:8px;"><div class="stat-val" style="font-size:20px;">0.9152</div><div class="eyebrow" style="margin-top:4px;">AUROC</div></div>
-            <div style="padding:10px 6px; border:1px solid var(--hair); border-radius:8px;"><div class="stat-val emerald" style="font-size:20px;">90.91%</div><div class="eyebrow" style="margin-top:4px;">Sens</div></div>
-            <div style="padding:10px 6px; border:1px solid var(--hair); border-radius:8px;"><div class="stat-val amber" style="font-size:20px;">6.87%</div><div class="eyebrow" style="margin-top:4px;">FPR</div></div>
-            <div style="padding:10px 6px; border:1px solid var(--hair); border-radius:8px;"><div class="stat-val crimson" style="font-size:20px;">28.17%</div><div class="eyebrow" style="margin-top:4px;">Retake</div></div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:28px; flex:1; align-items:stretch; max-height:460px;">
+      <!-- Left: Radical Honesty -->
+      <div class="surface" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <span class="tag amber">REAL SAME-PATIENT STRESS TEST (FOLD 10 &middot; n=355)</span>
+          <p style="font-size:16px; color:var(--slate); margin-top:4px;">37 positive / 318 negative real longitudinal pairs reported separately:</p>
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:16px; text-align:center;">
+            <div style="background:var(--porcelain); padding:14px 8px; border-radius:16px;"><div class="stat-lg" style="font-size:28px;">0.9152</div><span class="tag">AUROC</span></div>
+            <div style="background:var(--mint-bg); padding:14px 8px; border-radius:16px;"><div class="stat-lg" style="font-size:28px; color:var(--emerald);">90.91%</div><span class="tag green">Sens</span></div>
+            <div style="background:var(--cream-bg); padding:14px 8px; border-radius:16px;"><div class="stat-lg" style="font-size:28px; color:var(--amber);">6.87%</div><span class="tag amber">FPR</span></div>
+            <div style="background:var(--blush); padding:14px 8px; border-radius:16px;"><div class="stat-lg" style="font-size:28px; color:var(--vermilion);">28.17%</div><span class="tag red">Retake</span></div>
           </div>
         </div>
-        <div class="glass crimson-edge">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span class="eyebrow crimson">REJECTED EXPERIMENT</span>
-            <span class="pill crimson">HARD-NEG REJECTED</span>
-          </div>
-          <p>Hard-negative retraining degraded all 4 benchmarks (Real <code>n=355</code> dropped <strong>0.9152 &rarr; 0.9139</strong>). Kept original <strong>Personal Baseline v4</strong>.</p>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-top:1px solid var(--hair); padding-top:14px;">
+          <span class="chip red" style="text-decoration:line-through;">HARD-NEG Retrain Rejected (0.9152 &rarr; 0.9139)</span>
+          <button class="action" onclick="toggleLimModal()" style="padding:9px 18px; font-size:14px;">View all 5 honest limitations &rarr;</button>
         </div>
       </div>
-
-      <!-- 5 Honest Limitation Accordions -->
-      <div style="display:flex; flex-direction:column; gap:8px;">
-        <div class="lim-item open"><button class="lim-head" onclick="toggleLim(this)"><span>1. Pre-Hardware Research Prototype</span><span class="mono">+</span></button><div class="lim-body">No live human skin trial yet &mdash; mitigated by hardened SQI gate and planned 20&ndash;30 volunteer dry-electrode calibration in P2.</div></div>
-        <div class="lim-item"><button class="lim-head" onclick="toggleLim(this)"><span>2. n=355 Same-Patient Longitudinal Gap</span><span class="mono">+</span></button><div class="lim-body">Addressed in v5 via MIMIC-IV-ECG (~800K ECGs) longitudinal pairs and exponential moving-average (EMA) personal baseline adaptation.</div></div>
-        <div class="lim-item"><button class="lim-head" onclick="toggleLim(this)"><span>3. 73.54% NSTEMI Biological Ceiling</span><span class="mono">+</span></button><div class="lim-body">Some NSTEMIs show minimal surface ECG shift and require blood Troponin &mdash; therefore Ischa never outputs "Healthy" or clears chest pain.</div></div>
-        <div class="lim-item"><button class="lim-head" onclick="toggleLim(this)"><span>4. LCx (0.741) &amp; Silent VF/VT (Spec 44.7%)</span><span class="mono">+</span></button><div class="lim-body">4 leads lack posterior V7&ndash;V9 coverage for LCx; VF/VT is restricted to a silent ER report cue to prevent false-alarm fatigue.</div></div>
-        <div class="lim-item"><button class="lim-head" onclick="toggleLim(this)"><span>5. Digital OMI/PAT Validation</span><span class="mono">+</span></button><div class="lim-body">OMI heuristics and PAT shock rules are verified digitally and await raw MAX30001/MAX30102 R/J/S/T + PPG foot coupling in P2.</div></div>
-      </div>
-    </div>
-    <div style="font-family:var(--font-mono); font-size:10.5px; color:var(--slate);">CLICK ANY LIMITATION TO EXPAND MITIGATION STRATEGY</div>
-  </section>
-
-  <!-- ═══ SCENE 13 — ENGINEERING PROOF: C99 ZERO-MALLOC, SSOT & GREEN CI (PRISM) ═══ -->
-  <section class="scene" data-scene="12" data-tr="prism">
-    <div>
-      <span class="eyebrow emerald" data-i18n="s13_eye">13 // ENGINEERING PROOF &middot; ZERO-MALLOC C99 &amp; GREEN CI</span>
-      <h2 class="display" style="margin-top:6px;" data-i18n="s13_title">Reproducible from Python research to bare-metal C99.</h2>
-    </div>
-    <!-- End-to-End Pipeline Diagram -->
-    <div style="display:grid; grid-template-columns:1fr 44px 1fr 44px 1fr; gap:10px; align-items:center;">
-      <div class="glass">
-        <span class="eyebrow">PYTHON CORE</span>
-        <h3><code>src/ami_detection/</code></h3>
-        <p><strong>38 Python modules</strong> including unified <code>IschaV4Pipeline</code>, Grad-CAM, FHIR R4 export, and ER handoff builder.</p>
-      </div>
-      <div style="text-align:center; font-family:var(--font-mono); color:var(--crimson); font-size:20px;">&rarr;</div>
-      <div class="glass">
-        <span class="eyebrow amber">QUANTIZED EXPORTS</span>
-        <h3><code>exports/esp32_s3/</code></h3>
-        <p class="mono" style="font-size:11.5px;">Stage2 <strong>324 KB</strong> &middot; Stage1 <strong>323 KB</strong> &middot; Delta <strong>32 KB</strong> &middot; Culprit <strong>9.5 KB</strong> &middot; Rhythm <strong>9.5 KB</strong></p>
-      </div>
-      <div style="text-align:center; font-family:var(--font-mono); color:var(--emerald); font-size:20px;">&rarr;</div>
-      <div class="glass emerald-edge">
-        <span class="eyebrow emerald">BARE-METAL FIRMWARE</span>
-        <h3><code>ischa_inference_v4.h</code></h3>
-        <p><strong>Zero-Malloc C99</strong> inference engine verified bit-accurately by <code>verify_c99_parity_v4.py</code>.</p>
-      </div>
-    </div>
-    <!-- CI & Latency Transparency -->
-    <div style="display:grid; grid-template-columns:1.1fr 0.9fr; gap:16px;">
-      <div class="glass emerald-edge" style="gap:10px;">
-        <span class="eyebrow emerald">VERIFIED CONTINUOUS INTEGRATION (3 GREEN JOBS)</span>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <span class="pill emerald">python-tests (124 pytest cases)</span>
-          <span class="pill emerald">c99-compile-and-parity</span>
-          <span class="pill emerald">web-build (Vite)</span>
+      <!-- Right: Engineering Proof + P2 -> P3 -->
+      <div class="surface" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <span class="tag green">ZERO-MALLOC C99 &amp; 3-JOB GREEN CI</span>
+          <p style="font-size:16px; margin-top:6px;"><strong>38 Python Modules</strong> &rarr; <strong>INT8 C99</strong> (<span class="mono" style="font-size:13px;">ischa_inference_v4.h</span>) &rarr; <strong>124 Pytest Cases &amp; Green CI</strong>.</p>
+          <p style="font-size:14.5px; color:var(--slate); margin-top:4px;"><em>No unmeasured v4 ms latency published before physical ESP32-S3 HIL benchmarking.</em></p>
         </div>
-        <p>Enforced by <code>sync_manifest.py --check</code> against <code>metrics_manifest.json</code> (zero drift across headers, web, and keynote).</p>
-      </div>
-      <div class="glass amber-edge" style="gap:8px;">
-        <span class="eyebrow amber">WHY NO v4 LATENCY (ms) PUBLISHED YET?</span>
-        <p>We refuse to publish estimated or extrapolated millisecond latency before running physical <strong>ESP32-S3 Hardware-in-the-Loop (HIL)</strong> benchmarks in P2.</p>
-      </div>
-    </div>
-    <div style="font-family:var(--font-mono); font-size:10.5px; color:var(--slate);">ISO 14971 SAFETY FMEA (H-01..H-11) &middot; BLE GATT SPEC &middot; DOCKER ZERO-WEIGHT SANDBOX</div>
-  </section>
-
-  <!-- ═══ SCENE 14 — ROADMAP (P2 -> P3) & SEAMLESS LOOP FINALE (SPATIAL GLIDE) ═══ -->
-  <section class="scene" data-scene="13" data-tr="glide">
-    <div>
-      <span class="eyebrow crimson" data-i18n="s14_eye">14 // ROADMAP (P2 &rarr; P3) &amp; FINALE</span>
-      <h2 class="display" style="margin-top:6px;" data-i18n="s14_title">From verified silicon prototype to clinical shadow pilot.</h2>
-    </div>
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; flex:1; align-items:center;">
-      <div class="glass emerald-edge" style="padding:22px; gap:10px;">
-        <span class="eyebrow emerald">P2 &mdash; PHYSICAL PROTOTYPE (3&ndash;5 WEEKS)</span>
-        <h3 style="font-size:19px;">On-Silicon Validation</h3>
-        <p>&bull; <code>esp-dl</code> + <code>ESP-PPQ</code> SIMD acceleration &amp; real measured ESP32-S3 latency.</p>
-        <p>&bull; 50-record Hardware-in-the-Loop (HIL) parity test on physical ESP32-S3.</p>
-        <p>&bull; BLE GATT + LittleFS ring buffer + Encrypted NVS storage.</p>
-        <p>&bull; 20&ndash;30 volunteer 316L dry-electrode SQI calibration.</p>
-      </div>
-      <div class="glass crimson-edge" style="padding:22px; gap:10px;">
-        <span class="eyebrow crimson">P3 &mdash; CLINICAL SCALE v5 (1&ndash;3 MONTHS)</span>
-        <h3 style="font-size:19px;">Prospective Readiness</h3>
-        <p>&bull; <strong>MIMIC-IV-ECG</strong> (800K ECGs) to slash real <code>n=355</code> same-patient retake rate.</p>
-        <p>&bull; <strong>HuBERT-ECG + CL&Eacute;F</strong> foundation pretraining to boost Stage-1 wrist 1L.</p>
-        <p>&bull; <strong>MIT-BIH STDB</strong> real dry-electrode noise validation.</p>
-        <p>&bull; Ethics-approved <strong>Shadow-Mode Pilot</strong> (30&ndash;50 cases).</p>
+        <div style="display:flex; flex-direction:column; gap:10px; border-top:1px solid var(--hair); padding-top:14px;">
+          <div><span class="chip green" style="font-size:12px; padding:4px 12px;">P2 (3&ndash;5 wks)</span> <span style="font-size:15px;"><code>esp-dl / ESP-PPQ</code> + 50-record HIL + BLE GATT/NVS + 20&ndash;30 volunteers</span></div>
+          <div><span class="chip red" style="font-size:12px; padding:4px 12px;">P3 (1&ndash;3 mos)</span> <span style="font-size:15px;"><strong>MIMIC-IV-ECG</strong> (800K) + HuBERT-ECG/CL&Eacute;F + MIT-BIH STDB + Shadow Pilot</span></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <button class="action red active" onclick="goTo(0)">&#8634; Replay Presentation</button>
+          <a href="https://ischa.vercel.app" target="_blank" class="chip">ischa.vercel.app</a>
+        </div>
       </div>
     </div>
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; border-top:1px solid var(--hair); padding-top:14px;">
-      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-        <button class="btn active" onclick="replayCinema()">&#8634; Replay Cinema</button>
-        <a href="https://ischa.vercel.app" target="_blank" class="pill emerald">ischa.vercel.app</a>
-        <a href="https://github.com/omartantawy360/AMI-project" target="_blank" class="pill">GitHub Repo</a>
-      </div>
-      <span class="mono" style="font-size:10px; color:var(--slate);">Educational Research Prototype &mdash; Not a certified medical device; never replaces 12-Lead ECG or Troponin.</span>
-    </div>
+    <div style="text-align:center; font-size:13px; color:var(--slate);">Educational Research Prototype (Pre-Hardware Stage) &mdash; Never replaces 12-Lead ECG or Troponin.</div>
   </section>
 
 </main>
 
-<!-- BOTTOM HAIR-THIN ARTERIAL TIMELINE SCRUBBER -->
-<nav id="scrubber" aria-label="Scene Scrubber">
-  <div id="scrub-preview">01 · IS [HEART] CHA</div>
-  <div class="scrub-rail" id="scrub-rail"></div>
+<!-- BOTTOM 3px ARTERIAL PROGRESS LINE -->
+<nav id="bottom-nav">
+  <div id="nav-preview">01 · Magazine Cover Hero</div>
+  <div class="prog-rail" id="prog-rail"></div>
 </nav>
 
-<!-- JUDGE Q&A COMMAND PALETTE (PRESS Q) -->
-<div id="qa-modal" onclick="if(event.target===this) toggleQA()">
-  <div class="qa-shell">
+<!-- LIGHT-GLASS JUDGE Q&A COMMAND DRAWER (PRESS Q) -->
+<div id="qa-drawer" onclick="if(event.target===this) toggleQA()">
+  <div class="qa-card">
     <div style="display:flex; justify-content:space-between; align-items:center;">
-      <span class="eyebrow crimson">JUDGE Q&amp;A COMMAND PALETTE &middot; SSOT VERIFIED</span>
-      <button class="chrome-btn" onclick="toggleQA()">Close [Esc]</button>
+      <span class="tag red">JUDGE Q&amp;A COMMAND DRAWER &middot; SSOT VERIFIED</span>
+      <button class="pill-btn" onclick="toggleQA()">Close [Esc]</button>
     </div>
-    <div class="qa-tabs">
-      <button class="btn active" data-qatab="0" onclick="setQATab(0)">Out of 100 Cases</button>
-      <button class="btn" data-qatab="1" onclick="setQATab(1)">10 Teachers &amp; 12 Features</button>
-      <button class="btn" data-qatab="2" onclick="setQATab(2)">Top Judge Q&amp;A Bank</button>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="action red active" data-qt="0" onclick="setQATab(0)">Out of 100 Cases</button>
+      <button class="action" data-qt="1" onclick="setQATab(1)">10 Teachers &amp; 12 Features</button>
+      <button class="action" data-qt="2" onclick="setQATab(2)">Top Judge Q&amp;A Bank</button>
     </div>
-    <div class="qa-pane active" data-qapane="0">
-      <table class="qa-tbl">
-        <thead><tr><th>Benchmark</th><th>Plain Translation ("Out of 100")</th><th>Exact SSOT</th></tr></thead>
+    <div class="qa-pane active" data-qp="0">
+      <table class="clean-tbl">
+        <thead><tr><th>Benchmark</th><th>Out of 100 Cases Translation</th><th>Exact SSOT</th></tr></thead>
         <tbody>
-          <tr><td>AMI vs Healthy (Conformal &alpha;=0.02)</td><td>Catches ~97 of 100 AMIs; only 0.3 false alarms per 100 healthy (5.6 retakes)</td><td>Sens 96.99% &middot; FPR 0.32%</td></tr>
+          <tr><td>AMI vs Healthy (&alpha;=0.02)</td><td>Catches ~97 of 100 AMIs; only 0.3 false alarms per 100 healthy (5.6 retakes)</td><td>Sens 96.99% &middot; FPR 0.32%</td></tr>
           <tr><td>MI vs All Patients</td><td>Only ~1.1 false alarms per 100 mixed hospital ECGs (7.4 retakes)</td><td>Sens 96.99% &middot; FPR 1.11%</td></tr>
           <tr><td>Cardiac-Only Cohort</td><td>Only ~2.2 false alarms per 100 chronic cardiac patients (11.1 retakes)</td><td>Sens 96.99% &middot; FPR 2.15%</td></tr>
           <tr><td>Cath-Confirmed STEMI</td><td>Catches 95 of 100 catheterization-confirmed STEMIs (200 / 210)</td><td>95.24% (+Fusion)</td></tr>
@@ -1047,10 +848,10 @@
         </tbody>
       </table>
     </div>
-    <div class="qa-pane" data-qapane="1">
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px;">
-        <table class="qa-tbl">
-          <thead><tr><th>Teacher (12-Lead)</th><th>Weight</th></tr></thead>
+    <div class="qa-pane" data-qp="1">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+        <table class="clean-tbl">
+          <thead><tr><th>12-Lead Teacher</th><th>Weight</th></tr></thead>
           <tbody>
             <tr><td>ECG_FM_12L</td><td>32.03%</td></tr>
             <tr><td>ECGFounder_12L (10M ECGs)</td><td>24.79%</td></tr>
@@ -1059,9 +860,9 @@
             <tr><td>M3 / M2 / M1</td><td>0.45% / 0.43% / 0.40%</td></tr>
           </tbody>
         </table>
-        <div class="glass">
-          <span class="eyebrow emerald">12 MULTIMODAL FUSION FEATURES (+1.46 KB)</span>
-          <p class="mono" style="font-size:11.5px; line-height:1.75; color:var(--ink);">
+        <div class="surface" style="background:var(--porcelain);">
+          <span class="tag green">12 MULTIMODAL FUSION FEATURES (+1.46 KB)</span>
+          <p class="mono" style="font-size:14px; line-height:1.9; margin-top:10px;">
             1. ecg_logit &middot; 2. age &middot; 3. sex &middot; 4. hr_bpm<br/>
             5. rmssd &middot; 6. sdnn &middot; 7. max_abs_st40 &middot; 8. max_abs_st60<br/>
             9. max_abs_st80 &middot; 10. max_pos_st60 &middot; 11. min_t_r_ratio &middot; 12. max_abs_st_slope
@@ -1069,496 +870,411 @@
         </div>
       </div>
     </div>
-    <div class="qa-pane" data-qapane="2">
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-        <div class="glass"><h3>Zero Patient Leakage?</h3><p>PTB-XL official patient-stratified split: Folds 1–8 train, Fold 9 calibration, Fold 10 hidden test (n=2,055), plus external cath ACS/OMI DSA.</p></div>
-        <div class="glass"><h3>Why T=1.373191 &amp; &alpha;=0.02?</h3><p>Temperature scaling on Fold 9 calibrates probabilities; Mondrian conformal &alpha;=0.02 bounds selective error to [0.2365, 0.7398].</p></div>
-        <div class="glass"><h3>Why no v4 latency (ms) yet?</h3><p>Scientific rigor: we only publish latency measured on physical ESP32-S3 HIL hardware in P2, never estimates.</p></div>
-        <div class="glass"><h3>Why is VF/VT silent?</h3><p>At 44.7% specificity, loud alerts would cause alarm fatigue; it is logged silently in the ER handoff packet for clinicians.</p></div>
-        <div class="glass"><h3>Why was HARD-NEG rejected?</h3><p>Retraining degraded all 4 benchmarks (Real n=355 dropped 0.9152 &rarr; 0.9139), so we kept original Personal Baseline v4.</p></div>
-        <div class="glass"><h3>Does it replace Troponin?</h3><p>Never. Even green L0 explicitly outputs <code>NO_CLEAR_AMI_TROPONIN_WARN</code> because ~26% of NSTEMIs lack clear ECG shifts.</p></div>
+    <div class="qa-pane" data-qp="2">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+        <div class="surface" style="padding:18px; background:var(--porcelain);"><strong>Zero Patient Leakage?</strong><p style="font-size:15px; color:var(--slate); margin-top:4px;">PTB-XL official patient-stratified split: Folds 1–8 train, Fold 9 cal, Fold 10 hidden test (n=2,055) + external cath ACS/OMI DSA.</p></div>
+        <div class="surface" style="padding:18px; background:var(--porcelain);"><strong>Why T=1.373191 &amp; &alpha;=0.02?</strong><p style="font-size:15px; color:var(--slate); margin-top:4px;">Fold-9 temperature scaling calibrates probabilities; Mondrian conformal &alpha;=0.02 creates [0.2365, 0.7398].</p></div>
+        <div class="surface" style="padding:18px; background:var(--porcelain);"><strong>Why no v4 latency (ms) yet?</strong><p style="font-size:15px; color:var(--slate); margin-top:4px;">We refuse to publish unmeasured latency before physical ESP32-S3 HIL benchmarking in P2.</p></div>
+        <div class="surface" style="padding:18px; background:var(--porcelain);"><strong>Why is VF/VT silent?</strong><p style="font-size:15px; color:var(--slate); margin-top:4px;">At 44.7% specificity, loud alarms would cause alarm fatigue; logged silently in the ER handoff packet.</p></div>
+        <div class="surface" style="padding:18px; background:var(--porcelain);"><strong>Why was HARD-NEG rejected?</strong><p style="font-size:15px; color:var(--slate); margin-top:4px;">Degraded all 4 benchmarks (Real n=355 dropped 0.9152 &rarr; 0.9139); kept original Personal Baseline v4.</p></div>
+        <div class="surface" style="padding:18px; background:var(--porcelain);"><strong>Does it replace Troponin?</strong><p style="font-size:15px; color:var(--slate); margin-top:4px;">Never. Green L0 outputs NO_CLEAR_AMI_TROPONIN_WARN because ~26% of NSTEMIs lack clear ECG shifts.</p></div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- WORKING HARDWARE POC POP-OUT -->
-<div id="poc-modal" onclick="if(event.target===this) togglePocModal()">
-  <div class="glass emerald-edge" style="width:min(580px,92vw); padding:24px; gap:12px; background:#0A0B0E;">
+<!-- 5 HONEST LIMITATIONS MODAL -->
+<div id="lim-modal" onclick="if(event.target===this) toggleLimModal()">
+  <div class="qa-card" style="width:min(760px, 92vw);">
     <div style="display:flex; justify-content:space-between; align-items:center;">
-      <span class="eyebrow emerald">WORKING HARDWARE POC &middot; VERIFIED</span>
-      <button class="chrome-btn" onclick="togglePocModal()">Close</button>
+      <span class="tag amber">ALL 5 HONEST LIMITATIONS &amp; MITIGATIONS</span>
+      <button class="pill-btn" onclick="toggleLimModal()">Close</button>
     </div>
-    <h3><code>firmware/esp32_c3_ppg_poc</code></h3>
-    <p><strong>ESP32-C3 Super Mini + MAX30102</strong> connected over 4 wires (VCC, GND, SDA, SCL).</p>
-    <p>&bull; Computes real-time <strong>HR</strong> + <strong>RMSSD</strong> on-chip.</p>
-    <p>&bull; Skin contact guard: rejects unmounted sensor when <code>ir &lt; 50,000</code>.</p>
-    <p>&bull; Autonomous <code>stage1_trigger</code> fires on <code>HR &gt; 115</code>, <code>HR &lt; 45</code>, or <code>RMSSD &lt; 12 ms</code>.</p>
+    <ol style="padding-left:22px; display:flex; flex-direction:column; gap:12px; font-size:16px; color:var(--slate);">
+      <li><strong style="color:var(--ink);">Pre-Hardware Research Prototype:</strong> No live human skin trial yet &mdash; mitigated by hardened SQI + planned 20&ndash;30 volunteer P2 study.</li>
+      <li><strong style="color:var(--ink);">n=355 Same-Patient Longitudinal Gap:</strong> Addressed in v5 via MIMIC-IV-ECG (800K ECGs) + EMA personal baseline adaptation.</li>
+      <li><strong style="color:var(--ink);">73.54% NSTEMI Biological Ceiling:</strong> Troponin blood test always required; device never outputs "Healthy".</li>
+      <li><strong style="color:var(--ink);">LCx (0.741) &amp; Silent VF/VT (Spec 44.7%):</strong> 4 leads lack posterior V7&ndash;V9; VF/VT restricted to silent ER note.</li>
+      <li><strong style="color:var(--ink);">Digital OMI/PAT Validation:</strong> Verified digitally; awaiting raw MAX30001/MAX30102 R/J/S/T + PPG foot coupling in P2.</li>
+    </ol>
   </div>
 </div>
 
 <!-- OPTIONAL PRESENTER HUD (PRESS P) -->
-<aside id="presenter-hud">
+<aside id="hud">
   <div style="display:flex; justify-content:space-between; align-items:center;">
-    <span class="eyebrow crimson">PRESENTER HUD</span>
-    <span class="mono" id="hud-timer" style="font-size:15px; font-weight:700;">03:00</span>
+    <span class="tag red">PRESENTER HUD</span>
+    <span class="mono" id="hud-t" style="font-size:17px; font-weight:700;">03:00</span>
   </div>
   <div style="display:flex; gap:6px;">
-    <button class="btn" onclick="startTimer(180)" style="padding:4px 8px; font-size:10px;">3m</button>
-    <button class="btn" onclick="startTimer(60)" style="padding:4px 8px; font-size:10px;">60s</button>
-    <button class="btn" onclick="stopTimer()" style="padding:4px 8px; font-size:10px;">Pause</button>
+    <button class="pill-btn" onclick="runTimer(180)" style="padding:4px 10px; font-size:12px;">3m</button>
+    <button class="pill-btn" onclick="runTimer(60)" style="padding:4px 10px; font-size:12px;">60s</button>
+    <button class="pill-btn" onclick="clearInterval(tInt)" style="padding:4px 10px; font-size:12px;">Pause</button>
   </div>
-  <p id="hud-cue" style="font-size:12px; color:var(--slate); line-height:1.45;"></p>
+  <p id="hud-cue" style="font-size:14px; color:var(--slate);"></p>
 </aside>
 
 <script>
 (() => {
-  const SCENES = Array.from(document.querySelectorAll('.scene'));
-  const TOTAL = SCENES.length;
-  const HERO_CORE = document.getElementById('hero-core');
-  const HERO_LAYERS = Array.from(document.querySelectorAll('.hero-morph-layer'));
-  const HERO_CHOKE = document.getElementById('hero-choke');
-  const COUNTER = document.getElementById('scene-counter');
-  const SCRUB_RAIL = document.getElementById('scrub-rail');
-  const SCRUB_PREV = document.getElementById('scrub-preview');
+  const SLIDES = Array.from(document.querySelectorAll('.slide'));
+  const TOTAL = SLIDES.length;
+  const COUNTER = document.getElementById('slide-counter');
+  const RAIL = document.getElementById('prog-rail');
+  const PREV = document.getElementById('nav-preview');
 
   const META = [
-    { t: 'IS [HEART] CHA', cue: 'Open calm: pause on the pulsing heart. State the 4 SSOT anchors and the research disclaimer.' },
-    { t: 'The Clinical Crisis', cue: 'Toggle Standard Smartwatch vs Ischa 4-Lead to show why Lead I misses V2 (LAD) and II (RCA).' },
-    { t: 'CardioGuard Hardware', cue: 'Click through the 5 subsystems and pop open the working ESP32-C3 + MAX30102 4-wire PoC.' },
-    { t: '4-Lead Signal Alchemy', cue: 'Switch Phase A (zero-phase filter) to Phase B (12 noisy beats collapsing into 1 median beat).' },
-    { t: '10-Teacher Distillation', cue: 'Emphasize zero patient leakage (PTB-XL Fold 10 + external cath ACS/OMI) and 0.00017 INT8 delta.' },
-    { t: '2-Tier + 12-Feat Fusion', cue: 'Highlight 45.2% wrist escalation and cath-confirmed STEMI 94.29% -> 95.24% (200/210).' },
-    { t: 'Lab 1: Baseline + Conformal', cue: 'Toggle Raw vs Full to watch FPR collapse -93.8%, then scrub the Conformal traffic light.' },
-    { t: '128-d Multi-Task Spine', cue: 'One 128-float spine powers Culprit, Arrhythmia (0.9230), Virtual 12L (r=0.9475), and EN/AR explainer.' },
-    { t: 'OMI Equivalents & dST/dt', cue: 'Walk through Sgarbossa, De Winter, Wellens, and the dynamic dST/dt velocity ribbon.' },
-    { t: 'Lab 2: 4-Gate & 0 dB Lock', cue: 'Drag the SNR slider to 0 dB live: watch the waveform corrupt and SQI lock at 100.00% rejection.' },
-    { t: 'Grad-CAM, PAT & FHIR QR', cue: 'Prove explainability (layer4 ST focus), shock PAT timing, and offline scannable FHIR QR.' },
-    { t: 'Radical Scientific Honesty', cue: 'Own real same-patient n=355 (0.9152, 28.17% retake), rejected HARD-NEG, and all 5 limits.' },
-    { t: 'C99 Zero-Malloc & CI', cue: 'Point to 38 Python modules, zero-malloc C99 parity, 3 green CI jobs, and honest HIL latency stance.' },
-    { t: 'Roadmap P2->P3 & Loop', cue: 'Close on P2 HIL + volunteer SQI and P3 MIMIC-IV-ECG + shadow pilot. Hit Replay to loop.' }
+    ['Magazine Cover Hero', 'Open calm on the porcelain cover. Anchor the 4 SSOT stats & research disclaimer.'],
+    ['The 20-Minute Window', 'Flip the red toggle from Smartwatch 1-Lead to Ischa 4-Lead Geometry live.'],
+    ['CardioGuard Hardware & C3 PoC', 'Walk through 01–05 floating pills and point out the working ESP32-C3 4-wire PoC.'],
+    ['Signal Alchemy (ECG Paper)', 'Click Step 1 (Zero-Phase) then Step 2 (12 beats collapsing to 1 Median Beat).'],
+    ['10-Teacher -> 324 KB', 'Highlight zero leakage (Fold 10 + external cath ACS/OMI) and 0.00017 INT8 delta.'],
+    ['Adaptive 2-Tier + Fusion', 'Emphasize 95.24% STEMI (200/210) and honest 73.54% NSTEMI Troponin ceiling.'],
+    ['Before / After Curtain Lab', 'Drag the vertical curtain live from 33.52% -> 2.15% FPR, then scrub Conformal.'],
+    ['128-d Four Superpowers', 'One embedding powers Culprit, Arrhythmia 0.9230, Virtual 12L r=0.9475, EN/AR.'],
+    ['Hidden Killers (OMI Blades)', 'Click Sgarbossa, De Winter, and Wellens blades to expand each signature live.'],
+    ['Dry-Electrode Noise Lab', 'Drag noise to 0 dB live to trigger the Swiss Red 100.00% REJECTED stamp.'],
+    ['Grad-CAM, PAT & FHIR', 'Show ST attention, R-peak to PPG foot PAT timing, and scannable FHIR QR.'],
+    ['Honesty, C99 & Roadmap', 'Own real n=355 & rejected HARD-NEG; close on P2 HIL and P3 Shadow Pilot.']
   ];
 
-  // Bilingual AR translations for headings & key copy
-  const I18N_AR = {
-    s01_eye: 'سوار CARDIOGUARD · ISCHA v4 · ذكاء اصطناعي بدون إنترنت',
-    s01_sub: 'فحص مبكر لجلطة القلب الحادة على الجهاز مباشرة — بدون سحابة أو إنترنت.',
-    s01_disc: 'نموذج بحثي تعليمي (قبل مرحلة الهاردوير النهائي) — ليس جهازاً طبياً معتمداً ولا يغني عن ECG-12 أو تحليل التروبونين.',
-    s02_eye: '02 // الأزمة السريرية',
-    s02_title: 'الوقت هو عضلة القلب. موت الخلايا يبدأ خلال ~20 دقيقة.',
-    s02_sub: 'انسداد الشريان التاجي الحاد (AMI / STEMI / NSTEMI / OMI) يدمر العضلة سريعاً بينما الساعات الذكية العادية بقطب واحد عمياء عن V2 و II.',
-    s03_eye: '03 // معمارية السوار',
-    s03_title: 'سوار CardioGuard: خمس وحدات مستقلة بدون سحابة.',
-    s04_eye: '04 // خريطة الـ 4 أقطاب ومعالجة الإشارة',
+  const AR = {
+    s01_sub: 'فحص مبكر لجلطة القلب بالذكاء الاصطناعي بدون إنترنت.',
+    s01_disc: 'نموذج بحثي تعليمي (قبل مرحلة الهاردوير) — لا يغني أبداً عن رسم قلب 12 قطب أو تحليل التروبونين.',
+    s02_tag: '02 // نافذة الـ 20 دقيقة',
+    s02_title: 'عضلة القلب تبدأ بالموت خلال 20 دقيقة.',
+    s02_body: 'عندما يسد انسداد حاد (AMI / STEMI / NSTEMI / OMI) شريان LAD أو RCA أو LCx، يبدأ التلف قبل وصول المريض للطوارئ.',
+    s03_tag: '03 // معمارية الهاردوير',
+    s03_title: 'خمس وحدات أوفلاين. صفر سحابة.',
+    s04_tag: '04 // معالجة الإشارة على ورق ECG حقيقي',
     s04_title: '12 نبضة مشوشة ← نبضة وسطية جراحية واحدة.',
-    s05_eye: '05 // نزاهة البيانات وتقطير الـ 10 معلمين',
-    s05_title: 'عشرة معلمين بـ 12 قطباً مضغوطون 4× إلى 324.41 KB.',
-    s06_eye: '06 // الفحص التكيفي + دمج 12 ميزة سريرية',
-    s06_title: 'فرز المعصم ← الصدر بـ 4 أقطاب ← دمج 1.46 KB.',
-    s07_eye: '07 // مختبر تفاعلي 1 · البصمة الشخصية + Conformal',
-    s07_title: 'قارن قلبك بنفسه. واعرف متى تتوقف عن التخمين.',
-    s08_eye: '08 // ذكاء متعدد المهام من عمود 128-d واحد',
-    s08_title: 'أربع وحدات سريرية بدون شبكات عصبية مكررة.',
-    s09_eye: '09 // القتلة الصامتون (مكافئات OMI) والفرز الديناميكي',
-    s09_title: 'رصد الانسدادات الخطرة التي تفوت قواعد STEMI التقليدية.',
-    s10_eye: '10 // مختبر تفاعلي 2 · بوابات القرار واختبار 0 dB',
-    s10_title: 'اسحب الضوضاء إلى 0 dB وشاهد بوابة SQI تُغلق بنسبة 100%.',
-    s11_eye: '11 // التفسير البصري Grad-CAM ومراقبة الصدمة PAT',
-    s11_title: 'انتباه قابل للتدقيق، توقيت الصدمة، وتقرير طوارئ FHIR.',
-    s12_eye: '12 // الشفافية العلمية الصارمة',
-    s12_title: 'المحكّمون يتذكرون الصدق العلمي أكثر من المبالغة.',
-    s13_eye: '13 // الإثبات الهندسي · C99 بدون malloc و CI أخضر',
-    s13_title: 'قابل للتكرار من أبحاث Python حتى كود C99 المباشر.',
-    s14_eye: '14 // خارطة الطريق (P2 ← P3) والختام',
-    s14_title: 'من النموذج الأولي الموثق إلى التجربة السريرية الموازية.'
+    s05_title: 'عشرة معلمين بـ 12 قطباً مضغوطون إلى 324 KB.',
+    s06_tag: '06 // الفحص التكيفي + دمج 12 ميزة سريرية',
+    s07_tag: '07 // اسحب الستار للمقارنة المباشرة',
+    s07_title: 'قارن قلبك بنفسه.',
+    s08_tag: '08 // عمود 128-d واحد وأربع قدرات سريرية',
+    s08_title: 'تمثيل مشترك واحد بدون شبكات مكررة.',
+    s09_tag: '09 // القتلة الصامتون — اضغط لتوسيع أي بطاقة',
+    s09_title: 'مكافئات OMI الخطرة التي تفوت قواعد STEMI.',
+    s10_tag: '10 // مختبر ضوضاء الأقطاب الجافة',
+    s10_title: 'اسحب إلى 0 dB: بوابة SQI تُغلق 100%.',
+    s11_tag: '11 // الثقة السريرية: Grad-CAM و PAT و FHIR',
+    s11_title: 'اعرض الموجة. وسلّم تقرير الطوارئ.',
+    s12_tag: '12 // الصدق العلمي الصارم وخارطة الطريق',
+    s12_title: 'علم صادق. ومسار واضح للعيادة.'
   };
-  const I18N_EN = {};
-  document.querySelectorAll('[data-i18n]').forEach(el => { I18N_EN[el.dataset.i18n] = el.textContent; });
+  const EN = {};
+  document.querySelectorAll('[data-i18n]').forEach(el => { EN[el.dataset.i18n] = el.textContent; });
 
-  let idx = 0, isAr = false, alchemyPhase = 0, snrIdx = 0, wheelLock = 0;
+  let idx = 0, isAr = false, s02Mode = 'watch', s04Step = 0, snrIdx = 0, wheelLock = 0;
 
-  /* ── Build Hair-Thin Bottom Scrubber ── */
-  META.forEach((m, i) => {
-    const seg = document.createElement('div');
-    seg.className = 'scrub-seg' + (i === 0 ? ' active' : '');
-    seg.onmouseenter = () => { SCRUB_PREV.textContent = `${String(i+1).padStart(2,'0')} · ${m.t}`; SCRUB_PREV.classList.add('show'); };
-    seg.onmouseleave = () => SCRUB_PREV.classList.remove('show');
-    seg.onclick = () => goTo(i);
-    SCRUB_RAIL.appendChild(seg);
+  META.forEach(([title], i) => {
+    const s = document.createElement('div');
+    s.className = 'prog-seg' + (i === 0 ? ' active' : '');
+    s.onmouseenter = () => { PREV.textContent = `${String(i+1).padStart(2,'0')} · ${title}`; PREV.classList.add('show'); };
+    s.onmouseleave = () => PREV.classList.remove('show');
+    s.onclick = () => goTo(i);
+    RAIL.appendChild(s);
   });
-
-  /* ── Persistent Hero Morph Choreography ── */
-  function updateHero(i) {
-    const states = [
-      { layer: 'heart',    tf: 'translate3d(0px, -14px, 0) scale(0.92)', op: 1, choke: 0 },   // 01 Center sandwich
-      { layer: 'heart',    tf: 'translate3d(28vw, 6px, 0) scale(1.16)',  op: 0.95, choke: 1 },// 02 Glide right + choke
-      { layer: 'hardware', tf: 'translate3d(0px, -62px, 0) scale(1.06)', op: 0.92, choke: 0 },// 03 Hardware morph
-      { layer: 'heart',    tf: 'translate3d(-32vw, 10px, 0) scale(0.65)',op: 0.14, choke: 0 },// 04 Subtle backdrop
-      { layer: 'ring',     tf: 'translate3d(26vw, 0px, 0) scale(0.88)',  op: 0.28, choke: 0 },// 05 Prism ring
-      { layer: 'ring',     tf: 'translate3d(0px, 0px, 0) scale(1.15)',   op: 0.18, choke: 0 },// 06 Split flow
-      { layer: 'ring',     tf: 'translate3d(24vw, 0px, 0) scale(1.05)',  op: 0.25, choke: 0 },// 07 Baseline lab
-      { layer: 'ring',     tf: 'translate3d(0px, 0px, 0) scale(1.22)',   op: 0.22, choke: 0 },// 08 Prism fan-out
-      { layer: 'heart',    tf: 'translate3d(0px, -18px, 0) scale(0.75)', op: 0.12, choke: 0 },// 09 OMI cards
-      { layer: 'hardware', tf: 'translate3d(0px, 0px, 0) scale(0.95)',   op: 0.12, choke: 0 },// 10 Noise lab
-      { layer: 'heart',    tf: 'translate3d(-26vw, 0px, 0) scale(0.72)', op: 0.12, choke: 0 },// 11 Clinical proof
-      { layer: 'ring',     tf: 'translate3d(0px, 0px, 0) scale(0.88)',   op: 0.12, choke: 0 },// 12 Honesty
-      { layer: 'hardware', tf: 'translate3d(0px, 10px, 0) scale(0.85)',  op: 0.14, choke: 0 },// 13 Engineering
-      { layer: 'heart',    tf: 'translate3d(0px, -16px, 0) scale(0.82)', op: 0.30, choke: 0 } // 14 Finale
-    ][i];
-    HERO_CORE.style.transform = states.tf;
-    HERO_CORE.style.opacity = states.op;
-    HERO_LAYERS.forEach(l => l.classList.toggle('active', l.dataset.hero === states.layer));
-    HERO_CHOKE.style.opacity = states.choke;
-  }
 
   window.goTo = (n, force = false) => {
     n = Math.max(0, Math.min(TOTAL - 1, n));
     if (n === idx && !force) return;
-    SCENES[idx].classList.remove('active');
-    SCENES[n].classList.add('active');
+    SLIDES[idx].classList.remove('active');
+    SLIDES[n].classList.add('active');
     idx = n;
     COUNTER.textContent = `${String(n+1).padStart(2,'0')} / ${TOTAL}`;
-    Array.from(SCRUB_RAIL.children).forEach((s, i) => {
-      s.classList.toggle('active', i === n);
-      s.classList.toggle('done', i < n);
+    Array.from(RAIL.children).forEach((seg, i) => {
+      seg.classList.toggle('active', i === n);
+      seg.classList.toggle('done', i < n);
     });
-    document.getElementById('hud-cue').textContent = META[n].cue;
-    updateHero(n);
+    document.getElementById('hud-cue').textContent = META[n][1];
     try { history.replaceState(null, '', '#' + (n + 1)); } catch (_) {}
-
-    if (n === 4) {
-      setTimeout(() => document.querySelectorAll('.t-bar').forEach(b => { b.style.height = b.dataset.h + '%'; }), 120);
-    }
+    if (n === 4) setTimeout(() => document.querySelectorAll('.w-fill').forEach(b => { b.style.width = b.dataset.w + '%'; }), 120);
   };
 
-  window.replayCinema = () => {
-    HERO_CORE.style.transform = 'scale(1.85)';
-    setTimeout(() => goTo(0), 220);
-  };
-
-  /* ── Interactive Controls ── */
+  /* Bilingual Toggle */
   window.toggleLang = () => {
     isAr = !isAr;
     document.documentElement.dir = isAr ? 'rtl' : 'ltr';
     document.documentElement.lang = isAr ? 'ar' : 'en';
-    document.getElementById('btn-lang').textContent = isAr ? 'EN' : 'AR';
+    document.getElementById('btn-lang').textContent = isAr ? 'EN' : 'العربية';
     document.querySelectorAll('[data-i18n]').forEach(el => {
-      const k = el.dataset.i18n;
-      el.textContent = isAr ? (I18N_AR[k] || I18N_EN[k]) : I18N_EN[k];
+      el.textContent = isAr ? (AR[el.dataset.i18n] || EN[el.dataset.i18n]) : EN[el.dataset.i18n];
     });
   };
-  window.toggleQA = () => document.getElementById('qa-modal').classList.toggle('open');
+  window.toggleQA = () => document.getElementById('qa-drawer').classList.toggle('open');
   window.setQATab = (t) => {
-    document.querySelectorAll('[data-qatab]').forEach(b => b.classList.toggle('active', Number(b.dataset.qatab) === t));
-    document.querySelectorAll('[data-qapane]').forEach(p => p.classList.toggle('active', Number(p.dataset.qapane) === t));
+    document.querySelectorAll('[data-qt]').forEach(b => b.classList.toggle('active', Number(b.dataset.qt) === t));
+    document.querySelectorAll('[data-qp]').forEach(p => p.classList.toggle('active', Number(p.dataset.qp) === t));
   };
-  window.togglePresenter = () => document.getElementById('presenter-hud').classList.toggle('open');
-  window.togglePocModal = () => document.getElementById('poc-modal').classList.toggle('open');
+  window.toggleLimModal = () => document.getElementById('lim-modal').classList.toggle('open');
   window.toggleFullscreen = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); };
-  window.selectHw = (el) => { document.querySelectorAll('.hw-node').forEach(n => n.classList.remove('active')); el.classList.add('active'); };
-  window.toggleLim = (btn) => { btn.parentElement.classList.toggle('open'); };
+  window.pickHw = (el) => { document.querySelectorAll('.hw-pill').forEach(p => p.classList.remove('active')); el.classList.add('active'); };
+  window.openBlade = (i) => { document.querySelectorAll('.blade').forEach((b, j) => b.classList.toggle('active', j === i)); };
 
-  /* Timer */
-  let tSec = 180, tInt = null;
-  const renderT = () => { document.getElementById('hud-timer').textContent = `${String(Math.floor(tSec/60)).padStart(2,'0')}:${String(tSec%60).padStart(2,'0')}`; };
-  window.startTimer = (s) => { clearInterval(tInt); tSec = s; renderT(); tInt = setInterval(() => { if (tSec > 0) { tSec--; renderT(); } }, 1000); };
-  window.stopTimer = () => clearInterval(tInt);
+  /* Timer HUD */
+  let tSec = 180; window.tInt = null;
+  const drawT = () => { document.getElementById('hud-t').textContent = `${String(Math.floor(tSec/60)).padStart(2,'0')}:${String(tSec%60).padStart(2,'0')}`; };
+  window.runTimer = (s) => { clearInterval(window.tInt); tSec = s; drawT(); window.tInt = setInterval(() => { if (tSec > 0) { tSec--; drawT(); } }, 1000); };
 
-  /* Scene 02 Comparison Lens */
-  window.setCrisisLens = (mode) => {
-    const isIscha = mode === 'ischa';
-    document.getElementById('cmp-watch').classList.toggle('active', !isIscha);
-    document.getElementById('cmp-ischa').classList.toggle('active', isIscha);
-    const card = document.getElementById('crisis-card');
-    card.className = 'glass ' + (isIscha ? 'emerald-edge' : 'crimson-edge');
-    document.getElementById('crisis-tag').className = 'eyebrow ' + (isIscha ? 'emerald' : 'crimson');
-    document.getElementById('crisis-tag').textContent = isIscha ? 'ISCHA 4-LEAD CLINICAL GEOMETRY' : 'CONSUMER 1-LEAD LIMITATION';
-    document.getElementById('crisis-head').textContent = isIscha ? 'Triangulates Anterior (V2), Inferior (II) & Lateral (I, V5)' : 'AFib-focused — blind to Anterior V2 & Inferior II';
-    document.getElementById('crisis-body').textContent = isIscha
-      ? '500 Hz 4-lead geometry captures LAD ST elevation in V2, RCA shifts in Lead II, and LCx lateral shifts in I/V5 completely offline.'
-      : 'Single limb Lead I only glances at the lateral wall. Classic proximal LAD anterior ST-elevation (V2) and RCA inferior ischemia (Lead II) remain invisible until clinical collapse.';
-    document.getElementById('crisis-pills').innerHTML = isIscha
-      ? '<span class="pill emerald">V2 (LAD): 0.8179</span><span class="pill emerald">II (RCA): 0.8003</span><span class="pill emerald">I/V5 (LCx): 0.7414</span>'
-      : '<span class="pill crimson">V2 (LAD): Blind</span><span class="pill crimson">II (RCA): Blind</span><span class="pill amber">I (Lateral): Partial</span>';
+  /* Slide 02 Toggle */
+  window.setS02Mode = (m) => {
+    s02Mode = m;
+    const isI = m === 'ischa';
+    const bW = document.getElementById('s02-btn-watch'), bI = document.getElementById('s02-btn-ischa');
+    bW.style.background = isI ? 'rgba(255,255,255,0.16)' : '#FFFFFF'; bW.style.color = isI ? '#FFFFFF' : '#D92D20';
+    bI.style.background = isI ? '#FFFFFF' : 'rgba(255,255,255,0.16)'; bI.style.color = isI ? '#D92D20' : '#FFFFFF';
+    document.getElementById('s02-head').textContent = isI ? 'Full 4-Lead Geometry (I, II, V2, V5 @ 500 Hz).' : 'Blind to Anterior V2 & Inferior II.';
+    document.getElementById('s02-desc').textContent = isI
+      ? 'Triangulates LAD ST-elevation in V2, inferior RCA shifts in Lead II, and lateral LCx shifts in I/V5 completely offline.'
+      : 'Consumer watches record Lead I for AFib screening — leaving life-threatening proximal LAD and inferior RCA occlusions invisible.';
   };
 
-  /* Scene 04 Alchemy Phase */
-  window.setAlchemyPhase = (p) => {
-    alchemyPhase = p;
-    document.getElementById('btn-phase-a').classList.toggle('active', p === 0);
-    document.getElementById('btn-phase-b').classList.toggle('active', p === 1);
-    document.getElementById('alchemy-caption').textContent = p === 0
-      ? 'Phase A: Zero-phase bandpass removes wander & 50/60 Hz without shifting ST segment.'
-      : 'Phase B: 12 R-peak beats stack into 1 razor-sharp Median Beat with J-point & ST60 calipers.';
+  /* Slide 04 Step */
+  window.setS04Step = (s) => {
+    s04Step = s;
+    document.getElementById('s04-step1').classList.toggle('active', s === 0);
+    document.getElementById('s04-step2').classList.toggle('active', s === 1);
+    document.getElementById('s04-caption').textContent = s === 0
+      ? 'Zero-phase scanline erases drift & powerline noise without distorting the ST segment.'
+      : '12 individual beats collapse onto one surgical Median Beat with J-point & ST60 calipers.';
   };
 
-  /* Scene 07 Interactive Lab 1 */
-  window.setLab1Mode = (m) => {
-    const full = m === 'full';
-    document.getElementById('lab1-raw').classList.toggle('active', !full);
-    document.getElementById('lab1-full').classList.toggle('active', full);
-    const pill = document.getElementById('lab1-delta-pill');
-    pill.textContent = full ? '-93.8% FALSE ALARMS' : 'RAW BASELINE (NO CONFORMAL)';
-    pill.className = 'pill ' + (full ? 'emerald' : 'crimson');
+  /* Slide 07 Draggable Curtain */
+  const baStage = document.getElementById('ba-stage');
+  const baBefore = document.getElementById('ba-before');
+  const baHandle = document.getElementById('ba-handle');
+  window.setCurtain = (pct) => {
+    pct = Math.max(4, Math.min(96, pct));
+    baBefore.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+    baHandle.style.left = pct + '%';
+  };
+  let dragging = false;
+  baStage.addEventListener('pointerdown', (e) => { dragging = true; const r = baStage.getBoundingClientRect(); setCurtain(((e.clientX - r.left)/r.width)*100); });
+  window.addEventListener('pointermove', (e) => { if (!dragging) return; const r = baStage.getBoundingClientRect(); setCurtain(((e.clientX - r.left)/r.width)*100); });
+  window.addEventListener('pointerup', () => { dragging = false; });
 
-    const setRow = (id, pct, barW, col) => {
-      document.getElementById(id + '-txt').textContent = pct;
-      document.getElementById(id + '-txt').style.color = col;
-      const b = document.getElementById(id + '-bar');
-      b.style.width = barW + '%'; b.style.backgroundColor = col;
-    };
-    if (full) {
-      setRow('fpr-amin', '0.32%', 1.2, '#10B981');
-      setRow('fpr-miall', '1.11%', 3.5, '#10B981');
-      setRow('fpr-card', '2.15%', 6.5, '#10B981');
-    } else {
-      setRow('fpr-amin', '5.13%', 15.5, '#E11D48');
-      setRow('fpr-miall', '17.77%', 53.0, '#E11D48');
-      setRow('fpr-card', '33.52%', 100.0, '#E11D48');
-    }
+  window.updateS07Traffic = (v) => {
+    const p = Number(v) / 100;
+    document.getElementById('s07-prob').textContent = (p * 100).toFixed(1) + '%';
+    const st = document.getElementById('s07-status');
+    if (p <= 0.2365) { st.className = 'chip green'; st.textContent = 'NO_CLEAR_AMI_TROPONIN_WARN'; }
+    else if (p >= 0.7398) { st.className = 'chip red'; st.textContent = 'HIGH RISK → 2-OF-3 CONFIRMATION'; }
+    else { st.className = 'chip amber'; st.textContent = 'RETAKE_10S (23.65% – 73.98%)'; }
   };
 
-  window.updateConfScrub = (val) => {
-    const p = Number(val) / 100;
-    document.getElementById('conf-pct').textContent = (p * 100).toFixed(1) + '%';
-    const box = document.getElementById('conf-zone-box');
-    const code = document.getElementById('conf-zone-code');
-    const title = document.getElementById('conf-zone-title');
-    const desc = document.getElementById('conf-zone-desc');
-    if (p <= 0.2365) {
-      box.className = 'glass emerald-edge'; code.className = 'eyebrow emerald';
-      code.textContent = 'NO_CLEAR_AMI_TROPONIN_WARN'; title.textContent = 'Green Zone (≤ 23.65%)';
-      desc.textContent = 'No acute ECG elevation detected — still warns to obtain Troponin if chest pain persists. Never says "Healthy".';
-    } else if (p >= 0.7398) {
-      box.className = 'glass crimson-edge'; code.className = 'eyebrow crimson';
-      code.textContent = 'HIGH_RISK → 2-OF-3 CONFIRMATION'; title.textContent = 'Crimson Zone (≥ 73.98%)';
-      desc.textContent = 'Triggers immediate 2-of-3 temporal verification (or instant L3 override if prob ≥ 0.92).';
-    } else {
-      box.className = 'glass amber-edge'; code.className = 'eyebrow amber';
-      code.textContent = 'RETAKE_10S'; title.textContent = 'Amber Zone (23.65% – 73.98%)';
-      desc.textContent = 'Statistical humility: model refuses to guess in the gray zone and requests a calm 10-second retake.';
-    }
-  };
-
-  /* Scene 10 Interactive Lab 2 (SSOT Noise Stress Test) */
-  const SNR_DATA = [
-    { lbl: 'Clean (Fold 10, n=2,055)', acc: '89.78%', rej: '10.22%', fpr: '1.11%', lock: false, noise: 0.0 },
-    { lbl: '24 dB Synthetic Mixed',    acc: '89.78%', rej: '10.22%', fpr: '1.11%', lock: false, noise: 0.12 },
-    { lbl: '18 dB Synthetic Mixed',    acc: '89.78%', rej: '10.22%', fpr: '1.19%', lock: false, noise: 0.24 },
-    { lbl: '12 dB Synthetic Mixed',    acc: '88.95%', rej: '11.05%', fpr: '2.96%', lock: false, noise: 0.45 },
-    { lbl: '6 dB Severe Dry-Electrode',acc: '66.52%', rej: '33.48% (Retake 60.00%)', fpr: '36.85%', lock: false, noise: 0.78 },
-    { lbl: '0 dB Destroyed Signal',    acc: '0.00%',  rej: '100.00% LOCKED', fpr: 'BLOCKED', lock: true, noise: 1.35 }
+  /* Slide 10 Noise Lab */
+  const SNR = [
+    { lbl: 'Clean (PTB-XL Fold 10, n=2,055)', pass: '89.78%', rej: '10.22%', fpr: '1.11%', lock: false, n: 0 },
+    { lbl: '24 dB Synthetic Mixed Noise',     pass: '89.78%', rej: '10.22%', fpr: '1.11%', lock: false, n: 0.14 },
+    { lbl: '18 dB Synthetic Mixed Noise',     pass: '89.78%', rej: '10.22%', fpr: '1.19%', lock: false, n: 0.28 },
+    { lbl: '12 dB Moderate Motion/EMG',       pass: '88.95%', rej: '11.05%', fpr: '2.96%', lock: false, n: 0.50 },
+    { lbl: '6 dB Severe Dry-Electrode Noise', pass: '66.52%', rej: '33.48% (60% Retake)', fpr: '36.85%', lock: false, n: 0.85 },
+    { lbl: '0 dB Destroyed Signal',           pass: '0.00%',  rej: '100.00% LOCKED', fpr: 'BLOCKED', lock: true, n: 1.45 }
   ];
-  window.updateSnrLab = (v) => {
-    snrIdx = Number(v);
-    const d = SNR_DATA[snrIdx];
-    const lbl = document.getElementById('snr-label');
-    lbl.textContent = d.lbl;
-    lbl.style.color = d.lock ? '#E11D48' : snrIdx >= 4 ? '#F59E0B' : '#10B981';
-    document.getElementById('snr-accept').textContent = 'SQI Accept: ' + d.acc;
-    document.getElementById('snr-reject').textContent = 'Reject: ' + d.rej;
-    document.getElementById('snr-fpr').textContent = 'Conf FPR: ' + d.fpr;
-    const g2 = document.getElementById('gate2-card');
-    g2.className = 'glass ' + (d.lock ? 'crimson-edge' : snrIdx >= 4 ? 'amber-edge' : 'emerald-edge');
-    document.getElementById('gate2-lbl').className = 'eyebrow ' + (d.lock ? 'crimson' : snrIdx >= 4 ? 'amber' : 'emerald');
-    document.getElementById('gate2-txt').textContent = d.lock ? 'LOCKED · 100.00% REJECTED' : (snrIdx >= 4 ? '33.48% REJECTED' : 'PASS · SNR ≥ 6.0 dB');
+  window.updateS10Noise = (v) => {
+    snrIdx = Number(v); const d = SNR[snrIdx];
+    document.getElementById('s10-level').textContent = d.lbl;
+    document.getElementById('s10-pass').textContent = 'SQI Pass: ' + d.pass;
+    document.getElementById('s10-rej').textContent = 'Reject: ' + d.rej;
+    document.getElementById('s10-fpr').textContent = 'Conf FPR: ' + d.fpr;
+    document.getElementById('s10-stamp').classList.toggle('show', d.lock);
+    const g2 = document.getElementById('s10-gate2');
+    g2.className = 'chip ' + (d.lock ? 'red' : snrIdx >= 4 ? 'amber' : 'green');
+    g2.textContent = d.lock ? '2. SQI LOCKED (100%)' : '2. Hardened SQI';
   };
 
-  /* ── Keyboard, Wheel & Touch Navigation ── */
+  /* Keyboard, Wheel, Swipe & Subtle Parallax */
   window.addEventListener('keydown', (e) => {
     if (e.target.tagName === 'INPUT') return;
     const k = e.key.toLowerCase();
-    if (e.key === 'Escape') { document.getElementById('qa-modal').classList.remove('open'); document.getElementById('poc-modal').classList.remove('open'); return; }
+    if (e.key === 'Escape') { document.getElementById('qa-drawer').classList.remove('open'); document.getElementById('lim-modal').classList.remove('open'); return; }
     if (k === 'q') { toggleQA(); return; }
-    if (k === 'p') { togglePresenter(); return; }
+    if (k === 'p') { document.getElementById('hud').classList.toggle('open'); return; }
     if (k === 'f') { toggleFullscreen(); return; }
-    if (document.getElementById('qa-modal').classList.contains('open')) return;
+    if (document.getElementById('qa-drawer').classList.contains('open')) return;
     if (['ArrowRight',' ','PageDown'].includes(e.key)) { e.preventDefault(); goTo(idx + 1); }
     else if (['ArrowLeft','PageUp'].includes(e.key)) { e.preventDefault(); goTo(idx - 1); }
-    else if (e.key === 'Home') goTo(0);
-    else if (e.key === 'End') goTo(TOTAL - 1);
-    else if (k >= '1' && k <= '9') goTo(Number(k) - 1);
+    else if (e.key === 'Home') goTo(0); else if (e.key === 'End') goTo(TOTAL - 1);
   });
   window.addEventListener('wheel', (e) => {
-    if (document.getElementById('qa-modal').classList.contains('open')) return;
+    if (document.getElementById('qa-drawer').classList.contains('open')) return;
     const now = performance.now(); if (now - wheelLock < 650) return;
     if (Math.abs(e.deltaY) > 28) { wheelLock = now; goTo(idx + (e.deltaY > 0 ? 1 : -1)); }
   }, { passive: true });
-  let touchX = 0;
-  window.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
-  window.addEventListener('touchend', (e) => {
-    const dx = e.changedTouches[0].clientX - touchX;
-    if (Math.abs(dx) > 55) goTo(idx + (dx < 0 ? 1 : -1));
-  }, { passive: true });
-
-  // Subtle mouse parallax on Scene 01
-  window.addEventListener('pointermove', (e) => {
-    if (idx !== 0) return;
-    const px = (e.clientX / window.innerWidth - 0.5) * 14;
-    const py = (e.clientY / window.innerHeight - 0.5) * 10;
-    HERO_CORE.style.transform = `translate3d(${px}px, ${-14 + py}px, 0) scale(0.92)`;
+  let tx = 0;
+  window.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+  window.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 55) goTo(idx + (dx < 0 ? 1 : -1)); }, { passive: true });
+  const heroHeart = document.getElementById('hero-heart');
+  window.addEventListener('pointermove', e => {
+    if (idx !== 0 || !heroHeart) return;
+    const px = (e.clientX / window.innerWidth - 0.5) * 16, py = (e.clientY / window.innerHeight - 0.5) * 12;
+    heroHeart.style.transform = `translate3d(${px}px, ${py}px, 0)`;
   });
 
-  /* ── 60fps CANVASES (Layer 0 Ambient + Scene 04, 10, 11) ── */
-  function ecg(ph, stElev = 0, noise = 0) {
+  /* ── MATHEMATICAL PHYSIOLOGICAL ECG CANVASES (60FPS) ── */
+  function ecg(ph, st = 0, nz = 0, invT = false) {
     const p = 0.13 * Math.exp(-0.5 * Math.pow((ph - 0.16) / 0.032, 2));
     const q = -0.14 * Math.exp(-0.5 * Math.pow((ph - 0.275) / 0.012, 2));
     const r = 1.0 * Math.exp(-0.5 * Math.pow((ph - 0.30) / 0.014, 2));
     const s = -0.22 * Math.exp(-0.5 * Math.pow((ph - 0.325) / 0.013, 2));
-    const t = 0.28 * Math.exp(-0.5 * Math.pow((ph - 0.56) / 0.055, 2));
-    const st = stElev * Math.exp(-0.5 * Math.pow((ph - 0.43) / 0.08, 2));
-    const nz = noise ? (Math.sin(ph * 113) * 0.35 + Math.sin(ph * 241) * 0.25) * noise : 0;
-    return p + q + r + s + t + st + nz;
+    const t = (invT ? -0.34 : 0.28) * Math.exp(-0.5 * Math.pow((ph - 0.56) / 0.055, 2));
+    const elev = st * Math.exp(-0.5 * Math.pow((ph - 0.43) / 0.08, 2));
+    const noise = nz ? (Math.sin(ph * 119) * 0.36 + Math.sin(ph * 257) * 0.24) * nz : 0;
+    return p + q + r + s + t + elev + noise;
   }
 
-  const ambC = document.getElementById('ambient-canvas'), ambX = ambC.getContext('2d');
-  const resizeAmb = () => { ambC.width = window.innerWidth; ambC.height = window.innerHeight; };
-  resizeAmb(); window.addEventListener('resize', resizeAmb);
+  function drawPaperGrid(ctx, w, h) {
+    ctx.fillStyle = '#FFFDF9'; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(217,45,32,0.08)'; ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 20) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 20) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(217,45,32,0.16)';
+    for (let x = 0; x < w; x += 100) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 100) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  }
 
-  const s04C = document.getElementById('s04-alchemy'), s04X = s04C.getContext('2d');
-  const s10C = document.getElementById('s10-ecg'), s10X = s10C.getContext('2d');
-  const s11GC = document.getElementById('s11-gc'), s11GX = s11GC.getContext('2d');
-  const s11PAT = document.getElementById('s11-pat'), s11PX = s11PAT.getContext('2d');
+  const c02 = document.getElementById('s02-wave').getContext('2d');
+  const c04 = document.getElementById('s04-canvas').getContext('2d');
+  const c10 = document.getElementById('s10-canvas').getContext('2d');
+  const c11g = document.getElementById('s11-gc').getContext('2d');
+  const c11p = document.getElementById('s11-pat').getContext('2d');
+  const bCtx = [0,1,2].map(i => document.getElementById('b'+i+'-wave').getContext('2d'));
 
-  function drawGradCam(data) {
-    const w = s11GC.width, h = s11GC.height;
-    s11GX.fillStyle = '#06070A'; s11GX.fillRect(0, 0, w, h);
-    const sig = data.ecg, cam = data.cam;
+  function drawGradCam(sig, cam) {
+    const w = 480, h = 220;
+    drawPaperGrid(c11g, w, h);
     for (let i = 0; i < sig.length; i++) {
       const x = (i / (sig.length - 1)) * w, a = Math.max(0, Math.min(1, cam[i]));
-      if (a > 0.22) { s11GX.fillStyle = `rgba(225,29,72,${a * 0.36})`; s11GX.fillRect(x, 0, w / sig.length + 1, h); }
+      if (a > 0.22) { c11g.fillStyle = `rgba(217,45,32,${a * 0.28})`; c11g.fillRect(x, 0, w / sig.length + 1, h); }
     }
-    s11GX.strokeStyle = '#F4F4F5'; s11GX.lineWidth = 2; s11GX.beginPath();
-    sig.forEach((v, i) => { const x = (i / (sig.length - 1)) * w, y = h * 0.62 - v * 66; if (i === 0) s11GX.moveTo(x, y); else s11GX.lineTo(x, y); });
-    s11GX.stroke();
-    s11GX.fillStyle = '#FB7185'; s11GX.font = '600 10px "JetBrains Mono", monospace'; s11GX.fillText('LAYER4 TOP-3 ST ATTENTION', 12, 20);
+    c11g.strokeStyle = '#111318'; c11g.lineWidth = 2.4; c11g.beginPath();
+    sig.forEach((v, i) => { const x = (i/(sig.length-1))*w, y = h*0.64 - v*70; if (i===0) c11g.moveTo(x,y); else c11g.lineTo(x,y); });
+    c11g.stroke();
   }
   (function initGC() {
-    const fb = () => { const n = 180, a = [], c = []; for (let i = 0; i < n; i++) { const ph = (i/n)*2.1%1; a.push(ecg(ph, 0.42, 0)); c.push(Math.exp(-0.5*Math.pow((ph-0.43)/0.08,2))); } drawGradCam({ ecg: a, cam: c }); };
-    fb();
+    const n = 180, s = [], c = [];
+    for (let i = 0; i < n; i++) { const ph = (i/n)*2%1; s.push(ecg(ph, 0.42)); c.push(Math.exp(-0.5*Math.pow((ph-0.43)/0.08,2))); }
+    drawGradCam(s, c);
     fetch('/gradcam_demo.json').then(r => r.ok ? r.json() : null).then(d => {
       if (d && Array.isArray(d.ecg) && Array.isArray(d.heatmap)) {
-        const s = Array.isArray(d.ecg[2]) ? d.ecg[2] : d.ecg[0];
-        if (s) drawGradCam({ ecg: s, cam: d.heatmap });
+        const lead = Array.isArray(d.ecg[2]) ? d.ecg[2] : d.ecg[0];
+        if (lead) drawGradCam(lead, d.heatmap);
       }
     }).catch(() => {});
   })();
 
   /* Live HTTP QR refresh */
   (function initQR() {
-    const box = document.getElementById('s11-qr-box');
+    const box = document.getElementById('s11-qr');
     if (!box || !window.QRCode) return;
     fetch('/sandbox_cases_v4.json').then(r => r.ok ? r.json() : null).then(d => {
       const raw = d?.cases?.[1]?.result?.er_handoff_json;
       if (!raw) return;
-      const c = document.createElement('canvas'); c.width = 112; c.height = 112;
-      window.QRCode.toCanvas(c, raw, { width: 112, margin: 1, color: { dark: '#050608', light: '#F4F4F5' } }, (err) => { if (!err) { box.innerHTML = ''; box.appendChild(c); } });
+      const c = document.createElement('canvas'); c.width = 116; c.height = 116;
+      window.QRCode.toCanvas(c, raw, { width: 116, margin: 1, color: { dark: '#111318', light: '#FFFFFF' } }, (err) => { if (!err) { box.innerHTML = ''; box.appendChild(c); } });
     }).catch(() => {});
   })();
 
-  function renderFrame(now) {
-    requestAnimationFrame(renderFrame);
+  function render(now) {
+    requestAnimationFrame(render);
     const t = now * 0.001;
 
-    // Layer 0 Ambient Phosphor Sweep
-    const aw = ambC.width, ah = ambC.height;
-    ambX.fillStyle = '#050608'; ambX.fillRect(0, 0, aw, ah);
-    const isIschemic = (idx === 1 || idx === 8 || idx === 10);
-    const isNoisy = (idx === 9 && snrIdx >= 4);
-    const strokeCol = isNoisy ? 'rgba(245,158,11,0.16)' : isIschemic ? 'rgba(225,29,72,0.16)' : 'rgba(16,185,129,0.10)';
-    ambX.strokeStyle = strokeCol; ambX.lineWidth = 1.6; ambX.beginPath();
-    for (let x = 0; x < aw; x += 6) {
-      const ph = ((x / aw) * 5.2 + t * 0.22) % 1;
-      const y = ah * 0.84 - ecg(ph, isIschemic ? 0.36 : 0, isNoisy ? 0.7 : 0) * 44;
-      if (x === 0) ambX.moveTo(x, y); else ambX.lineTo(x, y);
-    }
-    ambX.stroke();
-
-    // Scene 04 Signal Alchemy Canvas
-    if (idx === 3) {
-      const w = s04C.width, h = s04C.height;
-      s04X.fillStyle = '#06070A'; s04X.fillRect(0, 0, w, h);
-      if (alchemyPhase === 0) {
-        const scanX = ((t * 0.24) % 1) * w;
-        for (let b = 0; b < 4; b++) {
-          const cy = (b + 0.55) * (h / 4);
-          s04X.strokeStyle = 'rgba(244,244,245,0.22)'; s04X.lineWidth = 1.4; s04X.beginPath();
-          for (let x = 0; x < w; x += 4) {
-            const ph = ((x / w) * 3.2 + t * 0.3) % 1;
-            const clean = x < scanX;
-            const y = cy - ecg(ph, b === 2 ? 0.34 : 0, clean ? 0 : 0.45) * 26;
-            if (x === 0) s04X.moveTo(x, y); else s04X.lineTo(x, y);
-          }
-          s04X.stroke();
-        }
-        s04X.strokeStyle = '#10B981'; s04X.lineWidth = 2; s04X.beginPath(); s04X.moveTo(scanX, 0); s04X.lineTo(scanX, h); s04X.stroke();
-      } else {
-        // 12 ghost beats collapsed onto 1 sharp Median Beat
-        for (let k = 0; k < 12; k++) {
-          s04X.strokeStyle = 'rgba(142,149,162,0.16)'; s04X.lineWidth = 1; s04X.beginPath();
-          for (let x = 40; x < w - 40; x += 4) {
-            const ph = (x - 40) / (w - 80);
-            const y = h * 0.65 - ecg(ph, 0.34, 0.14) * 120 + (k - 5.5) * 2.5;
-            if (x === 40) s04X.moveTo(x, y); else s04X.lineTo(x, y);
-          }
-          s04X.stroke();
-        }
-        s04X.strokeStyle = '#E11D48'; s04X.lineWidth = 3; s04X.beginPath();
-        for (let x = 40; x < w - 40; x += 4) {
-          const ph = (x - 40) / (w - 80);
-          const y = h * 0.65 - ecg(ph, 0.36, 0) * 124;
-          if (x === 40) s04X.moveTo(x, y); else s04X.lineTo(x, y);
-        }
-        s04X.stroke();
-        // Caliper lines
-        const jx = 40 + 0.35 * (w - 80), st60x = 40 + 0.43 * (w - 80);
-        s04X.strokeStyle = '#10B981'; s04X.setLineDash([4,4]);
-        s04X.beginPath(); s04X.moveTo(jx, 30); s04X.lineTo(jx, h - 25); s04X.moveTo(st60x, 30); s04X.lineTo(st60x, h - 25); s04X.stroke();
-        s04X.setLineDash([]);
-        s04X.fillStyle = '#34D399'; s04X.font = '600 11px "JetBrains Mono", monospace';
-        s04X.fillText('J-POINT', jx - 52, 24); s04X.fillText('ST60 (+0.24 mV)', st60x + 8, 24);
-      }
-    }
-
-    // Scene 10 Dry-Electrode Stress Canvas
-    if (idx === 9) {
-      const w = s10C.width, h = s10C.height, d = SNR_DATA[snrIdx];
-      s10X.fillStyle = '#06070A'; s10X.fillRect(0, 0, w, h);
-      s10X.strokeStyle = d.lock ? '#E11D48' : snrIdx >= 4 ? '#F59E0B' : '#10B981';
-      s10X.lineWidth = 2.2; s10X.beginPath();
+    if (idx === 1) {
+      const w = 760, h = 220;
+      c02.clearRect(0, 0, w, h);
+      c02.strokeStyle = '#FFFFFF'; c02.lineWidth = 3; c02.beginPath();
       for (let x = 0; x < w; x += 3) {
-        const ph = ((x / w) * 4.2 + t * 0.45) % 1;
-        const y = h * 0.56 - ecg(ph, 0, d.noise) * 44;
-        if (x === 0) s10X.moveTo(x, y); else s10X.lineTo(x, y);
+        const ph = ((x/w)*3.2 + t*0.42)%1;
+        const y = h*0.62 - ecg(ph, s02Mode === 'ischa' ? 0.44 : 0.02)*68;
+        if (x===0) c02.moveTo(x,y); else c02.lineTo(x,y);
       }
-      s10X.stroke();
-      if (d.lock) {
-        s10X.fillStyle = 'rgba(225,29,72,0.16)'; s10X.fillRect(0, 0, w, h);
-        s10X.fillStyle = '#FB7185'; s10X.font = '700 14px "JetBrains Mono", monospace';
-        s10X.fillText('SQI GATE LOCKED — 100.00% REJECTED (NO AI PREDICTION EMITTED)', 24, 28);
+      c02.stroke();
+    }
+
+    if (idx === 3) {
+      const w = 1520, h = 390;
+      c04.clearRect(0, 0, w, h);
+      if (s04Step === 0) {
+        const sx = ((t * 0.22) % 1) * w;
+        for (let ch = 0; ch < 4; ch++) {
+          const cy = (ch + 0.56) * (h / 4);
+          c04.strokeStyle = ch === 2 ? '#D92D20' : '#111318'; c04.lineWidth = 2.2; c04.beginPath();
+          for (let x = 0; x < w; x += 4) {
+            const ph = ((x/w)*4 + t*0.3)%1;
+            const y = cy - ecg(ph, ch === 2 ? 0.36 : 0, x < sx ? 0 : 0.48)*32;
+            if (x===0) c04.moveTo(x,y); else c04.lineTo(x,y);
+          }
+          c04.stroke();
+        }
+        c04.strokeStyle = '#047857'; c04.lineWidth = 3; c04.beginPath(); c04.moveTo(sx, 0); c04.lineTo(sx, h); c04.stroke();
+      } else {
+        for (let k = 0; k < 12; k++) {
+          c04.strokeStyle = 'rgba(17,19,24,0.12)'; c04.lineWidth = 1.2; c04.beginPath();
+          for (let x = 80; x < w - 80; x += 4) {
+            const ph = (x - 80) / (w - 160);
+            const y = h*0.66 - ecg(ph, 0.36, 0.14)*140 + (k - 5.5)*3;
+            if (x===80) c04.moveTo(x,y); else c04.lineTo(x,y);
+          }
+          c04.stroke();
+        }
+        c04.strokeStyle = '#111318'; c04.lineWidth = 4; c04.beginPath();
+        for (let x = 80; x < w - 80; x += 4) {
+          const ph = (x - 80) / (w - 160);
+          const y = h*0.66 - ecg(ph, 0.38, 0)*146;
+          if (x===80) c04.moveTo(x,y); else c04.lineTo(x,y);
+        }
+        c04.stroke();
+        const jx = 80 + 0.35*(w-160), stx = 80 + 0.43*(w-160);
+        c04.strokeStyle = '#D92D20'; c04.lineWidth = 2; c04.setLineDash([6,6]);
+        c04.beginPath(); c04.moveTo(jx, 32); c04.lineTo(jx, h-24); c04.moveTo(stx, 32); c04.lineTo(stx, h-24); c04.stroke(); c04.setLineDash([]);
+        c04.fillStyle = '#D92D20'; c04.font = '700 14px "JetBrains Mono", monospace';
+        c04.fillText('J-POINT', jx - 74, 28); c04.fillText('ST60 (+0.24 mV)', stx + 10, 28);
       }
     }
 
-    // Scene 11 PAT Canvas
+    if (idx === 8) {
+      bCtx.forEach((ctx, bi) => {
+        const w = 640, h = 140; drawPaperGrid(ctx, w, h);
+        ctx.strokeStyle = bi === 0 ? '#D92D20' : bi === 1 ? '#B45309' : '#111318'; ctx.lineWidth = 2.8; ctx.beginPath();
+        for (let x = 0; x < w; x += 3) {
+          const ph = ((x/w)*2.4 + t*0.35)%1;
+          const y = h*0.58 - ecg(ph, bi === 0 ? 0.45 : bi === 1 ? -0.18 : 0, 0, bi === 2)*46;
+          if (x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        }
+        ctx.stroke();
+      });
+    }
+
+    if (idx === 9) {
+      const w = 1480, h = 240, d = SNR[snrIdx];
+      drawPaperGrid(c10, w, h);
+      c10.strokeStyle = d.lock ? '#D92D20' : snrIdx >= 4 ? '#B45309' : '#111318'; c10.lineWidth = 2.6; c10.beginPath();
+      for (let x = 0; x < w; x += 3) {
+        const ph = ((x/w)*4.5 + t*0.44)%1;
+        const y = h*0.58 - ecg(ph, 0, d.n)*66;
+        if (x===0) c10.moveTo(x,y); else c10.lineTo(x,y);
+      }
+      c10.stroke();
+    }
+
     if (idx === 10) {
-      const w = s11PAT.width, h = s11PAT.height;
-      s11PX.fillStyle = '#06070A'; s11PX.fillRect(0, 0, w, h);
-      s11PX.strokeStyle = '#10B981'; s11PX.lineWidth = 2; s11PX.beginPath();
-      for (let x = 0; x < w; x += 2) { const ph = ((x/w)*2.2 + t*0.42)%1; const y = 68 - ecg(ph, 0, 0)*36; if (x===0) s11PX.moveTo(x,y); else s11PX.lineTo(x,y); }
-      s11PX.stroke();
-      s11PX.strokeStyle = '#E11D48'; s11PX.lineWidth = 2; s11PX.beginPath();
-      for (let x = 0; x < w; x += 2) { const ph = (((x/w)*2.2 + t*0.42)-0.16+10)%1; const ppg = 0.72*Math.exp(-0.5*Math.pow((ph-0.34)/0.075,2)) + 0.30*Math.exp(-0.5*Math.pow((ph-0.52)/0.11,2)); const y = 166 - ppg*54; if (x===0) s11PX.moveTo(x,y); else s11PX.lineTo(x,y); }
-      s11PX.stroke();
-      s11PX.strokeStyle = '#F59E0B'; s11PX.setLineDash([4,4]);
-      s11PX.beginPath(); s11PX.moveTo(160, 26); s11PX.lineTo(160, 194); s11PX.moveTo(208, 26); s11PX.lineTo(208, 194); s11PX.stroke(); s11PX.setLineDash([]);
-      s11PX.fillStyle = '#FBBF24'; s11PX.font = '600 10px "JetBrains Mono", monospace'; s11PX.fillText('ΔPAT ≈ 220 ms', 156, 20);
+      const w = 480, h = 220; drawPaperGrid(c11p, w, h);
+      c11p.strokeStyle = '#047857'; c11p.lineWidth = 2.4; c11p.beginPath();
+      for (let x = 0; x < w; x += 2) { const ph = ((x/w)*2.2 + t*0.4)%1; const y = 74 - ecg(ph)*40; if (x===0) c11p.moveTo(x,y); else c11p.lineTo(x,y); }
+      c11p.stroke();
+      c11p.strokeStyle = '#D92D20'; c11p.lineWidth = 2.4; c11p.beginPath();
+      for (let x = 0; x < w; x += 2) { const ph = (((x/w)*2.2 + t*0.4)-0.16+10)%1; const ppg = 0.72*Math.exp(-0.5*Math.pow((ph-0.34)/0.075,2)) + 0.30*Math.exp(-0.5*Math.pow((ph-0.52)/0.11,2)); const y = 176 - ppg*58; if (x===0) c11p.moveTo(x,y); else c11p.lineTo(x,y); }
+      c11p.stroke();
+      c11p.strokeStyle = '#B45309'; c11p.lineWidth = 1.8; c11p.setLineDash([5,5]);
+      c11p.beginPath(); c11p.moveTo(155, 22); c11p.lineTo(155, 200); c11p.moveTo(205, 22); c11p.lineTo(205, 200); c11p.stroke(); c11p.setLineDash([]);
+      c11p.fillStyle = '#B45309'; c11p.font = '700 12px "JetBrains Mono", monospace'; c11p.fillText('ΔPAT ≈ 220 ms', 148, 18);
     }
   }
 
-  /* Init */
   const hNum = parseInt(location.hash.replace('#', ''), 10);
   goTo(!isNaN(hNum) && hNum >= 1 && hNum <= TOTAL ? hNum - 1 : 0, true);
-  requestAnimationFrame(renderFrame);
+  requestAnimationFrame(render);
 })();
 </script>
 </body>
