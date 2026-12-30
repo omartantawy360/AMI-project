@@ -167,7 +167,7 @@ export default function FeatureAtlasSection() {
                 border: '1px solid #2DD4BF',
               }}
             >
-              Open Cinema Keynote (15 Slides) →
+              Open Spatial Cinema (14 Scenes · EN/AR) →
             </a>
             <a
               href="/presentation_ar_v4.html"
