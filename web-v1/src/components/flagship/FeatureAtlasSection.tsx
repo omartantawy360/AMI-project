@@ -167,7 +167,7 @@ export default function FeatureAtlasSection() {
                 border: '1px solid #2DD4BF',
               }}
             >
-              Open Swiss Keynote (14 Slides) →
+              Open Cinema Keynote (15 Slides) →
             </a>
             <a
               href="/presentation_ar_v4.html"
