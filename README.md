@@ -48,7 +48,7 @@ Key entrypoints:
 - **Unified Python pipeline:** `src/ami_detection/pipeline_v4.py` (`IschaV4Pipeline.from_headers()`)
 - **Pure C99 zero-malloc engine:** `firmware/esp32_s3/main/ischa_inference_v4.h`
 - **C99 INT8 headers:** `exports/esp32_s3/*.h`
-- **Web showcase, 27-slide Keynote & 5-case Judge Sandbox:** `web-v1/` (`/presentation.html`, `JudgeSandboxSection.tsx`, `GradCamViewer.tsx`, `FeatureAtlasSection.tsx`)
+- **Web showcase, 14-beat Morph Keynote & 5-case Judge Sandbox:** `web-v1/` (`/presentation`, `JudgeSandboxSection.tsx`, `GradCamViewer.tsx`, `FeatureAtlasSection.tsx`)
 - **Legacy v1–v3 documents:** archived under `archive/legacy_v1_v3/`
 
 ---

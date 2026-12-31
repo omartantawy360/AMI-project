@@ -39,10 +39,14 @@ export default function EditorialNavbar() {
               <span className="ed-link-idx">05</span>
               <span data-i18n="nav_benchmarks">Benchmarks</span>
             </a>
+            <a href="#judge-sandbox" data-sec="judge-sandbox" className="ed-link">
+              <span className="ed-link-idx">06</span>
+              <span>Sandbox</span>
+            </a>
           </nav>
 
           {/* Right: Minimal Utility Controls + Crisp CTA */}
-          <div className="flex items-center justify-end gap-4 sm:gap-5 shrink-0" dir="ltr">
+          <div className="flex items-center justify-end gap-3 sm:gap-4 shrink-0" dir="ltr">
             <button
               id="replay-intro"
               type="button"
@@ -65,10 +69,10 @@ export default function EditorialNavbar() {
             </button>
 
             <a
-              href="#benchmarks"
+              href="/presentation"
               className="ed-cta hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[12px] font-medium tracking-[-0.01em] group"
             >
-              <span data-i18n="nav_dossier">Dossier</span>
+              <span>Keynote</span>
               <span className="font-mono text-[11px] inline-block transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
             </a>
 
@@ -103,6 +107,12 @@ export default function EditorialNavbar() {
             </a>
             <a href="#benchmarks" className="mob-link py-1.5 text-white/80 hover:text-vermilion flex justify-between">
               <span>05 / Benchmarks</span><span>→</span>
+            </a>
+            <a href="#judge-sandbox" className="mob-link py-1.5 text-white/80 hover:text-vermilion flex justify-between">
+              <span>06 / Judge Sandbox</span><span>→</span>
+            </a>
+            <a href="/presentation" className="mob-link pt-2 mt-1 border-t border-white/10 text-vermilion font-semibold flex justify-between">
+              <span>Keynote Presentation (14 Beats)</span><span>↗</span>
             </a>
           </div>
         </div>

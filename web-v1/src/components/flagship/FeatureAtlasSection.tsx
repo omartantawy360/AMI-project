@@ -152,7 +152,7 @@ export default function FeatureAtlasSection() {
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', alignItems: 'center' }}>
             <a
-              href="/presentation.html"
+              href="/presentation"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -167,11 +167,10 @@ export default function FeatureAtlasSection() {
                 border: '1px solid #2DD4BF',
               }}
             >
-              Open Light Editorial Keynote (12 Slides · EN/AR) →
+              Open Light Editorial Keynote (14 Beats · EN/AR) →
             </a>
             <a
-              href="/presentation_ar_v4.html"
-              dir="rtl"
+              href="#judge-sandbox"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -185,7 +184,7 @@ export default function FeatureAtlasSection() {
                 border: '1px solid rgba(148, 163, 184, 0.3)',
               }}
             >
-              العرض العربي (27 شريحة)
+              Try 5-Case Judge Sandbox ↓
             </a>
           </div>
         </div>
