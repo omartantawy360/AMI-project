@@ -64,10 +64,10 @@
 
 - [x] **تحديث [README.md](../README.md):**
   - تعديل `27-slide Keynote` في السطر 51 إلى `14-beat Morph Keynote` وتحديث الرابط إلى `/presentation`.
-- [ ] **إضافة ملفات المعايير الاحترافية في جذر الريبو (غير موجودة حالياً):**
-  - [ ] **`LICENSE`** (مثلاً MIT أو Apache-2.0 أو All Rights Reserved حسب قرار الفريق).
-  - [ ] **`MODEL_CARD.md`** (ملخص رسمي لكل موديل INT8: البيانات، الـ Split، المقاييس، التحيز، والقيود الطبية).
-  - [ ] **`SECURITY.md`** (سياسة الخصوصية، التخزين المحلي Offline-first، وعدم إرسال بيانات صحية للسحابة).
+- [x] **إضافة ملفات المعايير الاحترافية في جذر الريبو:**
+  - [x] **`LICENSE`** ([`LICENSE`](../LICENSE)) — MIT مع إشعار بحثي طبي صريح.
+  - [x] **`MODEL_CARD.md`** ([`MODEL_CARD.md`](../MODEL_CARD.md)) — ملخص رسمي لكل موديل INT8، Zero-Leakage، التجربة المرفوضة `HARD-NEG`، والقيود الطبية.
+  - [x] **`SECURITY.md`** ([`SECURITY.md`](../SECURITY.md)) — سياسة الخصوصية، Offline-first، وتشفير `BLE/NVS` المخطط لـ `P2`.
 - [ ] **تجهيز ملفات العرض المطبوعة/الأكاديمية:**
   - [ ] **Executive One-Pager / Poster A0** (صفحة واحدة قابلة للطباعة بالأرقام الموثقة + QR للموقع والبريسنتيشن).
   - [ ] **Technical Whitepaper (6–8 صفحات إنجليزي):** بصيغة IEEE / Nature style تشمل `Zero-Leakage`, `Ablation (Raw → Fusion → Baseline → Conformal)`, `Real n=355`, `Dry-Electrode SQI`, `FMEA`, والـ `Limitations`.
@@ -83,8 +83,8 @@
 
 ## 5. تجهيز علمي/سريري قبل مرحلة الهاردوير (`Pre-P2`)
 
-- [ ] **مسودة بروتوكول دراسة المتطوعين (`docs/VOLUNTEER_STUDY_PROTOCOL.md`):**
-  - عدد المتطوعين (20–30 شخص)، معايير الأمان، خطوات أخذ القراءات على الجاف `316L`، ومقارنة جنب لجنب مع جهاز ECG قياسي (تحليل `Bland-Altman` لـ `HR / ST / SQI`).
+- [x] **مسودة بروتوكول دراسة المتطوعين ([`docs/VOLUNTEER_STUDY_PROTOCOL.md`](../docs/VOLUNTEER_STUDY_PROTOCOL.md)):**
+  - عدد المتطوعين (20–30 شخص)، معايير الأمان، خطوات أخذ القراءات على الجاف `316L`، ومقارنة جنب لجنب مع جهاز ECG قياسي (تحليل `Bland-Altman` لـ `HR / ST / SQI`) مع تذكير بموافقة الـ IRB.
 - [ ] **ربط المخرجات الحالية بـ [`docs/SAFETY_RISK_FMEA.md`](../docs/SAFETY_RISK_FMEA.md) و[`docs/BLE_GATT_SPEC.md`](../docs/BLE_GATT_SPEC.md):**
   - إضافة فقرة صغيرة في الـ Whitepaper و`MODEL_CARD.md` تربط كل خطر (`Alarm Fatigue`, `Dry-Electrode Noise`, `NSTEMI False Negative`) بالـ mitigation المنفذ فعلياً في الكود.
 - [ ] **أولويات AI إضافية (اختياري على Kaggle حسب خطة [`ISCHA_V5_MASTER_IMPROVEMENT_PLAN.md`](ISCHA_V5_MASTER_IMPROVEMENT_PLAN.md)):**
