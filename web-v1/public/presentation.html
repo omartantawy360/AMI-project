@@ -7,8 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+<script src="./presentation-assets/gsap.min.js"></script>
 <style>
   :root {
     --porcelain: #F6F4EF;
@@ -353,7 +352,21 @@
   table.clean-tbl td { padding: 10px 12px; border-bottom: 1px solid var(--hair); }
   table.clean-tbl td:last-child { font-family: var(--font-mono); font-weight: 600; }
 
-  #hud { position: fixed; right: 24px; bottom: 24px; width: 340px; z-index: 70; background: rgba(255,255,255,0.95); backdrop-filter: blur(18px); border: 1px solid var(--hair-strong); border-radius: 18px; padding: 14px 18px; box-shadow: var(--shadow); display: none; flex-direction: column; gap: 8px; }
+  /* Subtle Mouse/Touch Prev-Next Arrows */
+  #nav-arrows {
+    position: fixed; right: 26px; bottom: 18px; z-index: 56;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .arrow-btn {
+    appearance: none; cursor: pointer; width: 34px; height: 34px; border-radius: 50%;
+    background: rgba(255,255,255,0.78); backdrop-filter: blur(12px);
+    border: 1px solid var(--hair-strong); color: var(--ink); font-size: 18px; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--shadow-sm); transition: all 160ms ease; opacity: 0.72;
+  }
+  .arrow-btn:hover { opacity: 1; background: var(--ink); color: var(--white); border-color: var(--ink); }
+
+  #hud { position: fixed; right: 24px; bottom: 62px; width: 340px; z-index: 70; background: rgba(255,255,255,0.95); backdrop-filter: blur(18px); border: 1px solid var(--hair-strong); border-radius: 18px; padding: 14px 18px; box-shadow: var(--shadow); display: none; flex-direction: column; gap: 8px; }
   #hud.open { display: flex; }
 </style>
 </head>
@@ -772,7 +785,7 @@
         <div class="morph-slot" data-actor="node-3" data-radius="999px" data-expand="0" style="width:104px; height:104px;"></div>
         <div class="morph-slot" data-actor="node-4" data-radius="999px" data-expand="0" style="width:104px; height:104px;"></div>
       </div>
-      <span class="chip">Press &rarr; to morph circles into 4 full clinical cards</span>
+      <button class="chip interactive-zone" style="cursor:pointer;" onclick="goTo(8)" data-i18n="s08a_cta">Press &rarr; to morph circles into 4 full clinical cards</button>
     </div>
     <div></div>
   </section>
@@ -805,7 +818,7 @@
         <div class="morph-slot" data-actor="omi-2" data-radius="999px" data-expand="0" style="width:124px; height:124px;"></div>
         <div class="morph-slot" data-actor="omi-3" data-radius="999px" data-expand="0" style="width:124px; height:124px;"></div>
       </div>
-      <span class="chip red">Press &rarr; to expand 3 silent signatures into gallery cards</span>
+      <button class="chip red interactive-zone" style="cursor:pointer;" onclick="goTo(10)" data-i18n="s09a_cta">Press &rarr; to expand 3 silent signatures into gallery cards</button>
     </div>
     <div></div>
   </section>
@@ -962,14 +975,20 @@
         </div>
       </div>
     </div>
-    <div style="text-align:center; font-family:var(--font-mono); font-size:11.5px; color:var(--slate); margin-top:10px;">Educational Research Prototype (Pre-Hardware Stage) &mdash; Never replaces 12-Lead ECG or Troponin.</div>
+    <div style="text-align:center; font-family:var(--font-mono); font-size:11.5px; color:var(--slate); margin-top:10px;" data-i18n="s12_disc">Educational Research Prototype (Pre-Hardware Stage) &mdash; Never replaces 12-Lead ECG or Troponin.</div>
   </section>
 
 </main>
 
+<!-- SUBTLE MOUSE / IPAD PREV-NEXT ARROWS -->
+<div id="nav-arrows" dir="ltr" aria-label="Slide Navigation">
+  <button class="arrow-btn" onclick="goTo(idx - 1)" title="Previous (ArrowLeft)" aria-label="Previous slide">&lsaquo;</button>
+  <button class="arrow-btn" onclick="if(idx===TOTAL-1) macroReplay(); else goTo(idx + 1);" title="Next (ArrowRight)" aria-label="Next slide">&rsaquo;</button>
+</div>
+
 <!-- BOTTOM 14-BEAT PROGRESS RAIL -->
 <nav id="bottom-nav">
-  <div id="nav-preview">01 · IS [HEART] CHA</div>
+  <div id="nav-preview">01 · ischa v4 Masthead Cover</div>
   <div class="prog-rail" id="prog-rail"></div>
 </nav>
 
@@ -977,7 +996,7 @@
 <div id="qa-drawer" onclick="if(event.target===this) toggleQA()">
   <div class="qa-card">
     <div style="display:flex; justify-content:space-between; align-items:center;">
-      <span class="tag red">JUDGE Q&amp;A COMMAND DRAWER &middot; SSOT VERIFIED</span>
+      <span class="tag red" data-i18n="qa_tag">JUDGE Q&amp;A COMMAND DRAWER &middot; SSOT VERIFIED</span>
       <button class="pill-btn" onclick="toggleQA()">Close [Esc]</button>
     </div>
     <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -1037,7 +1056,7 @@
 <!-- 5 LIMITATIONS MODAL -->
 <div id="lim-modal" onclick="if(event.target===this) toggleLimModal()">
   <div class="qa-card" style="width:min(760px,92vw);">
-    <div style="display:flex; justify-content:space-between; align-items:center;"><span class="tag amber">ALL 5 HONEST LIMITATIONS &amp; MITIGATIONS</span><button class="pill-btn" onclick="toggleLimModal()">Close</button></div>
+    <div style="display:flex; justify-content:space-between; align-items:center;"><span class="tag amber" data-i18n="lim_tag">ALL 5 HONEST LIMITATIONS &amp; MITIGATIONS</span><button class="pill-btn" onclick="toggleLimModal()">Close</button></div>
     <ol style="padding-left:22px; display:flex; flex-direction:column; gap:10px; font-size:15.5px; color:var(--slate);">
       <li><strong style="color:var(--ink);">Pre-Hardware Research Prototype:</strong> Mitigated by hardened SQI + planned 20&ndash;30 volunteer P2 study.</li>
       <li><strong style="color:var(--ink);">n=355 Same-Patient Gap:</strong> Addressed in v5 via MIMIC-IV-ECG (800K) + EMA baseline adaptation.</li>
@@ -1079,20 +1098,20 @@
   };
 
   const BEATS = [
-    ['01', 'ischa v4 Masthead Cover', 'Open on the monumental ischa masthead and full-width live ECG Aperture Pill.'],
-    ['02', 'The 20-Minute Window', 'Watch the heart glide right as the crimson panel inflates; toggle 1L vs 4L.'],
-    ['03', 'CardioGuard Band & C3 PoC', 'Heart sweeps right->left and morphs into the CardioGuard Band.'],
-    ['04', 'Signal Alchemy (ECG Paper)', 'Band sweeps left->right; click Filter then Collapse 12 Beats -> 1.'],
-    ['05', '10-Teacher -> 324 KB', 'Highlight zero leakage and watch 324 KB anchor on the right.'],
-    ['06', '2-Tier + 12-Feat Fusion', 'Watch 324 KB fly left and morph into monumental 95.24% STEMI.'],
-    ['07', 'Before / After Curtain Lab', 'Drag the vertical curtain live (33.52% -> 2.15% FPR), then scrub Conformal.'],
-    ['08A', '128-d Spine (4 Circles)', 'Pause on the 4 floating circular nodes — press Next to watch Circle->Card morph!'],
-    ['08B', '4 Clinical Superpowers', 'All 4 circles expanded into full SSOT clinical cards from one 128-d spine.'],
-    ['09A', 'Hidden Killers (3 Lenses)', 'Pause on the 3 circular waveform lenses — press Next to expand!'],
-    ['09B', 'OMI Equivalents & Triage', '3 tall gallery cards + STABLE -> EVOLVING -> ACUTE_SURGE ribbon.'],
-    ['10', 'Dry-Electrode Noise Lab', 'Drag to 0 dB to trigger the Swiss Red 100.00% REJECTED SQI lock.'],
-    ['11', 'Grad-CAM, PAT & FHIR QR', 'Show ST attention, R-peak to PPG foot PAT timing, and scannable FHIR QR.'],
-    ['12', 'Honesty, C99 & Loop Finale', 'Own real n=355 & rejected HARD-NEG; click Macro Zoom Replay to loop!']
+    ['01', 'ischa v4 Masthead Cover', 'Open on the monumental ischa masthead and full-width live ECG Aperture Pill. (10s)'],
+    ['02', 'The 20-Minute Window', 'Watch the heart glide right as the crimson panel inflates; toggle 1L vs 4L. (15s)'],
+    ['03', 'CardioGuard Band & C3 PoC', 'Heart sweeps right->left and morphs into the CardioGuard Band. (15s)'],
+    ['04', 'Signal Alchemy (ECG Paper)', 'Band sweeps left->right; click Filter then Collapse 12 Beats -> 1. (15s)'],
+    ['05', '10-Teacher -> 324 KB', 'Highlight zero leakage and watch 324 KB anchor on the right. (15s)'],
+    ['06', '2-Tier + 12-Feat Fusion', 'Watch 324 KB fly left and morph into monumental 95.24% STEMI. (15s)'],
+    ['07', 'Before / After Curtain Lab', 'Drag the vertical curtain live (33.52% -> 2.15% FPR), then scrub Conformal. (20s)'],
+    ['08A', '128-d Spine (4 Circles)', 'Pause on the 4 floating circular nodes — click Next to expand! (5s)'],
+    ['08B', '4 Clinical Superpowers', 'All 4 circles expanded into full SSOT clinical cards from one 128-d spine. (15s)'],
+    ['09A', 'Hidden Killers (3 Lenses)', 'Pause on the 3 circular waveform lenses — click Next to expand! (5s)'],
+    ['09B', 'OMI Equivalents & Triage', '3 tall gallery cards + STABLE -> EVOLVING -> ACUTE_SURGE ribbon. (12s)'],
+    ['10', 'Dry-Electrode Noise Lab', 'Drag to 0 dB to trigger the Swiss Red 100.00% REJECTED SQI lock. (18s)'],
+    ['11', 'Grad-CAM, PAT & FHIR QR', 'Show ST attention, R-peak to PPG foot PAT timing, and scannable FHIR QR. (12s)'],
+    ['12', 'Honesty, C99 & Loop Finale', 'Own real n=355 & rejected HARD-NEG; click Replay to Aperture Pill! (10s)']
   ];
 
   const AR = {
@@ -1102,15 +1121,20 @@
     s02_tag: '02 // نافذة الـ 20 دقيقة', s02_title: 'عضلة القلب تبدأ بالموت خلال 20 دقيقة.',
     s02_body: 'انسداد الشريان التاجي الحاد (AMI / STEMI / NSTEMI / OMI) يغلق LAD أو RCA أو LCx قبل وصول المريض للطوارئ.',
     s03_tag: '03 // معمارية الهاردوير و PoC', s03_title: 'خمس وحدات أوفلاين. صفر سحابة.',
-    s04_tag: '04 // معالجة الإشارة على ورق ECG حقيقي', s04_title: '12 نبضة مشوشة ← نبضة وسطية جراحية واحدة.',
-    s05_title: 'عشرة معلمين بـ 12 قطباً مضغوطون إلى 324 KB.',
+    s04_tag: '04 // الأفق المنقسم · معالجة الإشارة 500 Hz', s04_title: 'تصفية الإشارة بدون إزاحة ST.',
+    s05_title: 'عشرة معلمين بـ 12 قطباً مضغوطون إلى 324.41 KB.',
     s06_tag: '06 // الفحص التكيفي + دمج 12 ميزة سريرية',
     s07_tag: '07 // اسحب الستار للمقارنة المباشرة', s07_title: 'قارن قلبك بنفسه.',
     s08_title: 'عمود 128-d واحد. أربع قدرات سريرية.',
+    s08a_cta: 'اضغط ← لتحويل الدوائر إلى 4 كروت سريرية كاملة',
     s09_title: 'القتلة الصامتون الذين تفوتهم الساعات العادية.',
+    s09a_cta: 'اضغط ← لتوسيع 3 أنماط صامتة إلى كروت عرض',
     s10_tag: '10 // مختبر ضوضاء الأقطاب الجافة', s10_title: 'اسحب إلى 0 dB: بوابة SQI تُغلق 100%.',
     s11_tag: '11 // الثقة السريرية: Grad-CAM و PAT و FHIR', s11_title: 'اعرض الموجة. وسلّم تقرير الطوارئ.',
-    s12_tag: '12 // الصدق العلمي الصارم وخارطة الطريق', s12_title: 'علم صادق. ومسار واضح للعيادة.'
+    s12_tag: '12 // الصدق العلمي الصارم وخارطة الطريق', s12_title: 'علم صادق. ومسار واضح للعيادة.',
+    s12_disc: 'نموذج بحثي تعليمي (قبل مرحلة الهاردوير) — لا يغني أبداً عن رسم قلب 12 قطب أو تحليل التروبونين.',
+    qa_tag: 'لوحة إجابات لجنة التحكيم · أرقام SSOT موثقة',
+    lim_tag: 'القيود العلمية الخمسة الصريحة وخطط الحل'
   };
   const EN = {};
   document.querySelectorAll('[data-i18n]').forEach(el => { EN[el.dataset.i18n] = el.textContent; });
