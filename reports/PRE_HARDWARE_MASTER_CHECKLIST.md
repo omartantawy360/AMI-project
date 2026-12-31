@@ -69,7 +69,7 @@
   - [x] **`MODEL_CARD.md`** ([`MODEL_CARD.md`](../MODEL_CARD.md)) — ملخص رسمي لكل موديل INT8، Zero-Leakage، التجربة المرفوضة `HARD-NEG`، والقيود الطبية.
   - [x] **`SECURITY.md`** ([`SECURITY.md`](../SECURITY.md)) — سياسة الخصوصية، Offline-first، وتشفير `BLE/NVS` المخطط لـ `P2`.
 - [ ] **تجهيز ملفات العرض المطبوعة/الأكاديمية:**
-  - [ ] **Executive One-Pager / Poster A0** (صفحة واحدة قابلة للطباعة بالأرقام الموثقة + QR للموقع والبريسنتيشن).
+  - [x] **Executive One-Pager (A4 PDF + HTML):** [`reports/ISCHA_V4_ONE_PAGER.pdf`](ISCHA_V4_ONE_PAGER.pdf) و[`reports/ISCHA_V4_ONE_PAGER.html`](ISCHA_V4_ONE_PAGER.html) (صفحة واحدة قابلة للطباعة باللوجو الموحد والأرقام الموثقة + 3 QR codes حقيقية لـ Web / Keynote / `/er-view`).
   - [ ] **Technical Whitepaper (6–8 صفحات إنجليزي):** بصيغة IEEE / Nature style تشمل `Zero-Leakage`, `Ablation (Raw → Fusion → Baseline → Conformal)`, `Real n=355`, `Dry-Electrode SQI`, `FMEA`, والـ `Limitations`.
 - [ ] **فيديو Demo عملي (60–90 ثانية):**
   - تسجيل شاشة يوضح بالترتيب:
