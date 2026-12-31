@@ -24,8 +24,8 @@
 - [x] **توحيد اللوجو الرسمي (`// • ischa`) والـ Favicon (تم في `76b9a26`):**
   - توحيد `IschaLogo.tsx` و`EditorialNavbar.tsx` و`MonumentalFooter.tsx` و`favicon.svg`/`favicon.png` و`presentation.html` على نفس هندسة `BlueprintIntro.tsx` (`58×19 rx=9.5`, `rotate(-45)`, `#FF3B30`, `Space Grotesk 700`).
   - قرار تصميمي نهائي: الموقع يفضل Dark Precision (لـ 3D Bracelet وX-Ray) والبريسنتيشن تفضل Light Editorial (للبروجكتور).
-- [ ] **مراجعة وزن الفيديو [ischa-intro.mp4](../web-v1/public/ischa-intro.mp4) (`5.15 MB`):**
-  - تم التحقق أنه غير مستورد حالياً في `web-v1/src/` (يمكن حذفه أو أرشفته لاحقاً لتخفيف حجم الريبو والـ deploy).
+- [x] **مراجعة وزن الفيديو [ischa-intro.mp4](../archive/legacy_v1_v3/ischa-intro.mp4) (`5.15 MB`):**
+  - تم التحقق أنه غير مستورد في `web-v1/src/` وتمت أرشفته داخل `archive/legacy_v1_v3/ischa-intro.mp4` لتخفيف الـ deploy.
 - [x] **تنظيف الملفات المهملة (Dead Legacy Components):**
   - تم نقل 9 components غير مستوردة إلى `archive/legacy_v1_v3/web_components/` (`AccessEconomics`, `BenchmarkMonograph`, `DesignSystemSection`, `DossierModal`, `GoldenHourScrub`, `HardwareBlueprint`, `SafetyFooter`, `TacticalHud`, `TechnologyMonograph`).
   - تم الإبقاء على `HeroCinema.tsx` لأن `scripts/sync_manifest.py` يقرأه في الـ CI لفحص الأرقام.
@@ -42,7 +42,7 @@
 - [x] **تشغيل الأنميشن والـ QR بدون إنترنت (100% Offline):**
   - تحميل وحفظ `gsap.min.js` محلياً في `web-v1/public/presentation-assets/gsap.min.js` وربطه مباشرة بدل الـ CDN.
   - إزالة رابط الـ `qrcode` CDN الذي كان يرجع `404` والاعتماد على الـ inline SVG QR المدمج مباشرة في **Slide 11**.
-- [ ] **نسخة PDF Backup (14 صفحة):** تصدير ثابت احتياطي ليوم التحكيم لو حصلت مشكلة في المتصفح.
+- [x] **نسخة PDF Backup (14 صفحة widescreen):** [`reports/ISCHA_V4_KEYNOTE_BACKUP_14P.pdf`](ISCHA_V4_KEYNOTE_BACKUP_14P.pdf) (`2.09 MB` · 14 صفحة بدقة `1920×1080` احتياطي ليوم التحكيم).
 - [x] **أسهم تنقل اختيارية للماوس/التاتش وأزرار `08A`/`09A`:**
   - إضافة أسهم هادية (`‹ ›`) أسفل اليمين وتحويل `Press →` في `08A` و`09A` إلى أزرار قابلة للضغط مباشرة.
 - [x] **تحديث الـ Presenter HUD (`Press P`) و`nav-preview`:**
