@@ -86,14 +86,68 @@
   #actor-heart.on-red .halo-plate { opacity: 1; }
   #actor-heart.on-red img { filter: drop-shadow(0 24px 44px rgba(120, 10, 10, 0.34)); }
 
-  /* Actor 4: Traveling Giant Stat */
+  /* Actor 4: Traveling Giant Stat + Living Typographic Mask (Slide 06) */
   #actor-metric {
     display: flex; flex-direction: column; justify-content: center;
-    font-family: var(--font-sans); font-weight: 800; letter-spacing: -0.05em;
-    line-height: 0.92; font-variant-numeric: tabular-nums;
+    font-family: var(--font-sans); font-weight: 800; letter-spacing: -0.055em;
+    line-height: 0.90; font-variant-numeric: tabular-nums;
   }
-  #actor-metric-val { font-size: clamp(3.4rem, 6.2vw, 6.6rem); transition: color 420ms ease; }
-  #actor-metric-lbl { font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--slate); margin-top: 6px; }
+  #actor-metric-val { font-size: clamp(3.4rem, 6.2vw, 6.6rem); transition: color 420ms ease, font-size 520ms ease; }
+  #actor-metric-val.living-mask {
+    font-size: clamp(5.2rem, 11.4vw, 11.2rem);
+    background-image:
+      linear-gradient(115deg, #7F1D1D 0%, #D92D20 26%, #FB7185 44%, #DC2626 62%, #991B1B 82%, #D92D20 100%);
+    background-size: 240% 240%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+    animation: arterialWave 4.2s ease-in-out infinite;
+    filter: drop-shadow(0 10px 24px rgba(217, 45, 32, 0.14));
+  }
+  @keyframes arterialWave {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  #actor-metric-lbl { font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--slate); margin-top: 8px; }
+
+  /* 72 BPM Breathing Braun/Nature Crimson Dot */
+  .dot-72bpm {
+    width: 9px; height: 9px; border-radius: 50%; background: var(--vermilion); display: inline-block; flex-shrink: 0;
+    box-shadow: 0 0 0 0 rgba(217, 45, 32, 0.45);
+    animation: pulse72 0.833s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  @keyframes pulse72 {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(217, 45, 32, 0.42); }
+    22% { transform: scale(1.32); box-shadow: 0 0 0 6px rgba(217, 45, 32, 0); }
+    42% { transform: scale(1.06); }
+  }
+
+  /* Archetype 3: Nature Medicine x Braun 1px Swiss Grid (ZERO rounded boxes, ZERO shadows) */
+  .swiss-frame {
+    border: 1px solid rgba(17, 19, 24, 0.14);
+    background: var(--porcelain);
+    display: flex; flex-direction: column;
+    position: relative;
+  }
+  .swiss-row { display: grid; border-bottom: 1px solid rgba(17, 19, 24, 0.12); }
+  .swiss-row:last-child { border-bottom: none; }
+  .swiss-cell { padding: 18px 22px; border-right: 1px solid rgba(17, 19, 24, 0.12); position: relative; }
+  .swiss-cell:last-child { border-right: none; }
+  .swiss-btn {
+    appearance: none; cursor: pointer; background: transparent; color: var(--ink);
+    border: 1px solid rgba(17, 19, 24, 0.28); padding: 9px 18px;
+    font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    transition: all 180ms ease; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .swiss-btn:hover { background: var(--ink); color: var(--white); border-color: var(--ink); }
+  .swiss-btn.red { background: var(--vermilion); color: var(--white); border-color: var(--vermilion); }
+  .swiss-btn.red:hover { background: #B91C1C; border-color: #B91C1C; }
+
+  /* Aperture Pill sheen for Actor-Crimson when on Slide 01 */
+  #actor-crimson.is-pill {
+    box-shadow: 0 30px 68px -18px rgba(200, 30, 30, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
 
   /* Actor 3: Circle -> Card Morphing Actors (node-1..4 & omi-1..3) */
   .m-card {
@@ -388,42 +442,37 @@
 <header id="top-bar">
   <a href="/" class="brand"><span class="brand-dot"></span>ISCHA v4 &middot; CARDIOGUARD BAND</a>
   <div class="top-pills">
-    <span class="pill-count" id="slide-counter">01 / 12</span>
+    <span class="pill-count" id="slide-counter">01 / 14</span>
     <button class="pill-btn" id="btn-lang" onclick="toggleLang()">العربية</button>
-    <button class="pill-btn" onclick="toggleQA()">Q&amp;A</button>
-    <button class="pill-btn" onclick="toggleFullscreen()">Fullscreen</button>
+    <button class="pill-btn" onclick="toggleQA()">Q&amp;A [Q]</button>
+    <button class="pill-btn" onclick="toggleFullscreen()">Full [F]</button>
   </div>
 </header>
 
 <!-- LAYER 2: 14-BEAT SLIDE DECK WITH .morph-slot ANCHORS -->
 <main id="deck">
 
-  <!-- ═══ BEAT 01 — MAGAZINE COVER HERO: IS [HEART] CHA ═══ -->
-  <section class="slide active" data-beat="0" data-label="01">
-    <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
-      <p class="serif-i" style="font-size:clamp(24px, 2.3vw, 34px); color:var(--slate);" data-i18n="s01_sub">Offline Edge-AI Early Heart Attack Screening.</p>
-      <div class="morph-slot" data-actor="crimson" data-radius="999px" style="width:64px; height:6px;"></div>
-    </div>
-    <div class="s01-mid" style="position:relative;">
-      <div class="s01-word" style="text-align:right;">IS</div>
-      <div class="morph-slot" data-actor="heart" data-mode="heart" data-rot="0" style="width:min(380px, 30vw); height:min(380px, 44vh); margin:0 auto;"></div>
-      <div class="s01-word" style="text-align:left;">CHA</div>
-      <div class="morph-slot" data-actor="ecg" data-ecgmode="calm" style="position:absolute; left:-52px; right:-52px; top:50%; height:110px; transform:translateY(-50%);"></div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:10px;">
-      <div class="s01-strip">
-        <div class="s01-cell"><span class="stat-lg" style="color:var(--emerald);">0.9786</span><span class="tag">Stage2 AUROC</span></div>
-        <div class="s01-cell"><span class="stat-lg" style="color:var(--vermilion);">95.24%</span><span class="tag">Cath-Confirmed STEMI</span></div>
-        <div class="s01-cell"><span class="stat-lg" style="color:var(--emerald);">0.32%</span><span class="tag">Healthy FPR</span></div>
-        <div class="s01-cell"><span class="stat-lg">324 KB</span><span class="tag">Offline INT8</span></div>
+  <!-- ═══ BEAT 01 — ARCHETYPE 1: THE APERTURE PILL (APPLE x FRAMER 2026) ═══ -->
+  <section class="slide active" data-beat="0" data-label="01" style="justify-content:space-between; align-items:center; text-align:center;">
+    <div></div>
+    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(22px, 3.2vh, 38px); width:100%;">
+      <h1 id="s01-wordmark" style="font-weight:800; font-size:clamp(5.5rem, 13vw, 11.5rem); line-height:0.86; letter-spacing:-0.055em; color:var(--ink); user-select:none;">
+        ischa<sup style="font-size:0.24em; font-weight:800; color:var(--vermilion); letter-spacing:-0.01em; margin-left:4px; vertical-align:super;">v4</sup>
+      </h1>
+      <div style="position:relative; width:clamp(320px, 46vw, 640px); height:clamp(86px, 12vh, 120px);">
+        <div class="morph-slot" data-actor="crimson" data-radius="999px" data-bg="#C81E1E" data-pill="1" style="position:absolute; inset:0; width:100%; height:100%;"></div>
+        <div class="morph-slot" data-actor="ecg" data-ecgmode="pill-white" data-radius="999px" style="position:absolute; inset:0 18px; width:calc(100% - 36px); height:100%;"></div>
       </div>
-      <div style="text-align:center; font-size:12.5px; color:var(--slate);" data-i18n="s01_disc">Educational Research Prototype (Pre-Hardware Stage) &mdash; Never replaces 12-Lead ECG or Troponin.</div>
+      <p class="serif-i" style="font-size:clamp(1.5rem, 2.8vw, 2.45rem); color:#3B3E47; line-height:1.2;" data-i18n="s01_sub">Catching silent heart attacks before muscle dies.</p>
+    </div>
+    <div style="font-family:var(--font-mono); font-size:12px; letter-spacing:0.04em; color:var(--slate); border-top:1px solid var(--hair); padding-top:12px; width:100%; max-width:960px;" data-i18n="s01_disc">
+      Educational Research Prototype (Pre-Hardware Stage) &middot; Offline 4-Lead Edge-AI &middot; Never replaces 12-Lead ECG or Troponin.
     </div>
   </section>
 
-  <!-- ═══ BEAT 02 — THE 20-MINUTE WINDOW (HEART GLIDES RIGHT + CRIMSON PANEL INFLATES) ═══ -->
+  <!-- ═══ BEAT 02 — THE 20-MINUTE WINDOW (APERTURE PILL INFLATES INTO FULL-HEIGHT CRIMSON PANEL!) ═══ -->
   <section class="slide" data-beat="1" data-label="02" style="padding:0;">
-    <div class="morph-slot" data-actor="crimson" data-radius="40px 0 0 40px" style="position:absolute; right:0; top:0; width:46vw; height:100vh;"></div>
+    <div class="morph-slot" data-actor="crimson" data-radius="44px 0 0 44px" data-bg="#D92D20" style="position:absolute; right:0; top:0; width:46vw; height:100vh;"></div>
     <div style="position:absolute; inset:0; display:grid; grid-template-columns:54% 46%;">
       <div style="padding:96px 52px 52px 52px; display:flex; flex-direction:column; justify-content:space-between;">
         <span class="tag red" data-i18n="s02_tag">02 // THE 20-MINUTE WINDOW</span>
@@ -478,80 +527,129 @@
     </div>
   </section>
 
-  <!-- ═══ BEAT 04 — SIGNAL ALCHEMY ON REAL ECG PAPER (BAND SWEEPS LEFT -> RIGHT!) ═══ -->
-  <section class="slide ecg-bg" data-beat="3" data-label="04">
-    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:14px;">
-      <div>
-        <span class="tag red" data-i18n="s04_tag">04 // SIGNAL ALCHEMY &middot; 500 Hz MILLIMETER PAPER</span>
-        <h2 class="h-lg" style="margin-top:4px;" data-i18n="s04_title">12 noisy beats &rarr; <span class="serif-i" style="color:var(--vermilion);">1 surgical Median Beat.</span></h2>
-      </div>
-      <div class="interactive-zone" style="display:flex; gap:10px; align-items:center;">
-        <button class="action red active" id="s04-b0" onclick="setS04(0)">1. Zero-Phase Filter</button>
-        <button class="action" id="s04-b1" onclick="setS04(1)">2. Collapse 12 Beats &rarr; 1</button>
-        <div class="morph-slot" data-actor="heart" data-mode="band" data-rot="4" style="width:86px; height:86px;"></div>
+  <!-- ═══ BEAT 04 — ARCHETYPE 2: THE SPLIT HORIZON (PORCELAIN TOP / SAND BOTTOM / LIVING 100VW ECG SEAM) ═══ -->
+  <section class="slide" data-beat="3" data-label="04" style="padding:0;">
+    <div id="s04-top" style="height:50vh; width:100%; background:var(--porcelain); padding:84px 52px 92px 52px; display:flex; flex-direction:column; justify-content:center;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:14px;">
+        <div>
+          <span class="tag red" data-i18n="s04_tag">04 // SPLIT HORIZON &middot; 500 Hz SIGNAL ALCHEMY</span>
+          <h2 class="h-xl" style="margin-top:6px;" data-i18n="s04_title">Zero-Phase Signal <span class="serif-i" style="color:var(--vermilion);">Alchemy.</span></h2>
+        </div>
+        <div class="interactive-zone" style="display:flex; gap:10px; align-items:center;">
+          <button class="action red active" id="s04-b0" onclick="setS04(0)">1. Zero-Phase Filter</button>
+          <button class="action" id="s04-b1" onclick="setS04(1)">2. Collapse 12 Beats &rarr; Median Beat</button>
+          <div class="morph-slot" data-actor="heart" data-mode="band" data-rot="4" style="width:74px; height:74px;"></div>
+        </div>
       </div>
     </div>
-    <div class="morph-slot" data-actor="ecg" data-ecgmode="alchemy" style="width:100%; flex:1; max-height:380px; border-radius:20px;"></div>
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-      <p id="s04-cap" style="font-size:17px; font-weight:600;">Zero-phase scanline erases baseline wander &amp; 50/60 Hz without shifting the ST segment.</p>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <span class="chip">J-point</span><span class="chip red">ST40 / ST60 / ST80</span><span class="chip">ST Slope</span><span class="chip green">T/R Ratio</span><span class="chip">RMSSD / SDNN</span>
+
+    <!-- Living 100vw Horizon Seam Divider -->
+    <div style="position:absolute; left:0; right:0; top:50%; transform:translateY(-50%); height:144px; z-index:18; border-top:1px solid rgba(217,45,32,0.18); border-bottom:1px solid rgba(217,45,32,0.18); background:rgba(255,253,249,0.72); backdrop-filter:blur(4px);">
+      <div class="morph-slot" data-actor="ecg" data-ecgmode="horizon" style="width:100%; height:100%;"></div>
+    </div>
+
+    <div id="s04-bot" style="height:50vh; width:100%; background:var(--sand); padding:88px 52px 32px 52px; display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+      <p id="s04-cap" style="font-size:17.5px; font-weight:600; color:var(--ink);">Zero-phase scanline erases baseline wander &amp; 50/60 Hz along the horizon without shifting the ST segment.</p>
+      <div style="display:grid; grid-template-columns:repeat(6, 1fr); border-top:1px solid rgba(17,19,24,0.14); border-bottom:1px solid rgba(17,19,24,0.14);">
+        <div style="padding:14px 12px; border-right:1px solid rgba(17,19,24,0.12);"><span class="tag">01</span><div style="font-size:19px; font-weight:800; margin-top:4px;">J-point</div><span style="font-size:13px; color:var(--slate);">QRS end anchor</span></div>
+        <div style="padding:14px 12px; border-right:1px solid rgba(17,19,24,0.12);"><span class="tag red">02</span><div style="font-size:19px; font-weight:800; color:var(--vermilion); margin-top:4px;">ST40 / 60 / 80</div><span style="font-size:13px; color:var(--slate);">Elevation calipers</span></div>
+        <div style="padding:14px 12px; border-right:1px solid rgba(17,19,24,0.12);"><span class="tag">03</span><div style="font-size:19px; font-weight:800; margin-top:4px;">ST Slope</div><span style="font-size:13px; color:var(--slate);">Upslope vs flat</span></div>
+        <div style="padding:14px 12px; border-right:1px solid rgba(17,19,24,0.12);"><span class="tag green">04</span><div style="font-size:19px; font-weight:800; color:var(--emerald); margin-top:4px;">T/R Ratio</div><span style="font-size:13px; color:var(--slate);">Hyperacute T</span></div>
+        <div style="padding:14px 12px; border-right:1px solid rgba(17,19,24,0.12);"><span class="tag">05</span><div style="font-size:19px; font-weight:800; margin-top:4px;">RMSSD / SDNN</div><span style="font-size:13px; color:var(--slate);">Autonomic HRV</span></div>
+        <div style="padding:14px 12px;"><span class="tag amber">06</span><div style="font-size:19px; font-weight:800; margin-top:4px;">500 Hz</div><span style="font-size:13px; color:var(--slate);">5,000 pts / lead</span></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:12px; color:var(--slate); text-transform:uppercase; letter-spacing:0.1em;">
+        <span>4 LEADS: I (LCx) &middot; II (RCA) &middot; V2 (LAD / DE WINTER / WELLENS) &middot; V5 (LCx/LAD)</span>
+        <span>10 SECONDS &rarr; 1 MEDIAN BEAT</span>
       </div>
     </div>
   </section>
 
-  <!-- ═══ BEAT 05 — 10-TEACHER COUNCIL -> 324 KB (ACTOR-METRIC ENTERS RIGHT) ═══ -->
-  <section class="slide" data-beat="4" data-label="05">
-    <div style="display:flex; flex-direction:column; gap:10px;">
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <span class="chip green">PTB-XL: Folds 1–8 Train &middot; Fold 9 Cal &middot; Fold 10 Hidden (n=2,055)</span>
-        <span class="chip red">External Cath ACS/OMI DSA: 210 STEMI / 189 NSTEMI</span>
-        <span class="chip">CODE-15% &middot; CinC 2021 &middot; Chapman &middot; SPHDB</span>
+  <!-- ═══ BEAT 05 — ARCHETYPE 3: NATURE MEDICINE x BRAUN SWISS 1PX EDITORIAL GRID ═══ -->
+  <section class="slide" data-beat="4" data-label="05" style="padding:78px 52px 42px 52px;">
+    <div class="swiss-frame" style="flex:1;">
+      <!-- Top Header Intersection with 72 BPM Crimson Dot -->
+      <div class="swiss-row" style="grid-template-columns:1.35fr 0.65fr;">
+        <div class="swiss-cell" style="display:flex; align-items:center; justify-content:space-between; gap:16px;">
+          <div>
+            <span class="tag">05 // DATA INTEGRITY &amp; 10-TEACHER KNOWLEDGE DISTILLATION</span>
+            <h2 class="h-lg" style="margin-top:6px;" data-i18n="s05_title">Ten 12-lead teachers distilled to <span class="serif-i" style="color:var(--vermilion);">324.41 KB.</span></h2>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; font-family:var(--font-mono); font-size:11.5px; color:var(--slate);"><span class="dot-72bpm"></span><span>ZERO LEAKAGE</span></div>
+        </div>
+        <div class="swiss-cell" style="display:flex; flex-direction:column; justify-content:center;">
+          <span class="tag green">COUNCIL BENCHMARK</span>
+          <div style="font-size:34px; font-weight:800; letter-spacing:-0.04em; margin-top:4px;">0.9806 <span class="mono" style="font-size:13px; font-weight:600; color:var(--slate);">AMI / NORM AUROC</span></div>
+        </div>
       </div>
-      <h2 class="h-lg" data-i18n="s05_title">Ten 12-lead teachers distilled to <span class="serif-i" style="color:var(--vermilion);">324 KB.</span></h2>
-    </div>
-    <div style="display:grid; grid-template-columns:1.3fr 0.7fr; gap:36px; align-items:center; flex:1;">
-      <div style="display:flex; flex-direction:column; gap:11px;">
-        <div style="display:grid; grid-template-columns:210px 1fr 68px; gap:12px; align-items:center;"><strong>ECG_FM_12L</strong><div style="height:13px; background:var(--sand); border-radius:99px;"><div style="width:100%; height:100%; background:var(--vermilion); border-radius:99px;"></div></div><span class="mono" style="font-weight:700;">32.03%</span></div>
-        <div style="display:grid; grid-template-columns:210px 1fr 68px; gap:12px; align-items:center;"><strong>ECGFounder_12L (10M)</strong><div style="height:13px; background:var(--sand); border-radius:99px;"><div style="width:77.4%; height:100%; background:var(--vermilion); border-radius:99px;"></div></div><span class="mono" style="font-weight:700;">24.79%</span></div>
-        <div style="display:grid; grid-template-columns:210px 1fr 68px; gap:12px; align-items:center;"><strong>M9</strong><div style="height:13px; background:var(--sand); border-radius:99px;"><div style="width:53.3%; height:100%; background:var(--ink); border-radius:99px;"></div></div><span class="mono">17.07%</span></div>
-        <div style="display:grid; grid-template-columns:210px 1fr 68px; gap:12px; align-items:center;"><strong>M5</strong><div style="height:13px; background:var(--sand); border-radius:99px;"><div style="width:32.2%; height:100%; background:var(--ink); border-radius:99px;"></div></div><span class="mono">10.31%</span></div>
-        <div style="display:grid; grid-template-columns:210px 1fr 68px; gap:12px; align-items:center;"><strong>M7 &middot; M8 &middot; XGB</strong><div style="height:13px; background:var(--sand); border-radius:99px;"><div style="width:45%; height:100%; background:var(--slate); border-radius:99px;"></div></div><span class="mono">14.52%</span></div>
-        <div style="display:grid; grid-template-columns:210px 1fr 68px; gap:12px; align-items:center;"><strong>M3 / M2 / M1</strong><div style="height:13px; background:var(--sand); border-radius:99px;"><div style="width:5%; height:100%; background:var(--slate); border-radius:99px;"></div></div><span class="mono">1.28%</span></div>
-      </div>
-      <div class="surface" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:32px; text-align:center;">
-        <span class="tag green">COUNCIL 0.9806 &rarr; 4&times; INT8</span>
-        <div class="morph-slot" data-actor="metric" data-val="324 KB" data-lbl="STAGE-2 4L INT8 STUDENT" data-col="#111318" style="width:100%; height:120px;"></div>
-        <span class="chip green mono">&Delta;AUROC = 0.00017</span>
-      </div>
-    </div>
-    <div style="font-size:14px; color:var(--slate);">Strict patient-level split &middot; Zero leakage between train, calibration, and held-out test.</div>
-  </section>
 
-  <!-- ═══ BEAT 06 — ADAPTIVE 2-TIER + FUSION (ACTOR-METRIC GLIDES LEFT -> 95.24%!) ═══ -->
-  <section class="slide" data-beat="5" data-label="06">
-    <div>
-      <span class="tag red" data-i18n="s06_tag">06 // ADAPTIVE 2-TIER + 12-FEATURE MULTIMODAL FUSION</span>
-      <h2 class="h-lg" style="margin-top:4px;">Wrist screening. <span class="serif-i" style="color:var(--vermilion);">Chest precision.</span></h2>
-    </div>
-    <div style="display:grid; grid-template-columns:1fr 1.08fr; gap:40px; align-items:center; flex:1;">
-      <div style="position:relative; display:flex; flex-direction:column; gap:24px; padding:26px 28px;">
-        <div class="morph-slot" data-actor="crimson" data-radius="28px" data-bg="#FDECEC" style="position:absolute; inset:0;"></div>
-        <div style="position:relative; z-index:20;">
-          <div class="morph-slot" data-actor="metric" data-val="95.24%" data-lbl="CATH-CONFIRMED STEMI (200/210 · UP FROM 94.29%)" data-col="#D92D20" style="width:100%; height:136px;"></div>
-          <div style="border-top:1px solid rgba(217,45,32,0.2); padding-top:18px; margin-top:14px;">
-            <div class="stat-lg" style="font-size:54px;">73.54%</div>
-            <p style="font-size:17px; color:var(--slate); margin-top:4px;">Cath-Confirmed NSTEMI (139/189 &middot; up from 72.49%, Troponin ceiling)</p>
+      <!-- Zero-Leakage 3-Cell Metadata Strip -->
+      <div class="swiss-row" style="grid-template-columns:1.15fr 1fr 0.85fr;">
+        <div class="swiss-cell"><span class="tag green">PTB-XL PATIENT-STRATIFIED</span><p style="font-size:16px; font-weight:600; margin-top:4px;">Folds 1&ndash;8 Train &middot; Fold 9 Cal &middot; Fold 10 Hidden <span class="mono">(n=2,055)</span></p></div>
+        <div class="swiss-cell"><span class="tag red">EXTERNAL CATHETERIZATION</span><p style="font-size:16px; font-weight:600; margin-top:4px;">ACS/OMI DSA: <span class="mono">210 STEMI / 189 NSTEMI</span></p></div>
+        <div class="swiss-cell"><span class="tag">PRETRAINING LOADERS</span><p style="font-size:16px; font-weight:600; margin-top:4px;">CODE-15% &middot; CinC 2021 &middot; Chapman &middot; SPHDB</p></div>
+      </div>
+
+      <!-- Main Swiss Grid: 10-Teacher Weight Bars + Distilled Edge Student Cell -->
+      <div class="swiss-row" style="grid-template-columns:1.35fr 0.65fr; flex:1;">
+        <div class="swiss-cell" style="display:flex; flex-direction:column; justify-content:center; gap:10px;">
+          <span class="tag" style="margin-bottom:4px;">TEACHER COUNCIL ENSEMBLE WEIGHTS</span>
+          <div style="display:grid; grid-template-columns:220px 1fr 68px; gap:12px; align-items:center;"><strong>ECG_FM_12L</strong><div style="height:10px; background:var(--sand);"><div style="width:100%; height:100%; background:var(--vermilion);"></div></div><span class="mono" style="font-weight:700;">32.03%</span></div>
+          <div style="display:grid; grid-template-columns:220px 1fr 68px; gap:12px; align-items:center;"><strong>ECGFounder_12L (10M)</strong><div style="height:10px; background:var(--sand);"><div style="width:77.4%; height:100%; background:var(--vermilion);"></div></div><span class="mono" style="font-weight:700;">24.79%</span></div>
+          <div style="display:grid; grid-template-columns:220px 1fr 68px; gap:12px; align-items:center;"><strong>M9</strong><div style="height:10px; background:var(--sand);"><div style="width:53.3%; height:100%; background:var(--ink);"></div></div><span class="mono">17.07%</span></div>
+          <div style="display:grid; grid-template-columns:220px 1fr 68px; gap:12px; align-items:center;"><strong>M5</strong><div style="height:10px; background:var(--sand);"><div style="width:32.2%; height:100%; background:var(--ink);"></div></div><span class="mono">10.31%</span></div>
+          <div style="display:grid; grid-template-columns:220px 1fr 68px; gap:12px; align-items:center;"><strong>M7 &middot; M8 &middot; Clinical_XGB</strong><div style="height:10px; background:var(--sand);"><div style="width:45.3%; height:100%; background:var(--slate);"></div></div><span class="mono">14.52%</span></div>
+          <div style="display:grid; grid-template-columns:220px 1fr 68px; gap:12px; align-items:center;"><strong>M3 / M2 / M1</strong><div style="height:10px; background:var(--sand);"><div style="width:4.5%; height:100%; background:var(--slate);"></div></div><span class="mono">1.28%</span></div>
+        </div>
+        <div class="swiss-cell" style="display:flex; flex-direction:column; justify-content:space-between; padding:0;">
+          <div style="padding:22px; flex:1; display:flex; flex-direction:column; justify-content:center;">
+            <span class="tag green">DISTILLED EDGE STUDENT</span>
+            <div class="morph-slot" data-actor="metric" data-val="324 KB" data-lbl="324.41 KB INT8 · STAGE2-4L RESNET-SE" data-col="#111318" data-mask="0" style="width:100%; height:118px; margin-top:8px;"></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; border-top:1px solid rgba(17,19,24,0.12);">
+            <div style="padding:14px 18px; border-right:1px solid rgba(17,19,24,0.12);"><span class="tag">COMPRESSION</span><div style="font-size:22px; font-weight:800; margin-top:2px;">4&times; INT8</div></div>
+            <div style="padding:14px 18px;"><span class="tag green">DISTILL LOSS</span><div class="mono" style="font-size:19px; font-weight:700; color:var(--emerald); margin-top:2px;">&Delta;0.00017</div></div>
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ═══ BEAT 06 — ARCHETYPE 4: THE LIVING TYPOGRAPHIC MASK (95.24% ARTERIAL WAVE INSIDE DIGITS!) ═══ -->
+  <section class="slide" data-beat="5" data-label="06">
+    <div>
+      <span class="tag red" data-i18n="s06_tag">06 // CATHETERIZATION BREAKTHROUGH &middot; 2-TIER + 12-FEATURE FUSION</span>
+      <h2 class="h-lg" style="margin-top:4px;">Wrist screening. <span class="serif-i" style="color:var(--vermilion);">Chest precision.</span></h2>
+    </div>
+    <div style="display:grid; grid-template-columns:1.08fr 0.92fr; gap:44px; align-items:center; flex:1;">
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <div class="morph-slot" data-actor="metric" data-val="95.24%" data-lbl="CATHETERIZATION-CONFIRMED STEMI (200/210 · UP FROM 94.29%)" data-col="#D92D20" data-mask="1" style="width:100%; height:clamp(150px, 23vh, 210px);"></div>
+        <div style="border-top:1px solid var(--hair-strong); padding-top:18px; display:flex; align-items:baseline; gap:18px; flex-wrap:wrap;">
+          <span class="stat-lg" style="font-size:clamp(2.4rem, 4vw, 3.6rem);">73.54%</span>
+          <span style="font-size:18px; color:var(--slate);">Cath-Confirmed NSTEMI (<strong style="color:var(--ink);">139/189</strong>, up from 72.49% &mdash; Troponin clinical ceiling)</span>
+        </div>
+      </div>
       <div style="display:flex; flex-direction:column; gap:14px;">
-        <div class="surface" style="padding:18px 22px;"><span class="tag">TIER 1 &middot; STAGE1-WRIST (LEAD I)</span><p style="font-size:18px; margin-top:4px;"><strong>323.19 KB INT8</strong> &middot; AUROC <strong>0.9144</strong> &middot; Escalates ambiguous <strong>45.2%</strong>.</p></div>
-        <div class="surface" style="padding:18px 22px; border-color:rgba(4,120,87,0.3);"><span class="tag green">TIER 2 &middot; STAGE2-4L (I, II, V2, V5)</span><p style="font-size:18px; margin-top:4px;"><strong>324.41 KB INT8</strong> &middot; AUROC <strong>0.9786</strong> &middot; Adaptive 2-Tier <strong>0.8955</strong>.</p></div>
-        <div class="surface" style="padding:18px 22px; background:var(--sand);"><span class="tag red">+1.46 KB &middot; 12 MULTIMODAL FEATURES</span><p class="mono" style="font-size:12.5px; margin-top:6px; line-height:1.7;">ecg_logit &middot; age/sex &middot; hr_bpm &middot; rmssd/sdnn &middot; max_abs_st40/60/80 &middot; max_pos_st60 &middot; min_t_r_ratio &middot; max_abs_st_slope</p></div>
+        <div style="border-left:3px solid var(--ink); padding:10px 0 10px 20px;">
+          <span class="tag">TIER 1 &middot; STAGE1-WRIST (LEAD I)</span>
+          <p style="font-size:19px; margin-top:4px;"><strong>323.19 KB INT8</strong> &middot; AUROC <strong>0.9144</strong> &middot; Auto-resolves clear cases; escalates ambiguous <strong>45.2%</strong>.</p>
+        </div>
+        <div style="border-left:3px solid var(--emerald); padding:10px 0 10px 20px;">
+          <span class="tag green">TIER 2 &middot; STAGE2-4L (I, II, V2, V5)</span>
+          <p style="font-size:19px; margin-top:4px;"><strong>324.41 KB INT8</strong> &middot; AUROC <strong>0.9786</strong> &middot; Adaptive 2-Tier <strong>0.8955</strong>.</p>
+        </div>
+        <div class="interactive-zone" style="border-left:3px solid var(--vermilion); padding:10px 0 10px 20px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <span class="tag red">+1.46 KB &middot; 12-FEATURE MULTIMODAL FUSION</span>
+            <button class="action" style="padding:5px 12px; font-size:12px;" onclick="const el=document.getElementById('s06-f12'); el.style.display=el.style.display==='none'?'block':'none';">Toggle 12 Features</button>
+          </div>
+          <p id="s06-f12" class="mono" style="font-size:12.5px; color:var(--slate); margin-top:8px; line-height:1.75;">
+            ecg_logit &middot; age &middot; sex &middot; hr_bpm &middot; rmssd &middot; sdnn &middot; max_abs_st40 &middot; max_abs_st60 &middot; max_abs_st80 &middot; max_pos_st60 &middot; min_t_r_ratio &middot; max_abs_st_slope
+          </p>
+        </div>
       </div>
     </div>
-    <div style="font-size:14px; color:var(--slate);">External Catheterization Benchmark (ACS/OMI DSA)</div>
+    <div style="font-family:var(--font-mono); font-size:12px; color:var(--slate); text-transform:uppercase; letter-spacing:0.1em;">External Catheterization Benchmark (ACS/OMI DSA &middot; Zero Patient Overlap)</div>
   </section>
 
   <!-- ═══ BEAT 07 — SHOWSTOPPER: DRAGGABLE CURTAIN (ACTOR-METRIC MORPHS TO 0.32%!) ═══ -->
@@ -738,46 +836,65 @@
     <div></div>
   </section>
 
-  <!-- ═══ BEAT 12 — RADICAL HONESTY, C99 PROOF & MACRO ZOOM LOOP FINALE ═══ -->
-  <section class="slide" data-beat="13" data-label="12">
-    <div>
-      <span class="tag amber" data-i18n="s12_tag">12 // RADICAL SCIENTIFIC HONESTY &amp; ROADMAP</span>
-      <h2 class="h-lg" style="margin-top:4px;" data-i18n="s12_title">Honest science. <span class="serif-i" style="color:var(--vermilion);">Clear path to clinic.</span></h2>
-    </div>
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; flex:1; align-items:stretch; max-height:440px;">
-      <div class="surface" style="display:flex; flex-direction:column; justify-content:space-between;">
-        <div>
-          <span class="tag amber">REAL SAME-PATIENT STRESS TEST (FOLD 10 &middot; n=355)</span>
-          <p style="font-size:15.5px; color:var(--slate); margin-top:4px;">37 positive / 318 negative real longitudinal pairs reported separately:</p>
-          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:14px; text-align:center;">
-            <div style="background:var(--porcelain); padding:12px 6px; border-radius:14px;"><div class="stat-lg" style="font-size:24px;">0.9152</div><span class="tag">AUROC</span></div>
-            <div style="background:var(--mint-bg); padding:12px 6px; border-radius:14px;"><div class="stat-lg" style="font-size:24px; color:var(--emerald);">90.91%</div><span class="tag green">Sens</span></div>
-            <div style="background:var(--cream-bg); padding:12px 6px; border-radius:14px;"><div class="stat-lg" style="font-size:24px; color:var(--amber);">6.87%</div><span class="tag amber">FPR</span></div>
-            <div style="background:var(--blush); padding:12px 6px; border-radius:14px;"><div class="stat-lg" style="font-size:24px; color:var(--vermilion);">28.17%</div><span class="tag red">Retake</span></div>
+  <!-- ═══ BEAT 12 — ARCHETYPE 3: NATURE MEDICINE x BRAUN SWISS 1PX GRID (RADICAL HONESTY, C99 & REPLAY) ═══ -->
+  <section class="slide" data-beat="13" data-label="12" style="padding:78px 52px 42px 52px;">
+    <div class="swiss-frame" style="flex:1;">
+      <!-- Top Header Intersection with 72 BPM Crimson Dot -->
+      <div class="swiss-row" style="grid-template-columns:1fr 1fr;">
+        <div class="swiss-cell" style="display:flex; align-items:center; justify-content:space-between; gap:14px;">
+          <div>
+            <span class="tag amber" data-i18n="s12_tag">12 // RADICAL SCIENTIFIC HONESTY &amp; ROADMAP</span>
+            <h2 class="h-lg" style="margin-top:4px;" data-i18n="s12_title">Honest science. <span class="serif-i" style="color:var(--vermilion);">Clear path to clinic.</span></h2>
+          </div>
+          <span class="dot-72bpm" title="72 BPM Clinical Heartbeat"></span>
+        </div>
+        <div class="swiss-cell" style="display:flex; flex-direction:column; justify-content:center;">
+          <span class="tag green">ENGINEERING RIGOR &middot; ZERO-MALLOC C99</span>
+          <p style="font-size:17px; margin-top:6px;"><strong>38 Python Modules</strong> &rarr; <strong>INT8 C99</strong> (<span class="mono" style="font-size:13px;">ischa_inference_v4.h</span>) &rarr; <strong>24/24 Core &amp; 124 Full Pytest &middot; 3-Job CI</strong>.</p>
+          <p style="font-size:13.5px; color:var(--slate); margin-top:4px;"><em>Explicit honesty: no unmeasured v4 ms latency published before physical ESP32-S3 HIL.</em></p>
+        </div>
+      </div>
+
+      <!-- Main 2-Column Swiss Body -->
+      <div class="swiss-row" style="grid-template-columns:1fr 1fr; flex:1;">
+        <!-- Left Column: Radical Honesty -->
+        <div class="swiss-cell" style="padding:0; display:flex; flex-direction:column;">
+          <div style="padding:20px 22px; border-bottom:1px solid rgba(17,19,24,0.12); flex:1;">
+            <span class="tag amber">REAL SAME-PATIENT STRESS TEST (PTB-XL FOLD 10 &middot; n=355)</span>
+            <p style="font-size:16px; color:var(--slate); margin-top:4px;">37 positive / 318 negative real longitudinal pairs reported separately:</p>
+            <div style="display:grid; grid-template-columns:repeat(4,1fr); border:1px solid rgba(17,19,24,0.14); margin-top:14px;">
+              <div style="padding:12px 10px; border-right:1px solid rgba(17,19,24,0.12);"><div class="stat-lg" style="font-size:26px;">0.9152</div><span class="tag">AUROC</span></div>
+              <div style="padding:12px 10px; border-right:1px solid rgba(17,19,24,0.12);"><div class="stat-lg" style="font-size:26px; color:var(--emerald);">90.91%</div><span class="tag green">Sens</span></div>
+              <div style="padding:12px 10px; border-right:1px solid rgba(17,19,24,0.12);"><div class="stat-lg" style="font-size:26px; color:var(--amber);">6.87%</div><span class="tag amber">FPR</span></div>
+              <div style="padding:12px 10px;"><div class="stat-lg" style="font-size:26px; color:var(--vermilion);">28.17%</div><span class="tag red">Retake</span></div>
+            </div>
+          </div>
+          <div class="interactive-zone" style="padding:16px 22px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <span class="mono" style="font-size:13px; color:var(--vermilion); text-decoration:line-through; font-weight:700;">HARD-NEG Retrain Rejected (0.9152 &rarr; 0.9139)</span>
+            <button class="swiss-btn" onclick="toggleLimModal()">5 Honest Limitations &rarr;</button>
           </div>
         </div>
-        <div class="interactive-zone" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-top:1px solid var(--hair); padding-top:12px;">
-          <span class="chip red" style="text-decoration:line-through;">HARD-NEG Rejected (0.9152 &rarr; 0.9139)</span>
-          <button class="action" onclick="toggleLimModal()" style="padding:8px 16px; font-size:13.5px;">View 5 limitations &rarr;</button>
-        </div>
-      </div>
-      <div class="surface" style="display:flex; flex-direction:column; justify-content:space-between;">
-        <div>
-          <span class="tag green">ZERO-MALLOC C99 &amp; 3-JOB GREEN CI</span>
-          <p style="font-size:15.5px; margin-top:6px;"><strong>38 Python Modules</strong> &rarr; <strong>INT8 C99</strong> (<span class="mono" style="font-size:12.5px;">ischa_inference_v4.h</span>) &rarr; <strong>124 Pytest &amp; Green CI</strong>.</p>
-          <p style="font-size:14px; color:var(--slate); margin-top:4px;"><em>No unmeasured v4 ms latency published before physical ESP32-S3 HIL.</em></p>
-        </div>
-        <div style="display:flex; flex-direction:column; gap:8px; border-top:1px solid var(--hair); padding-top:12px;">
-          <div><span class="chip green" style="font-size:11.5px; padding:3px 10px;">P2 (3&ndash;5 wks)</span> <span style="font-size:14.5px;">esp-dl / ESP-PPQ + 50-record HIL + BLE GATT/NVS + 20&ndash;30 volunteers</span></div>
-          <div><span class="chip red" style="font-size:11.5px; padding:3px 10px;">P3 (1&ndash;3 mos)</span> <span style="font-size:14.5px;"><strong>MIMIC-IV-ECG</strong> (800K) + HuBERT-ECG/CL&Eacute;F + MIT-BIH STDB + Shadow Pilot</span></div>
-        </div>
-        <div class="interactive-zone" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <button class="action red active" onclick="macroReplay()">&#8634; Macro Zoom Replay</button>
-          <a href="https://ischa.vercel.app" target="_blank" class="chip">ischa.vercel.app</a>
+
+        <!-- Right Column: Roadmap P2 -> P3 + Replay to Aperture Pill -->
+        <div class="swiss-cell" style="padding:0; display:flex; flex-direction:column;">
+          <div style="padding:20px 22px; border-bottom:1px solid rgba(17,19,24,0.12); flex:1; display:flex; flex-direction:column; justify-content:center; gap:14px;">
+            <div>
+              <span class="tag green">P2 &middot; PHYSICAL PROTOTYPE (3&ndash;5 WEEKS)</span>
+              <p style="font-size:16px; margin-top:4px;"><strong>esp-dl / ESP-PPQ</strong> SIMD + 50-record ESP32-S3 HIL + BLE GATT / LittleFS / NVS + 20&ndash;30 volunteer dry-electrode calibration.</p>
+            </div>
+            <div style="border-top:1px solid rgba(17,19,24,0.10); padding-top:12px;">
+              <span class="tag red">P3 &middot; CLINICAL SCALE v5 (1&ndash;3 MONTHS)</span>
+              <p style="font-size:16px; margin-top:4px;"><strong>MIMIC-IV-ECG</strong> (800K ECGs) + HuBERT-ECG / CL&Eacute;F + MIT-BIH STDB + ethics-approved Shadow-Mode Pilot.</p>
+            </div>
+          </div>
+          <div class="interactive-zone" style="padding:16px 22px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <button class="swiss-btn red" onclick="macroReplay()">&#8634; Replay to Aperture Pill</button>
+            <a href="https://ischa.vercel.app" target="_blank" class="swiss-btn">ischa.vercel.app &nearr;</a>
+          </div>
         </div>
       </div>
     </div>
-    <div style="text-align:center; font-size:12.5px; color:var(--slate);">Educational Research Prototype (Pre-Hardware Stage) &mdash; Never replaces 12-Lead ECG or Troponin.</div>
+    <div style="text-align:center; font-family:var(--font-mono); font-size:11.5px; color:var(--slate); margin-top:10px;">Educational Research Prototype (Pre-Hardware Stage) &mdash; Never replaces 12-Lead ECG or Troponin.</div>
   </section>
 
 </main>
@@ -961,18 +1078,22 @@
           rotation: rot, scale: 1, opacity: 1, borderRadius: rad,
           duration: dur, ease
         };
-        if (key === 'crimson') vars.backgroundColor = slot.dataset.bg || '#D92D20';
+        if (key === 'crimson') {
+          vars.backgroundColor = slot.dataset.bg || '#D92D20';
+          actor.classList.toggle('is-pill', slot.dataset.pill === '1');
+        }
         if (key === 'heart') {
           actor.classList.toggle('as-band', slot.dataset.mode === 'band');
           actor.classList.toggle('on-red', slot.dataset.onred === '1');
         }
-        if (key === 'ecg') ecgMode = slot.dataset.ecgmode || 'calm';
+        if (key === 'ecg') ecgMode = slot.dataset.ecgmode || 'pill-white';
         if (key === 'metric') {
           const valEl = document.getElementById('actor-metric-val');
           const lblEl = document.getElementById('actor-metric-lbl');
           if (slot.dataset.val) valEl.textContent = slot.dataset.val;
           if (slot.dataset.lbl) lblEl.textContent = slot.dataset.lbl;
           if (slot.dataset.col) valEl.style.color = slot.dataset.col;
+          valEl.classList.toggle('living-mask', slot.dataset.mask === '1');
         }
         if (key.startsWith('node-') || key.startsWith('omi-')) {
           actor.classList.toggle('expanded', slot.dataset.expand === '1');
@@ -1003,12 +1124,13 @@
   window.goTo = (n, instant = false) => {
     n = Math.max(0, Math.min(TOTAL - 1, n));
     if (n === idx && !instant) return;
+    const prevIdx = idx;
     const prev = SLIDES[idx], next = SLIDES[n];
     prev.classList.remove('active');
     next.classList.add('active');
     idx = n;
 
-    COUNTER.textContent = `${BEATS[n][0]} / 12`;
+    COUNTER.textContent = `${String(n + 1).padStart(2, '0')} / 14`;
     Array.from(RAIL.children).forEach((s, i) => {
       s.classList.toggle('active', i === n);
       s.classList.toggle('done', i < n);
@@ -1019,23 +1141,22 @@
     // 1. Trigger persistent actor morph FIRST
     syncActors(n, instant);
 
-    // 2. Stagger non-persistent slide text slightly AFTER hero morph launches (delay: 0.18)
+    // 2. Signature shutter reveal on Split Horizon (04) & clean stagger on non-persistent slide content
     if (!instant && window.gsap) {
-      const kids = Array.from(next.children).filter(c => !c.classList.contains('morph-slot'));
-      gsap.killTweensOf(kids);
-      gsap.fromTo(kids, { y: 32, opacity: 0 }, { y: 0, opacity: 1, duration: 0.65, stagger: 0.06, delay: 0.16, ease: 'power3.out', clearProps: 'transform' });
+      if (n === 3) {
+        gsap.fromTo('#s04-top', { y: -40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.72, ease: 'power3.out', clearProps: 'transform' });
+        gsap.fromTo('#s04-bot', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.72, ease: 'power3.out', clearProps: 'transform' });
+      } else {
+        const kids = Array.from(next.children).filter(c => !c.classList.contains('morph-slot'));
+        gsap.killTweensOf(kids);
+        gsap.fromTo(kids, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.65, stagger: 0.06, delay: 0.16, ease: 'power3.out', clearProps: 'transform' });
+      }
     }
   };
 
-  /* Macro Zoom Loop Finale (12 -> 01) */
+  /* Smooth Replay back to Slide 01 Aperture Pill (12 -> 01) */
   window.macroReplay = () => {
-    const h = ACTORS.heart;
-    if (window.gsap && h) {
-      gsap.killTweensOf(h);
-      gsap.set(h, { x: window.innerWidth/2 - 190, y: window.innerHeight/2 - 190, width: 380, height: 380, scale: 1, opacity: 1 });
-      h.classList.remove('as-band', 'on-red');
-      gsap.to(h, { scale: 4.5, opacity: 0.9, duration: 0.5, ease: 'power2.in', onComplete: () => goTo(0) });
-    } else { goTo(0); }
+    goTo(0);
   };
 
   /* Instant snap on resize */
@@ -1205,40 +1326,47 @@
 
     // Actor 5: Continuous Unbroken ECG Ribbon
     const w = ecgC.width, h = ecgC.height;
-    if (ecgMode === 'calm') {
+    if (ecgMode === 'pill-white') {
       ecgX.clearRect(0, 0, w, h);
-      ecgX.strokeStyle = 'rgba(217,45,32,0.22)'; ecgX.lineWidth = 3; ecgX.beginPath();
-      for (let x = 0; x < w; x += 4) { const ph = ((x/w)*5.5 + t*0.32)%1; const y = h*0.62 - ecg(ph)*90; if (x===0) ecgX.moveTo(x,y); else ecgX.lineTo(x,y); }
+      ecgX.strokeStyle = 'rgba(255,255,255,0.22)'; ecgX.lineWidth = 2; ecgX.beginPath(); ecgX.moveTo(0, h*0.60); ecgX.lineTo(w, h*0.60); ecgX.stroke();
+      ecgX.strokeStyle = '#FFFFFF'; ecgX.lineWidth = 5; ecgX.lineCap = 'round'; ecgX.lineJoin = 'round'; ecgX.beginPath();
+      for (let x = 0; x < w; x += 3) { const ph = ((x/w)*2.6 + t*0.48)%1; const y = h*0.64 - ecg(ph, 0.02)*140; if (x===0) ecgX.moveTo(x,y); else ecgX.lineTo(x,y); }
       ecgX.stroke();
     } else if (ecgMode === 'stemi-white') {
       ecgX.clearRect(0, 0, w, h);
-      ecgX.strokeStyle = '#FFFFFF'; ecgX.lineWidth = 4; ecgX.beginPath();
-      for (let x = 0; x < w; x += 4) { const ph = ((x/w)*3.5 + t*0.42)%1; const y = h*0.64 - ecg(ph, s02Mode === 'ischa' ? 0.44 : 0.02)*115; if (x===0) ecgX.moveTo(x,y); else ecgX.lineTo(x,y); }
+      ecgX.strokeStyle = '#FFFFFF'; ecgX.lineWidth = 4.2; ecgX.lineCap = 'round'; ecgX.beginPath();
+      for (let x = 0; x < w; x += 4) { const ph = ((x/w)*3.5 + t*0.44)%1; const y = h*0.64 - ecg(ph, s02Mode === 'ischa' ? 0.44 : 0.02)*115; if (x===0) ecgX.moveTo(x,y); else ecgX.lineTo(x,y); }
       ecgX.stroke();
-    } else if (ecgMode === 'alchemy') {
+    } else if (ecgMode === 'horizon') {
       ecgX.clearRect(0, 0, w, h);
+      // Subtle translucent millimeter grid along the horizon seam
+      ecgX.strokeStyle = 'rgba(217,45,32,0.08)'; ecgX.lineWidth = 1;
+      for (let x = 0; x < w; x += 32) { ecgX.beginPath(); ecgX.moveTo(x, 0); ecgX.lineTo(x, h); ecgX.stroke(); }
+      for (let y = 0; y < h; y += 32) { ecgX.beginPath(); ecgX.moveTo(0, y); ecgX.lineTo(w, y); ecgX.stroke(); }
       if (s04Step === 0) {
         const sx = ((t*0.22)%1)*w;
-        for (let ch = 0; ch < 4; ch++) {
-          const cy = (ch + 0.56)*(h/4);
-          ecgX.strokeStyle = ch === 2 ? '#D92D20' : '#111318'; ecgX.lineWidth = 2.4; ecgX.beginPath();
-          for (let x = 0; x < w; x += 4) { const ph = ((x/w)*4 + t*0.3)%1; const y = cy - ecg(ph, ch === 2 ? 0.36 : 0, x < sx ? 0 : 0.48)*30; if (x===0) ecgX.moveTo(x,y); else ecgX.lineTo(x,y); }
-          ecgX.stroke();
+        ecgX.strokeStyle = '#D92D20'; ecgX.lineWidth = 3.2; ecgX.beginPath();
+        for (let x = 0; x < w; x += 3) {
+          const ph = ((x/w)*6.5 + t*0.32)%1;
+          const drift = x < sx ? 0 : Math.sin(x * 0.015 + t) * 28;
+          const y = h*0.60 + drift - ecg(ph, 0.38, x < sx ? 0 : 0.44)*105;
+          if (x===0) ecgX.moveTo(x,y); else ecgX.lineTo(x,y);
         }
-        ecgX.strokeStyle = '#047857'; ecgX.lineWidth = 3; ecgX.beginPath(); ecgX.moveTo(sx, 0); ecgX.lineTo(sx, h); ecgX.stroke();
+        ecgX.stroke();
+        ecgX.strokeStyle = '#047857'; ecgX.lineWidth = 3.5; ecgX.beginPath(); ecgX.moveTo(sx, 0); ecgX.lineTo(sx, h); ecgX.stroke();
       } else {
         for (let k = 0; k < 12; k++) {
-          ecgX.strokeStyle = 'rgba(17,19,24,0.12)'; ecgX.lineWidth = 1.2; ecgX.beginPath();
-          for (let x = 80; x < w-80; x += 4) { const ph = (x-80)/(w-160); const y = h*0.66 - ecg(ph, 0.36, 0.14)*136 + (k-5.5)*3; if (x===80) ecgX.moveTo(x,y); else ecgX.lineTo(x,y); }
+          ecgX.strokeStyle = 'rgba(17,19,24,0.12)'; ecgX.lineWidth = 1.3; ecgX.beginPath();
+          for (let x = 140; x < w-140; x += 4) { const ph = (x-140)/(w-280); const y = h*0.66 - ecg(ph, 0.36, 0.14)*132 + (k-5.5)*3; if (x===140) ecgX.moveTo(x,y); else ecgX.lineTo(x,y); }
           ecgX.stroke();
         }
-        ecgX.strokeStyle = '#111318'; ecgX.lineWidth = 4; ecgX.beginPath();
-        for (let x = 80; x < w-80; x += 4) { const ph = (x-80)/(w-160); const y = h*0.66 - ecg(ph, 0.38)*142; if (x===80) ecgX.moveTo(x,y); else ecgX.lineTo(x,y); }
+        ecgX.strokeStyle = '#111318'; ecgX.lineWidth = 4.4; ecgX.beginPath();
+        for (let x = 140; x < w-140; x += 4) { const ph = (x-140)/(w-280); const y = h*0.66 - ecg(ph, 0.38)*140; if (x===140) ecgX.moveTo(x,y); else ecgX.lineTo(x,y); }
         ecgX.stroke();
-        const jx = 80 + 0.35*(w-160), stx = 80 + 0.43*(w-160);
-        ecgX.strokeStyle = '#D92D20'; ecgX.lineWidth = 2; ecgX.setLineDash([6,6]);
-        ecgX.beginPath(); ecgX.moveTo(jx, 24); ecgX.lineTo(jx, h-20); ecgX.moveTo(stx, 24); ecgX.lineTo(stx, h-20); ecgX.stroke(); ecgX.setLineDash([]);
-        ecgX.fillStyle = '#D92D20'; ecgX.font = '700 14px "JetBrains Mono", monospace'; ecgX.fillText('J-POINT', jx-74, 22); ecgX.fillText('ST60 (+0.24 mV)', stx+10, 22);
+        const jx = 140 + 0.35*(w-280), stx = 140 + 0.43*(w-280);
+        ecgX.strokeStyle = '#D92D20'; ecgX.lineWidth = 2.2; ecgX.setLineDash([6,6]);
+        ecgX.beginPath(); ecgX.moveTo(jx, 18); ecgX.lineTo(jx, h-16); ecgX.moveTo(stx, 18); ecgX.lineTo(stx, h-16); ecgX.stroke(); ecgX.setLineDash([]);
+        ecgX.fillStyle = '#D92D20'; ecgX.font = '700 15px "JetBrains Mono", monospace'; ecgX.fillText('J-POINT', jx-78, 22); ecgX.fillText('ST60 (+0.24 mV)', stx+10, 22);
       }
     } else if (ecgMode === 'noise') {
       const d = SNR[snrIdx]; drawPaper(ecgX, w, h);
