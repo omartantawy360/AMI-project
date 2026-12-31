@@ -18,7 +18,7 @@ export default function HeroRunway3D() {
               <div className="w-full px-4 sm:px-10 text-center flex flex-col items-center justify-center">
                 <div id="hero-line-1" data-i18n="hero_depth_l1" className="hero-depth-line hero-title-solid will-change-transform">WRIST TO</div>
                 <div id="hero-line-2" className="hero-depth-line will-change-transform flex items-baseline justify-center gap-[0.14em]">
-                  <span data-i18n="hero_depth_l2" className="hero-title-glass">CHEST</span>
+                  <span data-i18n="hero_depth_l2" className="hero-title-glass">CHEST LEAD</span>
                   <span className="hero-title-v2">V2</span>
                 </div>
               </div>

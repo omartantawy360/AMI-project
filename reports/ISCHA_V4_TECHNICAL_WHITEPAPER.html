@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>ischa v4 — Technical Whitepaper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #FFFFFF; color: #111318;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 9pt; line-height: 1.5;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .page {
+    width: 210mm; height: 296mm; padding: 14mm 15mm 13mm;
+    display: flex; flex-direction: column; justify-content: space-between;
+    page-break-after: always; overflow: hidden; background: #FFFFFF;
+  }
+  .page:last-child { page-break-after: auto; }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; font-size: 7.8pt; }
+  .serif-i { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; }
+  .tag { font-family: 'JetBrains Mono', monospace; font-size: 7pt; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: #575B66; }
+  .red { color: #D92D20; } .green { color: #047857; } .amber { color: #B45309; }
+
+  .rhdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 0.75pt solid rgba(17,19,24,0.16); padding-bottom: 2.5mm; margin-bottom: 4mm; }
+  .rbrand { display: inline-flex; align-items: center; gap: 2mm; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 13pt; letter-spacing: -0.04em; }
+  .rftr { border-top: 0.75pt solid rgba(17,19,24,0.16); padding-top: 2mm; display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 6.7pt; color: #575B66; margin-top: 3mm; }
+
+  .content { flex: 1; display: flex; flex-direction: column; gap: 3.6mm; }
+  h1 { font-size: 25pt; font-weight: 800; letter-spacing: -0.04em; line-height: 1.08; }
+  h2 { font-size: 13.5pt; font-weight: 800; letter-spacing: -0.025em; color: #111318; border-bottom: 1pt solid #111318; padding-bottom: 1.2mm; margin-top: 1mm; }
+  h3 { font-size: 10pt; font-weight: 700; color: #111318; margin-bottom: 1mm; }
+  p { font-size: 8.8pt; color: #2F333D; line-height: 1.5; }
+  ul, ol { padding-left: 4.5mm; display: flex; flex-direction: column; gap: 1.4mm; font-size: 8.6pt; color: #2F333D; }
+
+  .box { background: #F6F4EF; border: 0.75pt solid rgba(17,19,24,0.14); border-radius: 5pt; padding: 3.5mm 4mm; }
+  .box-red { background: #FDECEC; border: 0.75pt solid rgba(217,45,32,0.32); border-radius: 5pt; padding: 3.2mm 4mm; }
+  .box-green { background: #ECFDF5; border: 0.75pt solid rgba(4,120,87,0.30); border-radius: 5pt; padding: 3.2mm 4mm; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5mm; }
+  .kpi { background: #F6F4EF; border: 0.6pt solid rgba(17,19,24,0.14); border-radius: 5pt; padding: 2.8mm 3mm; }
+  .kpi b { display: block; font-size: 17pt; font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; }
+  .kpi small { font-family: 'JetBrains Mono', monospace; font-size: 6.2pt; color: #575B66; text-transform: uppercase; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 7.9pt; border: 0.75pt solid rgba(17,19,24,0.16); }
+  th { text-align: left; background: #111318; color: #FFFFFF; font-family: 'JetBrains Mono', monospace; font-size: 6.6pt; letter-spacing: 0.08em; text-transform: uppercase; padding: 2mm 2.6mm; }
+  td { padding: 1.85mm 2.6mm; border-bottom: 0.5pt solid rgba(17,19,24,0.12); vertical-align: top; line-height: 1.35; }
+  tr:last-child td { border-bottom: none; }
+  td.num { font-family: 'JetBrains Mono', monospace; font-size: 7.4pt; white-space: nowrap; }
+
+  .bar-row { display: grid; grid-template-columns: 44mm 1fr 16mm; gap: 3mm; align-items: center; font-size: 8pt; margin-bottom: 1.6mm; }
+  .bar-bg { height: 6pt; background: #ECE8DF; border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; background: #111318; }
+  .bar-fill.red { background: #D92D20; }
+
+  .pipe { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2mm; }
+  .pstep { background: #F6F4EF; border: 0.6pt solid rgba(17,19,24,0.15); border-radius: 4pt; padding: 2.6mm 2mm; text-align: center; }
+  .pstep strong { display: block; font-size: 7.5pt; }
+  .pstep span { font-family: 'JetBrains Mono', monospace; font-size: 6pt; color: #575B66; }
+  .pstep.hi { background: #D92D20; border-color: #D92D20; color: #FFFFFF; }
+  .pstep.hi span { color: rgba(255,255,255,0.88); }
+</style>
+</head>
+<body>
+
+<!-- ═══ PAGE 1: TITLE, ABSTRACT & OVERVIEW ═══ -->
+<section class="page">
+  <div>
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5pt solid #111318; padding-bottom:4mm; margin-bottom:7mm;">
+      <div class="rbrand"><svg width="24" height="24" viewBox="0 0 100 100" fill="none" style="overflow:visible;">
+  <rect x="-0.6" y="40.35" width="58" height="19" rx="9.5" transform="rotate(-45 28.4 49.85)" fill="#111318"/>
+  <rect x="19.4" y="60.35" width="58" height="19" rx="9.5" transform="rotate(-45 48.4 69.85)" fill="#111318"/>
+  <circle cx="83.4" cy="18.35" r="11.5" fill="#FF3B30"/>
+</svg><span style="font-size:20pt;">ischa</span></div>
+      <span class="mono" style="color:#575B66;">TECHNICAL WHITEPAPER &middot; SSOT v4.1-conformal002</span>
+    </div>
+    <span class="tag red">OFFLINE EDGE-AI CARDIOLOGY &middot; PRE-HARDWARE RESEARCH PROTOTYPE</span>
+    <h1 style="margin-top:3mm;">Offline 4-Lead Edge-AI Screening for Early Acute Myocardial Infarction <span class="serif-i red">with Personal Baseline Conformal Gating</span></h1>
+    <p class="mono" style="margin-top:4mm; color:#575B66;">ischa v4 (CardioGuard Band) &middot; Repository: github.com/omartantawy360/AMI-project &middot; Live: ischa.vercel.app &middot; 2026</p>
+  </div>
+
+  <div class="content" style="margin-top:7mm;">
+    <div class="box">
+      <span class="tag">ABSTRACT</span>
+      <p style="margin-top:2mm;">
+        Acute Myocardial Infarction (AMI) demands rapid recognition because irreversible myocardial necrosis accelerates within ~20 minutes of coronary occlusion. Consumer smartwatches predominantly monitor a single wrist lead (Lead I) optimized for atrial fibrillation, leaving anterior (V2, LAD) and inferior (II, RCA) ischemia largely invisible. We present <strong>ischa v4</strong>, an offline-first, two-tier wearable screening architecture targeting the <strong>ESP32-S3</strong> microcontroller (zero-malloc C99, INT8 weights) that escalates ambiguous Lead I scans (45.2%) to a 4-lead chest configuration (<strong>I, II, V2, V5 @ 500 Hz</strong>). A 10-teacher 12-lead ensemble (AMI/Norm AUROC <strong>0.9806</strong>) is distilled into a <strong>324.41 KB INT8</strong> student (<strong>0.9786</strong>, &Delta;AUROC = 0.00017). Combining a 12-feature multimodal fusion head (+1.46 KB) raises external catheterization-confirmed STEMI recall to <strong>95.24%</strong> (200/210) and NSTEMI recall to <strong>73.54%</strong> (139/189). To suppress chronic false alarms without discarding true AMIs, we pair a 512-byte 128-d <strong>Personal Baseline</strong> delta head with Mondrian conformal prediction (&alpha;=0.02, T=1.373191, interval [0.2365, 0.7398]), cutting healthy FPR by <strong>93.8%</strong> (5.13% &rarr; <strong>0.32%</strong>; cardiac-only 33.52% &rarr; <strong>2.15%</strong>). Crucially, we report the unvarnished real same-patient stress test (PTB-XL Fold 10, <strong>n=355</strong>: AUROC <strong>0.9152</strong>, Sens <strong>90.91%</strong>, FPR <strong>6.87%</strong>, Retake <strong>28.17%</strong>), document a rejected experiment (<code>HARD-NEG</code>), enforce hardened SQI rejection (<strong>100.00%</strong> at 0 dB), and output standardized <code>ischa.er_handoff.v1</code> QR / HL7 FHIR packets with mandatory Troponin warnings.
+      </p>
+    </div>
+
+    <div class="grid-4" style="margin-top:2mm;">
+      <div class="kpi"><small>Stage2-4L AUROC</small><b class="green">0.9786</b><small>324.41 KB INT8</small></div>
+      <div class="kpi"><small>Cath STEMI Recall</small><b class="red">95.24%</b><small>200 / 210 +Fusion</small></div>
+      <div class="kpi"><small>Healthy FPR (&alpha;=0.02)</small><b class="green">0.32%</b><small>&minus;93.8% vs raw</small></div>
+      <div class="kpi"><small>0 dB Noise Lock</small><b>100.0%</b><small>Hardened SQI</small></div>
+    </div>
+
+    <div style="margin-top:2mm;">
+      <span class="tag">END-TO-END OFFLINE SYSTEM ARCHITECTURE</span>
+      <div class="pipe" style="margin-top:2mm;">
+        <div class="pstep"><strong>1. Acquire</strong><span>I, II, V2, V5 + PPG</span></div>
+        <div class="pstep"><strong>2. Safety Gates</strong><span>IMU + Hardened SQI</span></div>
+        <div class="pstep hi"><strong>3. Stage2-4L</strong><span>324 KB INT8</span></div>
+        <div class="pstep"><strong>4. Baseline+Conf</strong><span>128-d &middot; &alpha;=0.02</span></div>
+        <div class="pstep"><strong>5. Multi-Task</strong><span>Artery/Arrhy/OMI</span></div>
+        <div class="pstep"><strong>6. ER Handoff</strong><span>Grad-CAM &middot; FHIR</span></div>
+      </div>
+    </div>
+
+    <div class="box-red" style="margin-top:auto;">
+      <span class="tag red">MANDATORY MEDICAL &amp; SCIENTIFIC DISCLAIMER</span>
+      <p style="margin-top:1.2mm;"><strong>ischa v4 is an educational research prototype (Pre-Hardware Stage) and is NOT a certified or cleared medical device.</strong> All metrics reported in this paper are retrospective evaluations on de-identified clinical datasets (gel electrodes). The system never replaces hospital 12-lead ECG diagnosis, high-sensitivity Troponin testing, or emergency medical care. Reconstructed Virtual 12-Lead strips always carry <code>VIRTUAL_NOT_FOR_INTERVENTION</code>.</p>
+    </div>
+  </div>
+
+  <footer class="rftr"><span>ischa v4 &middot; Technical Whitepaper (SSOT v4.1-conformal002)</span><span>Page 1 / 6</span></footer>
+</section>
+
+<!-- ═══ PAGE 2: CLINICAL MOTIVATION & WEARABLE GEOMETRY ═══ -->
+<section class="page">
+  <div class="rhdr"><span class="rbrand"><svg width="24" height="24" viewBox="0 0 100 100" fill="none" style="overflow:visible;">
+  <rect x="-0.6" y="40.35" width="58" height="19" rx="9.5" transform="rotate(-45 28.4 49.85)" fill="#111318"/>
+  <rect x="19.4" y="60.35" width="58" height="19" rx="9.5" transform="rotate(-45 48.4 69.85)" fill="#111318"/>
+  <circle cx="83.4" cy="18.35" r="11.5" fill="#FF3B30"/>
+</svg> ischa</span><span class="tag">SECTION 1 &middot; CLINICAL MOTIVATION &amp; HARDWARE</span></div>
+  <div class="content">
+    <h2>1. The 20-Minute Crisis &amp; Why 1-Lead Smartwatches Fall Short</h2>
+    <p>Acute coronary occlusion (STEMI, high-risk NSTEMI, and Occlusion Myocardial Infarction / OMI) deprives myocardium of oxygen, triggering irreversible necrosis starting within approximately 20 minutes. While modern consumer wearables have popularized wrist-worn Lead I ECG for atrial fibrillation screening, Lead I represents only a narrow lateral electrical vector and frequently misses acute anterior (LAD, best viewed in <strong>V2</strong>) and inferior (RCA, best viewed in <strong>II</strong>) ST-segment elevations.</p>
+
+    <div class="grid-2">
+      <div class="box">
+        <h3>Standard 1-Lead Smartwatch (Lead I)</h3>
+        <ul>
+          <li>Designed primarily for AFib / rhythm irregularity.</li>
+          <li>Blind to Anterior <strong>V2 (LAD)</strong> and Inferior <strong>II (RCA)</strong> injury vectors.</li>
+          <li>Stage1-Wrist benchmark: <strong>0.9144</strong> AMI/Norm AUROC (<strong>0.8154</strong> MI/All).</li>
+        </ul>
+      </div>
+      <div class="box-green">
+        <h3>ischa v4 2-Tier Geometry (I, II, V2, V5)</h3>
+        <ul>
+          <li><strong>Tier 1 (Wrist Lead I):</strong> Instant screening; auto-resolves clear scans (&lt;0.25 or &gt;0.85), escalates ambiguous <strong>45.2%</strong>.</li>
+          <li><strong>Tier 2 (Chest 4-Lead @ 500 Hz):</strong> Adds II (RCA), V2 (LAD / De Winter / Wellens), and V5 (LCx/LAD).</li>
+          <li>Offline 10s capture (5,000 samples/lead) with zero-phase filtering.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>2. Target Wearable Architecture (CardioGuard Band, BOM &asymp; $25)</h2>
+    <table>
+      <thead><tr><th>Component</th><th>Role in ischa v4 Pipeline</th><th>Key Engineering Spec</th></tr></thead>
+      <tbody>
+        <tr><td><strong>ESP32-S3</strong></td><td>Primary offline Edge-AI compute &amp; decision engine</td><td>Zero-malloc C99 headers; INT8 weights (~375 KB total core)</td></tr>
+        <tr><td><strong>MAX30001</strong></td><td>Clinical single-lead ECG AFE + lead-off detection</td><td>500 Hz sampling, 0.5&ndash;40 Hz zero-phase Butterworth processing</td></tr>
+        <tr><td><strong>MAX30102</strong></td><td>Optical PPG acquisition for hemodynamic PAT shock watch</td><td>Dual-wavelength IR/Red; skin contact check (<code>ir &lt; 50,000</code>)</td></tr>
+        <tr><td><strong>MPU6050</strong></td><td>6-axis IMU motion artifact rejection gate</td><td>Rest threshold: <code>std_g &le; 0.04</code>, <code>peak_delta_g &le; 0.15</code></td></tr>
+        <tr><td><strong>316L Contacts</strong></td><td>Gel-free biocompatible dry stainless-steel electrodes</td><td>Wrist bezel (Lead I) + rear chest flip (V2/V5 escalation)</td></tr>
+      </tbody>
+    </table>
+
+    <div class="box">
+      <span class="tag green">WORKING HARDWARE PROOF-OF-CONCEPT (IN REPOSITORY)</span>
+      <p style="margin-top:1.2mm;"><code>firmware/esp32_c3_ppg_poc</code> implements a working 4-wire bench PoC pairing an <strong>ESP32-C3 Super Mini</strong> with a <strong>MAX30102</strong> optical sensor, computing real-time HR, RMSSD, skin-contact detection (<code>ir &lt; 50,000</code>), and the Stage 1 escalation trigger (<code>HR &gt; 115</code>, <code>HR &lt; 45</code>, or <code>RMSSD &lt; 12 ms</code>). Full <code>MAX30001</code> + <code>ESP32-S3</code> bench integration occurs in Phase P2.</p>
+    </div>
+
+    <h2>3. Zero-Phase Signal Alchemy &amp; Clinical Feature Extraction</h2>
+    <p>Standard causal IIR filters distort ST-segment phase, introducing false ST elevation or depression. ischa v4 applies zero-phase filtering followed by R-peak alignment and <strong>median-beat collapsing</strong> (stacking ~12 beats into one low-noise representative beat) to extract 12 deterministic physiological features used alongside the neural logit: <code>ecg_logit</code>, <code>age</code>, <code>sex</code>, <code>hr_bpm</code>, <code>rmssd</code>, <code>sdnn</code>, <code>max_abs_st40</code>, <code>max_abs_st60</code>, <code>max_abs_st80</code>, <code>max_pos_st60</code>, <code>min_t_r_ratio</code>, and <code>max_abs_st_slope</code>.</p>
+  </div>
+  <footer class="rftr"><span>ischa v4 &middot; Technical Whitepaper</span><span>Page 2 / 6</span></footer>
+</section>
+
+<!-- ═══ PAGE 3: DATA INTEGRITY & 10-TEACHER DISTILLATION ═══ -->
+<section class="page">
+  <div class="rhdr"><span class="rbrand"><svg width="24" height="24" viewBox="0 0 100 100" fill="none" style="overflow:visible;">
+  <rect x="-0.6" y="40.35" width="58" height="19" rx="9.5" transform="rotate(-45 28.4 49.85)" fill="#111318"/>
+  <rect x="19.4" y="60.35" width="58" height="19" rx="9.5" transform="rotate(-45 48.4 69.85)" fill="#111318"/>
+  <circle cx="83.4" cy="18.35" r="11.5" fill="#FF3B30"/>
+</svg> ischa</span><span class="tag">SECTION 2 &middot; DATA INTEGRITY &amp; DISTILLATION</span></div>
+  <div class="content">
+    <h2>4. Zero-Leakage Evaluation Cohorts</h2>
+    <p>All neural training, calibration, and testing enforce strict <strong>patient-level separation</strong> so no patient ever crosses splits:</p>
+    <table>
+      <thead><tr><th>Dataset / Split</th><th>Role</th><th>Size / Composition</th></tr></thead>
+      <tbody>
+        <tr><td><strong>PTB-XL (Folds 1&ndash;8)</strong></td><td>Training</td><td>Official patient-stratified training folds</td></tr>
+        <tr><td><strong>PTB-XL (Fold 9)</strong></td><td>Calibration ONLY</td><td>Temperature scaling (<code>T=1.373191</code>) &amp; conformal quantiles</td></tr>
+        <tr><td><strong>PTB-XL (Fold 10)</strong></td><td>Held-Out Hidden Test</td><td><strong>n = 2,055</strong> records; includes real same-patient subset (<strong>n = 355</strong>)</td></tr>
+        <tr><td><strong>ACS/OMI DSA</strong></td><td>External Cath Test</td><td><strong>210</strong> cath-confirmed STEMI &middot; <strong>189</strong> cath-confirmed NSTEMI (zero overlap)</td></tr>
+        <tr><td><strong>Pretraining Loaders</strong></td><td>Companion / Representation</td><td>CODE-15%, CinC 2021, Chapman-Shaoxing, SPHDB</td></tr>
+      </tbody>
+    </table>
+
+    <h2>5. 10-Teacher 12-Lead Council &rarr; 324.41 KB INT8 Student</h2>
+    <p>Instead of training a compact 4-lead CNN purely on noisy hard labels, we distill soft calibrated probabilities from a diverse 10-teacher 12-lead ensemble (Council AUROC: <strong>0.9806</strong> AMI/Norm &middot; <strong>0.9417</strong> MI/All &middot; <strong>0.8670</strong> ACS/OMI) into a single lightweight <code>EdgeStudentResNetSE</code> operating strictly on 4 leads (<code>I, II, V2, V5</code>).</p>
+
+    <div class="box">
+      <span class="tag" style="margin-bottom:2.5mm; display:block;">TEACHER COUNCIL ENSEMBLE WEIGHTS</span>
+      <div class="bar-row"><strong>ECG_FM_12L</strong><div class="bar-bg"><div class="bar-fill red" style="width:100%;"></div></div><span class="mono">32.03%</span></div>
+      <div class="bar-row"><strong>ECGFounder_12L (10M)</strong><div class="bar-bg"><div class="bar-fill red" style="width:77.4%;"></div></div><span class="mono">24.79%</span></div>
+      <div class="bar-row"><strong>M9</strong><div class="bar-bg"><div class="bar-fill" style="width:53.3%;"></div></div><span class="mono">17.07%</span></div>
+      <div class="bar-row"><strong>M5</strong><div class="bar-bg"><div class="bar-fill" style="width:32.2%;"></div></div><span class="mono">10.31%</span></div>
+      <div class="bar-row"><strong>M7</strong><div class="bar-bg"><div class="bar-fill" style="width:25.2%;"></div></div><span class="mono">8.08%</span></div>
+      <div class="bar-row"><strong>M8</strong><div class="bar-bg"><div class="bar-fill" style="width:11.3%;"></div></div><span class="mono">3.61%</span></div>
+      <div class="bar-row"><strong>Clinical_XGB</strong><div class="bar-bg"><div class="bar-fill" style="width:8.8%;"></div></div><span class="mono">2.83%</span></div>
+      <div class="bar-row"><strong>M3 / M2 / M1</strong><div class="bar-bg"><div class="bar-fill" style="width:4%;"></div></div><span class="mono">1.28%</span></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="kpi"><small>4&times; INT8 Compression</small><b>324.41 KB</b><small>Stage2-4L ResNet-SE edge core</small></div>
+      <div class="kpi"><small>Quantization / Distill Loss</small><b class="green">&Delta; = 0.00017</b><small>AUROC preserved: 0.9786 AMI/Norm</small></div>
+    </div>
+
+    <p><strong>Backbone Reuse (Zero Redundant CNNs):</strong> Stage2-4L emits a <strong>128-dimensional float embedding</strong> once per 10-second scan. Downstream multi-task modules &mdash; Personal Baseline delta head (32.1 KB), Culprit Artery head (~9.5 KB), and Arrhythmia Co-Screen head (9.52 KB) &mdash; execute directly on this shared spine with negligible memory overhead.</p>
+  </div>
+  <footer class="rftr"><span>ischa v4 &middot; Technical Whitepaper</span><span>Page 3 / 6</span></footer>
+</section>
+
+<!-- ═══ PAGE 4: ABLATION STUDY & MULTI-TASK HEADS ═══ -->
+<section class="page">
+  <div class="rhdr"><span class="rbrand"><svg width="24" height="24" viewBox="0 0 100 100" fill="none" style="overflow:visible;">
+  <rect x="-0.6" y="40.35" width="58" height="19" rx="9.5" transform="rotate(-45 28.4 49.85)" fill="#111318"/>
+  <rect x="19.4" y="60.35" width="58" height="19" rx="9.5" transform="rotate(-45 48.4 69.85)" fill="#111318"/>
+  <circle cx="83.4" cy="18.35" r="11.5" fill="#FF3B30"/>
+</svg> ischa</span><span class="tag">SECTION 3 &middot; ABLATION STUDY &amp; MULTI-TASK</span></div>
+  <div class="content">
+    <h2>6. Stepwise Ablation: Raw Model &rarr; Fusion &rarr; Personal Baseline &rarr; Conformal Gate</h2>
+    <p>Global population thresholds trigger high false-positive rates on patients with chronic ECG variations (STTC, conduction disease, hypertrophy). Comparing each patient's 128-d embedding against their own <strong>512-byte resting baseline</strong> and wrapping predictions in Fold-9 calibrated <strong>Mondrian conformal prediction</strong> (&alpha;=0.02, T=1.373191, ambiguous interval <code>[0.2365, 0.7398]</code>) dramatically lowers false alarms:</p>
+
+    <table>
+      <thead><tr><th>Cohort / Evaluation Set</th><th>Raw Stage2-4L FPR</th><th>ischa v4 Full FPR</th><th>Relative Drop</th><th>Sens / Acc / Retake</th></tr></thead>
+      <tbody>
+        <tr><td><strong>AMI vs Normal</strong> (Fold 10)</td><td class="num">5.13%</td><td class="num green"><strong>0.32%</strong></td><td class="num green">&minus;93.8%</td><td class="num">96.99% / 98.92% / 5.61%</td></tr>
+        <tr><td><strong>MI vs All Patients</strong> (Fold 10)</td><td class="num">17.77%</td><td class="num green"><strong>1.11%</strong></td><td class="num green">&minus;93.8%</td><td class="num">96.99% / 98.53% / 7.40%</td></tr>
+        <tr><td><strong>Cardiac-Only Cohort</strong> (Fold 10)</td><td class="num">33.52%</td><td class="num green"><strong>2.15%</strong></td><td class="num green">&minus;93.6%</td><td class="num">96.99% / 97.54% / 11.09%</td></tr>
+        <tr><td><strong>Chronic Confounders</strong> (STTC / CD / HYP)</td><td class="num">&mdash;</td><td class="num">1.72% / 2.18% / 4.32%</td><td class="num">&mdash;</td><td class="num">Protected via 128-d delta</td></tr>
+      </tbody>
+    </table>
+
+    <h2>7. External Catheterization Breakthrough (ACS/OMI DSA)</h2>
+    <p>Adding the <strong>12-feature multimodal fusion head (+1.46 KB)</strong> improves detection on angiography-confirmed acute occlusions with zero patient overlap with PTB-XL:</p>
+    <div class="grid-2">
+      <div class="box"><span class="tag red">CATH-CONFIRMED STEMI (n=210)</span><div style="font-size:20pt; font-weight:800; color:#D92D20; margin-top:1mm;">94.29% &rarr; 95.24%</div><p>200 / 210 detected (+0.95 pts gain from median-beat clinical features).</p></div>
+      <div class="box"><span class="tag">CATH-CONFIRMED NSTEMI (n=189)</span><div style="font-size:20pt; font-weight:800; margin-top:1mm;">72.49% &rarr; 73.54%</div><p>139 / 189 detected (+1.05 pts). Respects the biological Troponin ceiling.</p></div>
+    </div>
+
+    <h2>8. Multi-Task Intelligence from One 128-d Spine</h2>
+    <table>
+      <thead><tr><th>Module</th><th>INT8 Size</th><th>Held-Out Test Metrics</th><th>Clinical Safety Policy</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Culprit Coronary Artery</strong></td><td class="num">~9.5 KB</td><td class="num">LAD 0.8179 &middot; RCA 0.8003 &middot; LCx 0.7414</td><td>LCx limited by missing posterior V7&ndash;V9</td></tr>
+        <tr><td><strong>VF/VT Watch Output</strong></td><td class="num">(shared)</td><td class="num">AUROC 0.7166 &middot; Spec 44.7%</td><td><strong>Silent ER note only</strong> (prevents alarm fatigue)</td></tr>
+        <tr><td><strong>Arrhythmia Co-Screen</strong></td><td class="num">9.52 KB</td><td class="num">Macro <strong>0.9230</strong> &middot; AFib/AFLT 0.9274</td><td>Tachy 0.9689 &middot; Brady 0.9263 &middot; Cond 0.8692</td></tr>
+        <tr><td><strong>Virtual 12-Lead</strong> (Web/App)</td><td class="num">1.08 MB</td><td class="num">Mean r = <strong>0.9475</strong> (V1 .937, V3 .934, V4 .952, V6 .966)</td><td>Mandatory watermark <code>VIRTUAL_NOT_FOR_INTERVENTION</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <footer class="rftr"><span>ischa v4 &middot; Technical Whitepaper</span><span>Page 4 / 6</span></footer>
+</section>
+
+<!-- ═══ PAGE 5: SAFETY LAYERS, NOISE STRESS & RADICAL HONESTY ═══ -->
+<section class="page">
+  <div class="rhdr"><span class="rbrand"><svg width="24" height="24" viewBox="0 0 100 100" fill="none" style="overflow:visible;">
+  <rect x="-0.6" y="40.35" width="58" height="19" rx="9.5" transform="rotate(-45 28.4 49.85)" fill="#111318"/>
+  <rect x="19.4" y="60.35" width="58" height="19" rx="9.5" transform="rotate(-45 48.4 69.85)" fill="#111318"/>
+  <circle cx="83.4" cy="18.35" r="11.5" fill="#FF3B30"/>
+</svg> ischa</span><span class="tag">SECTION 4 &middot; SAFETY, NOISE &amp; HONESTY</span></div>
+  <div class="content">
+    <h2>9. Deterministic Clinical Safety Layers &amp; 4-Gate Engine</h2>
+    <p>Every capture passes four sequential gates before triggering any alert: <strong>(1) IMU Rest Check</strong> (<code>std_g &le; 0.04</code>, <code>peak_delta_g &le; 0.15</code>), <strong>(2) Hardened SQI Gate</strong>, <strong>(3) Personal Baseline Delta</strong>, and <strong>(4) 2-of-3 Temporal Voting</strong> with a single-scan <strong>0.92 critical override</strong>. Output maps strictly onto a 4-tier safety ladder: <code>L0 NO_CLEAR_AMI_TROPONIN_WARN</code> &rarr; <code>L1 RETAKE_10S</code> &rarr; <code>L2 URGENT_EVAL</code> &rarr; <code>L3 EMERGENCY_SIREN</code>.</p>
+    <ul>
+      <li><strong>Non-Classic OMI Equivalents:</strong> Rule layers flag <em>Smith-Modified Sgarbossa</em> (LBBB override), <em>De Winter Pattern</em> (V2 upsloping ST depression + hyperacute T), and <em>Wellens' Syndrome</em> (deep inverted T in V2; stress test contraindicated).</li>
+      <li><strong>Dynamic Triage &amp; Differentials:</strong> ST-trend velocity (<code>STABLE</code> &rarr; <code>EVOLVING &ge;0.015 mV/min</code> &rarr; <code>ACUTE_SURGE &ge;0.050 mV/min</code>), Morphology Grade 0&ndash;3, plus <code>Posterior MI</code> and <code>Pericarditis</code> differential flags.</li>
+      <li><strong>Cardiogenic Shock Monitor (ECG + PPG &rarr; PAT):</strong> Tracks R-peak to PPG-foot interval (80&ndash;450 ms); <code>WATCH</code> at |&Delta;PAT|&ge;20 ms &amp; HR&ge;95; <code>HIGH_RISK</code> at |&Delta;PAT|&ge;35 ms + AMI + HR&ge;100.</li>
+      <li><strong>Explainability &amp; Handoff:</strong> 1D Grad-CAM (<code>model.layer4</code>) highlights top-3 temporal ST windows; structured <code>ischa.er_handoff.v1</code> JSON transfers via QR to browser-local <code>/er-view</code> with one-click <strong>HL7 FHIR Bundle</strong> export.</li>
+    </ul>
+
+    <h2>10. Dry-Electrode Noise Stress Test (Hardened SQI Gate)</h2>
+    <table>
+      <thead><tr><th>Synthetic Noise Level</th><th>SQI Accept</th><th>SQI Reject</th><th>Conformal FPR</th><th>Gate Behavior</th></tr></thead>
+      <tbody>
+        <tr><td>Clean (Fold 10, n=2,055)</td><td class="num">89.78%</td><td class="num">10.22%</td><td class="num">1.11%</td><td>Normal operation</td></tr>
+        <tr><td>24 dB / 18 dB</td><td class="num">89.78%</td><td class="num">10.22%</td><td class="num">1.11% / 1.19%</td><td>Stable under mild noise</td></tr>
+        <tr><td>12 dB</td><td class="num">88.95%</td><td class="num">11.05%</td><td class="num">2.96%</td><td>Minor drift, still controlled</td></tr>
+        <tr><td>6 dB (Severe)</td><td class="num">66.52%</td><td class="num amber">33.48%</td><td class="num amber">36.85% (60% retake)</td><td>Aggressive retake escalation</td></tr>
+        <tr><td><strong>0 dB (Destroyed Signal)</strong></td><td class="num">0.00%</td><td class="num red"><strong>100.00%</strong></td><td class="num"><strong>BLOCKED</strong></td><td>Upgraded from 1.27% pre-hardening</td></tr>
+      </tbody>
+    </table>
+
+    <h2>11. Radical Scientific Honesty: Real Same-Patient Subset (n=355) &amp; Rejected Run</h2>
+    <div class="box-red">
+      <p>Full-set baseline benchmarks incorporate simulated drift where longitudinal pairs are unavailable. On the strictly real same-patient subset of PTB-XL Fold 10 (<strong>n=355: 37 positive / 318 negative</strong>), performance shows a real-world gap that we report transparently:</p>
+      <div class="grid-4" style="margin-top:2.5mm;">
+        <div class="kpi" style="background:#FFFFFF;"><small>AUROC</small><b>0.9152</b></div>
+        <div class="kpi" style="background:#FFFFFF;"><small>Sensitivity</small><b class="green">90.91%</b></div>
+        <div class="kpi" style="background:#FFFFFF;"><small>FPR</small><b class="amber">6.87%</b></div>
+        <div class="kpi" style="background:#FFFFFF;"><small>Retake Rate</small><b class="red">28.17%</b></div>
+      </div>
+      <p style="margin-top:2.5mm;"><strong>Rejected Experiment &mdash; <code>HARD-NEG</code> Retrain:</strong> Attempting hard-negative retraining degraded all four benchmarks (including Real <code>n=355</code>: <code>0.9152 &rarr; 0.9139</code>). We rejected it and retained the original Personal Baseline v4 model.</p>
+    </div>
+  </div>
+  <footer class="rftr"><span>ischa v4 &middot; Technical Whitepaper</span><span>Page 5 / 6</span></footer>
+</section>
+
+<!-- ═══ PAGE 6: ENGINEERING PROOF, LIMITATIONS & ROADMAP ═══ -->
+<section class="page">
+  <div class="rhdr"><span class="rbrand"><svg width="24" height="24" viewBox="0 0 100 100" fill="none" style="overflow:visible;">
+  <rect x="-0.6" y="40.35" width="58" height="19" rx="9.5" transform="rotate(-45 28.4 49.85)" fill="#111318"/>
+  <rect x="19.4" y="60.35" width="58" height="19" rx="9.5" transform="rotate(-45 48.4 69.85)" fill="#111318"/>
+  <circle cx="83.4" cy="18.35" r="11.5" fill="#FF3B30"/>
+</svg> ischa</span><span class="tag">SECTION 5 &middot; ENGINEERING, LIMITATIONS &amp; ROADMAP</span></div>
+  <div class="content">
+    <h2>12. Zero-Malloc C99 Engineering Proof &amp; Reproducibility</h2>
+    <p>The entire inference pipeline compiles as portable, deterministic <strong>zero-malloc C99</strong> (<code>firmware/esp32_s3/main/ischa_inference_v4.h</code>) over quantized headers inside <code>exports/esp32_s3/</code>, backed by 38 Python modules, single-source-of-truth drift checks (<code>scripts/sync_manifest.py --check</code>), PyTorch-vs-C99 parity verification (<code>scripts/verify_c99_parity_v4.py</code>), and a 3-job GitHub Actions CI (<code>python-tests</code>, <code>c99-compile-and-parity</code>, <code>web-build</code>).</p>
+    <p><em>Transparency Policy:</em> We publish <strong>no unmeasured v4 latency (<code>ms</code>)</strong> prior to physical ESP32-S3 hardware-in-the-loop (HIL) benchmarking in Phase P2. Governance documents shipped in-repo include <code>MODEL_CARD.md</code>, <code>SECURITY.md</code>, <code>docs/SAFETY_RISK_FMEA.md</code>, <code>docs/BLE_GATT_SPEC.md</code>, and <code>docs/VOLUNTEER_STUDY_PROTOCOL.md</code>.</p>
+
+    <h2>13. Honest Limitations &amp; Mitigation Plan</h2>
+    <table>
+      <thead><tr><th>#</th><th>Limitation</th><th>Current Mitigation / Next-Phase Plan</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><strong>Pre-hardware gel-electrode data</strong></td><td>Hardened 0 dB SQI gate + P2 20&ndash;30 volunteer IRB dry-electrode study (Bland-Altman).</td></tr>
+        <tr><td>2</td><td><strong>n=355 same-patient gap (28.17% retake)</strong></td><td>Reported separately; targeted in v5 via <code>MIMIC-IV-ECG</code> (800K) + EMA baseline adaptation.</td></tr>
+        <tr><td>3</td><td><strong>NSTEMI biological Troponin ceiling (73.54%)</strong></td><td>Green L0 strictly outputs <code>NO_CLEAR_AMI_TROPONIN_WARN</code> &mdash; never reassures as "healthy".</td></tr>
+        <tr><td>4</td><td><strong>LCx coverage &amp; VF/VT Spec (44.7%)</strong></td><td>4 leads lack posterior V7&ndash;V9; VF/VT restricted to silent ER note to prevent alarm fatigue.</td></tr>
+        <tr><td>5</td><td><strong>Digital OMI / PAT rule validation</strong></td><td>Unit-tested digitally; raw MAX30001/MAX30102 feature coupling occurs in Phase P2.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>14. Two-Horizon Roadmap (P2 &rarr; P3)</h2>
+    <div class="grid-2">
+      <div class="box-green">
+        <span class="tag green">PHASE P2 &middot; PHYSICAL PROTOTYPE (3&ndash;5 WEEKS)</span>
+        <ul style="margin-top:1.8mm;">
+          <li><code>esp-dl</code> / <code>ESP-PPQ</code> SIMD acceleration &amp; measured <code>ms</code> latency.</li>
+          <li>50-record hardware-in-the-loop (HIL) validation on ESP32-S3.</li>
+          <li>Encrypted BLE GATT + LittleFS + NVS baseline storage.</li>
+          <li>IRB-approved 20&ndash;30 volunteer <code>316L</code> dry-electrode calibration.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <span class="tag red">PHASE P3 &middot; CLINICAL SCALE v5 (1&ndash;3 MONTHS)</span>
+        <ul style="margin-top:1.8mm;">
+          <li><code>MIMIC-IV-ECG</code> (800K ECGs) to slash real <code>n=355</code> retake rate.</li>
+          <li><code>HuBERT-ECG</code> + <code>CL&Eacute;F</code> distillation to boost Stage1-Wrist Lead I.</li>
+          <li>Real-noise validation using <code>MIT-BIH STDB</code>.</li>
+          <li>Ethics-approved Shadow-Mode clinical pilot (30&ndash;50 cases).</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>15. Public Datasets &amp; Companion Artifacts</h2>
+    <p style="font-size:8pt; color:#434752;">
+      [1] Wagner et al., <em>PTB-XL, a large publicly available electrocardiography dataset</em>, Scientific Data (2020). &nbsp;
+      [2] External angiography-verified ACS/OMI DSA cohort (zero patient overlap). &nbsp;
+      [3] Companion open datasets referenced by pipeline loaders: CODE-15%, PhysioNet/CinC Challenge 2021, Chapman-Shaoxing, SPHDB. &nbsp;
+      [4] Live Artifacts: Web &amp; 3D Bracelet (<code>ischa.vercel.app</code>), 14-Beat Morph Keynote (<code>/presentation</code>), Browser HL7 FHIR ER Receiver (<code>/er-view</code>), Source Code (<code>github.com/omartantawy360/AMI-project</code>).
+    </p>
+  </div>
+  <footer class="rftr"><span>ischa v4 &middot; Technical Whitepaper &middot; Educational Research Prototype</span><span>Page 6 / 6</span></footer>
+</section>
+
+</body>
+</html>

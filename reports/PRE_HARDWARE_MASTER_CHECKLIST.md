@@ -70,7 +70,7 @@
   - [x] **`SECURITY.md`** ([`SECURITY.md`](../SECURITY.md)) — سياسة الخصوصية، Offline-first، وتشفير `BLE/NVS` المخطط لـ `P2`.
 - [ ] **تجهيز ملفات العرض المطبوعة/الأكاديمية:**
   - [x] **Executive One-Pager (A4 PDF + HTML):** [`reports/ISCHA_V4_ONE_PAGER.pdf`](ISCHA_V4_ONE_PAGER.pdf) و[`reports/ISCHA_V4_ONE_PAGER.html`](ISCHA_V4_ONE_PAGER.html) (صفحة واحدة قابلة للطباعة باللوجو الموحد والأرقام الموثقة + 3 QR codes حقيقية لـ Web / Keynote / `/er-view`).
-  - [ ] **Technical Whitepaper (6–8 صفحات إنجليزي):** بصيغة IEEE / Nature style تشمل `Zero-Leakage`, `Ablation (Raw → Fusion → Baseline → Conformal)`, `Real n=355`, `Dry-Electrode SQI`, `FMEA`, والـ `Limitations`.
+  - [x] **Technical Whitepaper (6 صفحات إنجليزي PDF + HTML):** [`reports/ISCHA_V4_TECHNICAL_WHITEPAPER.pdf`](ISCHA_V4_TECHNICAL_WHITEPAPER.pdf) و[`reports/ISCHA_V4_TECHNICAL_WHITEPAPER.html`](ISCHA_V4_TECHNICAL_WHITEPAPER.html) (`Zero-Leakage`, `Ablation`, `Real n=355`, `Dry-Electrode SQI`, `C99`, `Limitations`, `P2→P3 Roadmap`).
 - [ ] **فيديو Demo عملي (60–90 ثانية):**
   - تسجيل شاشة يوضح بالترتيب:
     1. Slide 01 (`// • ischa` + Aperture Pill) → Slide 02 Morph
