@@ -17,8 +17,8 @@
   - تم التحقق: `WRIST TO CHEST V2` تشير طبيًا إلى **قطب الصدر `Lead V2`** (وليس رقم الإصدار)، لذلك تُترك `V2` كما هي لصحة الوصف الطبي.
 - [x] **إضافة SEO و Social Preview في [index.html](../web-v1/index.html):**
   - إضافة `meta description` + Open Graph (`og:title`, `og:description`, `og:image`, `twitter:card`) مع توليد صورة [`web-v1/public/og-image.png`](../web-v1/public/og-image.png) (`1200×630`) وتحديث `<title>` إلى `ischa v4 — CardioGuard Band`.
-- [ ] **تحديث التوجيه في [vercel.json](../web-v1/vercel.json):**
-  - إضافة rewrite لـ `/er-view` عند بناء صفحة مستقبل الطوارئ (بند 3 أدناه)، والتأكد من بقاء `/presentation` → `/presentation.html`.
+- [x] **تحديث التوجيه في [vercel.json](../web-v1/vercel.json):**
+  - إضافة rewrite لـ `/er-view` → `/er-view.html` مع بقاء `/presentation` → `/presentation.html`.
 
 ### ب) توحيد الهوية البصرية والأداء
 - [x] **توحيد اللوجو الرسمي (`// • ischa`) والـ Favicon (تم في `76b9a26`):**
@@ -53,16 +53,10 @@
 
 ## 3. تطبيق استقبال الطوارئ (`ER Receiver View` — بدون هاردوير)
 
-- [ ] **بناء صفحة `/er-view` بسيطة وسريعة داخل `web-v1/` (أو كـ Companion PWA):**
-  - تفتح بكاميرا الموبايل وتمسح الـ QR اللي بيظهر في **Slide 11** أو الـ **Judge Sandbox**.
-  - أو تقبل لصق/تحميل JSON (`ischa.er_handoff.v1`).
-  - تعرض للدكتور فورًا:
-    - حالة الخطورة (`L0–L3`) مع تحذير التروبونين الإلزامي.
-    - الشريان المشتبه به (`LAD / RCA / LCx`) وملاحظة `VF/VT` الصامتة.
-    - مؤشر الصدمة (`PAT Risk`) وحالة `2-of-3`.
-    - زر تصدير `HL7 FHIR Bundle` (JSON).
-    - شارة واضحة: `VIRTUAL_NOT_FOR_INTERVENTION` و`Research Prototype`.
-  - **القيمة:** تقفل دائرة العرض أمام الحكام **End-to-End** من الإشارة الخام حتى شاشة دكتور الطوارئ من غير ما تحتاج الهاردوير.
+- [x] **بناء صفحة [`/er-view`](../web-v1/public/er-view.html) داخل `web-v1/`:**
+  - تقرأ QR بكاميرا الموبايل (عبر `BarcodeDetector`) أو تقبل لصق/رفع `.json` (`ischa.er_handoff.v1`) أو `?data=` مع 3 أزرار Demo جاهزة (`STEMI`, `Retake Amber`, `L0 Clear`).
+  - تعرض للدكتور فورًا: حالة الخطورة (`L0–L3`) مع تحذير التروبونين الإلزامي، الشريان المشتبه (`LAD/RCA/LCx`)، `OMI Equivalent`، `PAT Shock Risk`، وملاحظة `VF/VT` الصامتة.
+  - زر تصدير **`HL7 FHIR Bundle` (`.json`)** + زر طباعة + دعم **`EN / AR`** + شارة `VIRTUAL_NOT_FOR_INTERVENTION`.
 
 ---
 

@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ischa v4 · ER Handoff Receiver (FHIR / QR)</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --porcelain: #F6F4EF;
+    --white: #FFFFFF;
+    --sand: #ECE8DF;
+    --blush: #FDECEC;
+    --mint-bg: #ECFDF5;
+    --cream-bg: #FEF3C7;
+    --ink: #111318;
+    --slate: #575B66;
+    --hair: rgba(17, 19, 24, 0.12);
+    --red: #D92D20;
+    --brand-red: #FF3B30;
+    --green: #047857;
+    --amber: #B45309;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --font-ar: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+    --shadow: 0 20px 50px -18px rgba(17, 19, 24, 0.12);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--porcelain); color: var(--ink);
+    font-family: var(--font-sans); line-height: 1.45; min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  html[dir="rtl"] body { font-family: var(--font-ar); }
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(246, 244, 239, 0.9); backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--hair);
+    padding: 14px 20px;
+  }
+  .hdr-in { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink); }
+  .brand-name { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: -0.043em; }
+  .badge-sub { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--slate); border-left: 1px solid var(--hair); padding-left: 10px; }
+  .hdr-actions { display: flex; align-items: center; gap: 8px; }
+  .pill-btn {
+    appearance: none; cursor: pointer; font-family: var(--font-sans); font-size: 12.5px; font-weight: 700;
+    padding: 7px 13px; border-radius: 999px; background: var(--white); color: var(--ink);
+    border: 1px solid rgba(17,19,24,0.18); text-decoration: none; transition: all 160ms ease;
+  }
+  .pill-btn:hover { background: var(--ink); color: var(--white); border-color: var(--ink); }
+  .pill-btn.red { background: var(--red); color: var(--white); border-color: var(--red); }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 26px 16px 44px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 22px; align-items: start; }
+  @media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); } .badge-sub { display: none; } }
+
+  .card { background: var(--white); border: 1px solid var(--hair); border-radius: 22px; padding: 20px; box-shadow: var(--shadow); min-width: 0; max-width: 100%; }
+  .tag { font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--slate); }
+  .tag.red { color: var(--red); } .tag.green { color: var(--green); } .tag.amber { color: var(--amber); }
+
+  h1 { font-size: clamp(1.5rem, 2.8vw, 2.1rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; margin-top: 6px; }
+  .sub { font-size: 14.5px; color: var(--slate); margin-top: 6px; }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .btn {
+    appearance: none; cursor: pointer; font-family: var(--font-sans); font-size: 13px; font-weight: 700;
+    padding: 8px 14px; border-radius: 10px; background: var(--porcelain); color: var(--ink);
+    border: 1px solid rgba(17,19,24,0.16); transition: all 150ms ease;
+  }
+  .btn:hover { background: var(--ink); color: var(--white); }
+  .btn.primary { background: var(--ink); color: var(--white); border-color: var(--ink); }
+  .btn.green { background: var(--green); color: var(--white); border-color: var(--green); }
+  .btn.red { background: var(--red); color: var(--white); border-color: var(--red); }
+
+  textarea {
+    width: 100%; min-height: 175px; margin-top: 12px; padding: 12px 14px;
+    border-radius: 14px; border: 1px solid rgba(17,19,24,0.18); background: var(--porcelain);
+    font-family: var(--font-mono); font-size: 12px; color: var(--ink); line-height: 1.5; resize: vertical;
+  }
+  #cam-box { display: none; margin-top: 12px; border-radius: 14px; overflow: hidden; border: 1px solid var(--hair); background: #000; position: relative; }
+  #cam-video { width: 100%; max-height: 240px; object-fit: cover; display: block; }
+  #err-msg { margin-top: 10px; font-size: 13px; color: var(--red); font-weight: 600; display: none; }
+
+  /* Triage Banner */
+  .triage {
+    border-radius: 16px; padding: 18px 20px; border: 1.5px solid var(--hair);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .triage.l3, .triage.l2 { background: var(--blush); border-color: rgba(217,45,32,0.35); color: #7F1D1D; }
+  .triage.l1 { background: var(--cream-bg); border-color: rgba(180,83,9,0.35); color: #78350F; }
+  .triage.l0 { background: var(--mint-bg); border-color: rgba(4,120,87,0.35); color: #064E3B; }
+  .triage-title { font-size: clamp(1.3rem, 2.2vw, 1.7rem); font-weight: 800; letter-spacing: -0.02em; }
+
+  .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+  .m-cell { background: var(--porcelain); border: 1px solid var(--hair); border-radius: 14px; padding: 12px 14px; }
+  .m-val { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; margin-top: 3px; }
+
+  .note-strip {
+    margin-top: 12px; padding: 11px 14px; border-radius: 12px;
+    background: var(--cream-bg); border: 1px solid rgba(180,83,9,0.28);
+    font-size: 13px; color: #78350F; font-weight: 600;
+  }
+  .watermark {
+    margin-top: 10px; padding: 9px 12px; border-radius: 10px;
+    background: var(--blush); color: var(--red); border: 1px dashed rgba(217,45,32,0.45);
+    font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; text-align: center;
+  }
+  footer { max-width: 1120px; margin: 0 auto; padding: 0 20px 30px; text-align: center; font-family: var(--font-mono); font-size: 11.5px; color: var(--slate); }
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr-in">
+    <div style="display:flex; align-items:center; gap:10px;" dir="ltr">
+      <a href="/" class="brand">
+        <svg width="24" height="24" viewBox="0 0 100 100" fill="none" style="overflow:visible;">
+          <rect x="-0.6" y="40.35" width="58" height="19" rx="9.5" transform="rotate(-45 28.4 49.85)" fill="#111318" />
+          <rect x="19.4" y="60.35" width="58" height="19" rx="9.5" transform="rotate(-45 48.4 69.85)" fill="#111318" />
+          <circle cx="83.4" cy="18.35" r="11.5" fill="#FF3B30" />
+        </svg>
+        <span class="brand-name">ischa</span>
+      </a>
+      <span class="badge-sub">ER RECEIVER &middot; v4</span>
+    </div>
+    <div class="hdr-actions">
+      <button class="pill-btn" id="btn-lang" onclick="toggleLang()">العربية</button>
+      <a href="/presentation" class="pill-btn">Keynote &nearr;</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Left Panel: Input / QR Scanner -->
+  <section class="card">
+    <span class="tag red" data-i18n="in_tag">STEP 1 &middot; RECEIVE HANDOFF PACKET</span>
+    <h1 data-i18n="in_title">Scan QR or Load Packet</h1>
+    <p class="sub" data-i18n="in_sub">Decodes <code>ischa.er_handoff.v1</code> locally in your browser — zero cloud upload.</p>
+
+    <div class="btn-row">
+      <button class="btn primary" onclick="loadDemo('stemi')">Demo: STEMI (LAD)</button>
+      <button class="btn" onclick="loadDemo('amber')">Demo: Retake (Amber)</button>
+      <button class="btn" onclick="loadDemo('clear')">Demo: L0 Clear</button>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn red" onclick="toggleCamera()" id="btn-cam">Scan QR Camera</button>
+      <label class="btn" style="cursor:pointer;">
+        Upload .json
+        <input type="file" accept=".json,application/json" style="display:none;" onchange="loadFile(event)" />
+      </label>
+      <button class="btn green" onclick="parseInput()">Decode JSON</button>
+    </div>
+
+    <div id="cam-box">
+      <video id="cam-video" playsinline muted></video>
+      <div style="padding:8px 12px; background:rgba(17,19,24,0.86); color:#FFF; font-size:12px; display:flex; justify-content:space-between; align-items:center;">
+        <span id="cam-status">Point camera at Slide 11 QR...</span>
+        <button class="pill-btn" style="padding:3px 10px; font-size:11px;" onclick="stopCamera()">Stop</button>
+      </div>
+    </div>
+
+    <textarea id="json-in" dir="ltr" spellcheck="false" placeholder='{"schema":"ischa.er_handoff.v1", ...}'></textarea>
+    <div id="err-msg"></div>
+  </section>
+
+  <!-- Right Panel: Clinical ER View -->
+  <section class="card" id="er-panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+      <span class="tag green" data-i18n="out_tag">STEP 2 &middot; ER TRIAGE SUMMARY</span>
+      <span class="mono" style="font-size:11.5px; color:var(--slate);" id="pkt-schema">ischa.er_handoff.v1</span>
+    </div>
+
+    <div class="triage l3" id="triage-box">
+      <span class="tag" id="triage-tier">L3 &middot; EMERGENCY_SIREN</span>
+      <div class="triage-title" id="triage-label">High AMI Risk — Confirmed 2-of-3</div>
+      <div style="font-size:13.5px; opacity:0.9;" id="triage-action">Immediate 12-Lead ECG + High-Sensitivity Troponin + ER Cardiology Eval.</div>
+    </div>
+
+    <div class="metrics">
+      <div class="m-cell"><span class="tag">AMI PROBABILITY</span><div class="m-val mono" id="m-prob">0.880</div></div>
+      <div class="m-cell"><span class="tag">2-OF-3 CONFIRM</span><div class="m-val" id="m-conf">TRUE</div></div>
+      <div class="m-cell"><span class="tag red">SUSPECTED CULPRIT</span><div class="m-val mono" id="m-culprit">LAD</div></div>
+      <div class="m-cell"><span class="tag amber">PAT SHOCK RISK</span><div class="m-val mono" id="m-pat">WATCH</div></div>
+      <div class="m-cell"><span class="tag">OMI EQUIVALENT</span><div class="m-val mono" id="m-omi" style="font-size:18px;">de_winter</div></div>
+      <div class="m-cell"><span class="tag">SILENT VF/VT NOTE</span><div class="m-val" id="m-vf" style="font-size:14.5px; font-weight:700;">Logged (Spec 44.7%)</div></div>
+    </div>
+
+    <div class="note-strip" id="trop-warn">
+      Mandatory Troponin Notice: Obtain 12-lead ECG &amp; high-sensitivity Troponin. Never rule out NSTEMI solely from wearable output.
+    </div>
+
+    <div class="watermark" id="v12-tag">VIRTUAL_NOT_FOR_INTERVENTION &middot; Educational Research Prototype</div>
+
+    <div class="btn-row" style="margin-top:14px;">
+      <button class="btn primary" onclick="exportFHIR()">Export HL7 FHIR Bundle (.json)</button>
+      <button class="btn" onclick="window.print()">Print ER Sheet</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  ischa v4 (CardioGuard Band) &middot; Educational Research Prototype (Pre-Hardware Stage) &middot; Never replaces 12-Lead ECG or Troponin.
+</footer>
+
+<script>
+const DEMOS = {
+  stemi: {
+    schema: 'ischa.er_handoff.v1',
+    virtual_12l_tag: 'VIRTUAL_NOT_FOR_INTERVENTION',
+    troponin_warning: 'Obtain 12-lead ECG & high-sensitivity Troponin immediately.',
+    ami_prob: 0.88,
+    confirmed_2of3: true,
+    culprit: 'LAD',
+    omi_eq: 'de_winter',
+    pat_risk: 'watch',
+    silent_vf_vt_note: 'Negative (ER note only; Spec 44.7%)'
+  },
+  amber: {
+    schema: 'ischa.er_handoff.v1',
+    virtual_12l_tag: 'VIRTUAL_NOT_FOR_INTERVENTION',
+    troponin_warning: 'Indeterminate Conformal zone [0.2365, 0.7398] — repeat 10s resting scan.',
+    ami_prob: 0.48,
+    confirmed_2of3: false,
+    culprit: 'UNCERTAIN',
+    omi_eq: 'none',
+    pat_risk: 'normal',
+    silent_vf_vt_note: 'Not triggered'
+  },
+  clear: {
+    schema: 'ischa.er_handoff.v1',
+    virtual_12l_tag: 'VIRTUAL_NOT_FOR_INTERVENTION',
+    troponin_warning: 'NO_CLEAR_AMI_TROPONIN_WARN — ~26% of NSTEMIs lack clear ECG shifts; seek care if symptomatic.',
+    ami_prob: 0.11,
+    confirmed_2of3: false,
+    culprit: 'NONE',
+    omi_eq: 'none',
+    pat_risk: 'normal',
+    silent_vf_vt_note: 'Not triggered'
+  }
+};
+
+let currentPacket = DEMOS.stemi;
+let isAr = false;
+let camStream = null;
+let scanRaf = null;
+
+const AR = {
+  in_tag: 'الخطوة 1 · استقبال تقرير الطوارئ',
+  in_title: 'امسح الـ QR أو حمّل الملف',
+  in_sub: 'يفك تشفير حزمة ischa.er_handoff.v1 محليًا داخل المتصفح — بدون رفع بيانات للسحابة.',
+  out_tag: 'الخطوة 2 · ملخص فرز الطوارئ'
+};
+const EN = {};
+document.querySelectorAll('[data-i18n]').forEach(el => { EN[el.dataset.i18n] = el.textContent; });
+
+function toggleLang() {
+  isAr = !isAr;
+  document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+  document.documentElement.lang = isAr ? 'ar' : 'en';
+  document.getElementById('btn-lang').textContent = isAr ? 'EN' : 'العربية';
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = isAr ? (AR[el.dataset.i18n] || EN[el.dataset.i18n]) : EN[el.dataset.i18n];
+  });
+}
+
+function renderPacket(p) {
+  currentPacket = p;
+  const err = document.getElementById('err-msg');
+  err.style.display = 'none';
+  document.getElementById('json-in').value = JSON.stringify(p, null, 2);
+
+  const prob = typeof p.ami_prob === 'number' ? p.ami_prob : null;
+  const box = document.getElementById('triage-box');
+  const tierEl = document.getElementById('triage-tier');
+  const lblEl = document.getElementById('triage-label');
+  const actEl = document.getElementById('triage-action');
+
+  if (prob !== null && (prob >= 0.92 || (prob >= 0.7398 && p.confirmed_2of3))) {
+    box.className = 'triage l3';
+    tierEl.textContent = 'L3 · EMERGENCY_SIREN';
+    lblEl.textContent = isAr ? 'خطر مرتفع للجلطة — مؤكد 2 من 3' : 'High AMI Risk — Confirmed 2-of-3';
+    actEl.textContent = isAr ? 'رسم قلب 12 قطب فورًا + تحليل تروبونين عالي الحساسية.' : 'Immediate 12-Lead ECG + High-Sensitivity Troponin + ER Cardiology Eval.';
+  } else if (prob !== null && prob >= 0.7398) {
+    box.className = 'triage l2';
+    tierEl.textContent = 'L2 · URGENT_EVAL';
+    lblEl.textContent = isAr ? 'اشتباه مرتفع — يلزم تقييم عاجل' : 'Elevated AMI Score — Urgent Eval';
+    actEl.textContent = isAr ? 'كرّر الفحص للتأكيد 2 من 3 وتوجه للتقييم الطبي.' : 'Repeat scan for 2-of-3 confirmation and seek urgent medical evaluation.';
+  } else if (prob !== null && prob > 0.2365) {
+    box.className = 'triage l1';
+    tierEl.textContent = 'L1 · RETAKE_10S';
+    lblEl.textContent = isAr ? 'منطقة Conformal غير حاسمة' : 'Indeterminate Conformal Zone';
+    actEl.textContent = isAr ? 'ابقَ ساكنًا وأعد قراءة 10 ثوانٍ.' : 'Stay still and repeat a 10-second resting capture.';
+  } else {
+    box.className = 'triage l0';
+    tierEl.textContent = 'L0 · NO_CLEAR_AMI_TROPONIN_WARN';
+    lblEl.textContent = isAr ? 'لا يوجد نمط جلطة واضح (تحذير تروبونين)' : 'No Clear AMI Pattern (Troponin Warn)';
+    actEl.textContent = isAr ? 'لا يُستخدم لنفي الجلطة إذا وُجدت أعراض.' : 'Never rules out NSTEMI if symptoms are present — obtain Troponin.';
+  }
+
+  document.getElementById('pkt-schema').textContent = p.schema || 'ischa.er_handoff.v1';
+  document.getElementById('m-prob').textContent = prob !== null ? prob.toFixed(3) : 'N/A';
+  document.getElementById('m-conf').textContent = p.confirmed_2of3 ? 'TRUE' : 'FALSE';
+  document.getElementById('m-culprit').textContent = p.culprit || 'NONE';
+  document.getElementById('m-pat').textContent = (p.pat_risk || 'normal').toUpperCase();
+  document.getElementById('m-omi').textContent = p.omi_eq || 'none';
+  document.getElementById('m-vf').textContent = p.silent_vf_vt_note || 'ER note only (Spec 44.7%)';
+  document.getElementById('trop-warn').textContent = p.troponin_warning || 'Obtain 12-lead ECG & high-sensitivity Troponin.';
+  document.getElementById('v12-tag').textContent = (p.virtual_12l_tag || 'VIRTUAL_NOT_FOR_INTERVENTION') + ' · Educational Research Prototype';
+}
+
+function showError(msg) {
+  const err = document.getElementById('err-msg');
+  err.textContent = msg;
+  err.style.display = 'block';
+}
+
+function loadDemo(key) { renderPacket(DEMOS[key] || DEMOS.stemi); }
+
+function parseInput() {
+  try {
+    const obj = JSON.parse(document.getElementById('json-in').value);
+    renderPacket(obj);
+  } catch (e) {
+    showError('Invalid JSON packet: ' + e.message);
+  }
+}
+
+function loadFile(e) {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    document.getElementById('json-in').value = String(reader.result || '');
+    parseInput();
+  };
+  reader.readAsText(f);
+}
+
+async function toggleCamera() {
+  if (camStream) { stopCamera(); return; }
+  if (!('BarcodeDetector' in window)) {
+    showError('Camera QR scanning requires BarcodeDetector (Chrome/Edge Android/Desktop). Paste JSON or use Demo buttons.');
+    return;
+  }
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    const video = document.getElementById('cam-video');
+    video.srcObject = camStream;
+    await video.play();
+    document.getElementById('cam-box').style.display = 'block';
+    document.getElementById('btn-cam').textContent = 'Stop Camera';
+    const detector = new BarcodeDetector({ formats: ['qr_code'] });
+    const tick = async () => {
+      if (!camStream) return;
+      try {
+        const codes = await detector.detect(video);
+        if (codes.length && codes[0].rawValue) {
+          document.getElementById('json-in').value = codes[0].rawValue;
+          parseInput();
+          stopCamera();
+          return;
+        }
+      } catch (_) {}
+      scanRaf = requestAnimationFrame(tick);
+    };
+    scanRaf = requestAnimationFrame(tick);
+  } catch (err) {
+    showError('Camera permission denied or unavailable: ' + err.message);
+  }
+}
+
+function stopCamera() {
+  if (scanRaf) cancelAnimationFrame(scanRaf);
+  scanRaf = null;
+  if (camStream) {
+    camStream.getTracks().forEach(t => t.stop());
+    camStream = null;
+  }
+  document.getElementById('cam-box').style.display = 'none';
+  document.getElementById('btn-cam').textContent = 'Scan QR Camera';
+}
+
+function exportFHIR() {
+  const p = currentPacket;
+  const ts = new Date().toISOString();
+  const bundle = {
+    resourceType: 'Bundle',
+    type: 'collection',
+    timestamp: ts,
+    entry: [
+      {
+        resource: {
+          resourceType: 'Observation',
+          status: 'preliminary',
+          code: { text: 'ischa v4 AMI Screening Probability (Research Prototype)' },
+          effectiveDateTime: ts,
+          valueQuantity: typeof p.ami_prob === 'number' ? { value: p.ami_prob, unit: 'probability' } : undefined,
+          note: [
+            { text: p.troponin_warning || 'Obtain 12-lead ECG & Troponin.' },
+            { text: p.virtual_12l_tag || 'VIRTUAL_NOT_FOR_INTERVENTION' }
+          ]
+        }
+      },
+      {
+        resource: {
+          resourceType: 'DiagnosticReport',
+          status: 'preliminary',
+          code: { text: 'ischa v4 ER Handoff Packet' },
+          conclusion: `Culprit: ${p.culprit || 'NONE'} | OMI: ${p.omi_eq || 'none'} | PAT: ${p.pat_risk || 'normal'} | 2-of-3: ${Boolean(p.confirmed_2of3)}`
+        }
+      }
+    ]
+  };
+  const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/fhir+json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'ischa_v4_er_handoff_fhir_bundle.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// Auto-load ?data= URL query param or default demo
+const qp = new URLSearchParams(location.search).get('data');
+if (qp) {
+  try { renderPacket(JSON.parse(qp)); } catch (_) { renderPacket(DEMOS.stemi); }
+} else {
+  renderPacket(DEMOS.stemi);
+}
+</script>
+</body>
+</html>

@@ -9,6 +9,10 @@
       "destination": "/presentation.html"
     },
     {
+      "source": "/er-view",
+      "destination": "/er-view.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
