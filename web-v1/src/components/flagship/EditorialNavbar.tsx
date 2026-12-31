@@ -7,14 +7,14 @@ export default function EditorialNavbar() {
 
       <header id="editorial-nav" className="text-white">
         <div className="max-w-[1440px] mx-auto h-full px-6 sm:px-10 grid grid-cols-[1fr_auto] lg:grid-cols-[1fr_auto_1fr] items-center gap-6">
-          {/* Left: Pure Brand Mark + Wordmark */}
+          {/* Left: Canonical Brand Mark + Wordmark (matches BlueprintIntro.tsx) */}
           <a href="#hero-runway" className="inline-flex items-center gap-2.5 w-fit group" dir="ltr">
-            <svg width="22" height="22" viewBox="0 0 100 100" fill="none" className="transition-transform duration-300 group-hover:scale-105">
-              <rect x="20" y="45" width="38" height="13" rx="6.5" transform="rotate(-45 39 51.5)" className="ed-cap fill-white" />
-              <rect x="34" y="59" width="38" height="13" rx="6.5" transform="rotate(-45 53 65.5)" className="ed-cap fill-white" />
-              <circle cx="73" cy="27" r="7.5" fill="#FF3B30" />
+            <svg width="24" height="24" viewBox="0 0 100 100" fill="none" className="transition-transform duration-300 group-hover:scale-105 overflow-visible">
+              <rect x="-0.6" y="40.35" width="58" height="19" rx="9.5" transform="rotate(-45 28.4 49.85)" className="ed-cap fill-white" />
+              <rect x="19.4" y="60.35" width="58" height="19" rx="9.5" transform="rotate(-45 48.4 69.85)" className="ed-cap fill-white" />
+              <circle cx="83.4" cy="18.35" r="11.5" fill="#FF3B30" />
             </svg>
-            <span className="ed-brand font-semibold text-[18px] tracking-[-0.035em] lowercase leading-none">ischa</span>
+            <span className="ed-brand font-bold text-[19px] tracking-[-0.043em] lowercase leading-none" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>ischa</span>
           </a>
 
           {/* Center: Clean Swiss-Editorial Navigation */}

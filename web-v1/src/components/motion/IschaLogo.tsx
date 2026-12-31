@@ -1,34 +1,22 @@
 import { motion } from 'framer-motion';
 
 /**
- * ischa brand mark geometry (units in a 64x64 viewBox centered on 0,0).
- * Two parallel rounded capsules (Lead I / Lead II) tilted at exactly 45deg,
- * plus a vermilion V2 dot sitting on the same axis above the upper-right capsule:
- * an abstract geometric "i".
+ * Canonical ischa brand mark geometry (source of truth: BlueprintIntro.tsx).
+ * Normalized to a centered 100x100 viewBox:
+ *   Capsule 1: 58x19 rx=9.5 rotated -45deg about (28.4, 49.85)
+ *   Capsule 2: 58x19 rx=9.5 rotated -45deg about (48.4, 69.85)
+ *   V2 Dot:    r=11.5 at (83.4, 18.35), fill #FF3B30
  */
 export const MARK = {
-  w: 8,
-  h: 28,
-  gap: 11.2,
-  stagger: 4.6,
-  dotR: 4.6,
-  dotGap: 7,
-  /** vertical re-centering inside the rotated frame */
-  shiftY: 8.1,
+  w: 58,
+  h: 19,
+  rx: 9.5,
+  dotR: 11.5,
 } as const;
 
-export const MARK_PILL_1 = {
-  x: -MARK.gap / 2 - MARK.w / 2,
-  y: MARK.stagger / 2 - MARK.h / 2,
-};
-export const MARK_PILL_2 = {
-  x: MARK.gap / 2 - MARK.w / 2,
-  y: -MARK.stagger / 2 - MARK.h / 2,
-};
-export const MARK_DOT = {
-  cx: MARK.gap / 2,
-  cy: MARK_PILL_2.y - MARK.dotGap - MARK.dotR,
-};
+export const MARK_PILL_1 = { x: -0.6, y: 40.35, cx: 28.4, cy: 49.85 };
+export const MARK_PILL_2 = { x: 19.4, y: 60.35, cx: 48.4, cy: 69.85 };
+export const MARK_DOT = { cx: 83.4, cy: 18.35 };
 
 export const BRAND = {
   obsidian: '#0B0F17',
@@ -45,7 +33,7 @@ interface MarkProps {
   className?: string;
 }
 
-/** Static inline-SVG mark. */
+/** Static inline-SVG mark matching BlueprintIntro.tsx exactly. */
 export function IschaMark({
   color = BRAND.sterile,
   dotColor = BRAND.vermilion,
@@ -56,20 +44,32 @@ export function IschaMark({
     <svg
       width={size}
       height={size}
-      viewBox="-32 -32 64 64"
+      viewBox="0 0 100 100"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-label="ischa brand mark"
       role="img"
       className={`shrink-0 ${className}`}
     >
-      <g transform="rotate(45)">
-        <g transform={`translate(0 ${MARK.shiftY})`}>
-          <rect x={MARK_PILL_1.x} y={MARK_PILL_1.y} width={MARK.w} height={MARK.h} rx={MARK.w / 2} fill={color} />
-          <rect x={MARK_PILL_2.x} y={MARK_PILL_2.y} width={MARK.w} height={MARK.h} rx={MARK.w / 2} fill={color} />
-          <circle cx={MARK_DOT.cx} cy={MARK_DOT.cy} r={MARK.dotR} fill={dotColor} />
-        </g>
-      </g>
+      <rect
+        x={MARK_PILL_1.x}
+        y={MARK_PILL_1.y}
+        width={MARK.w}
+        height={MARK.h}
+        rx={MARK.rx}
+        transform={`rotate(-45 ${MARK_PILL_1.cx} ${MARK_PILL_1.cy})`}
+        fill={color}
+      />
+      <rect
+        x={MARK_PILL_2.x}
+        y={MARK_PILL_2.y}
+        width={MARK.w}
+        height={MARK.h}
+        rx={MARK.rx}
+        transform={`rotate(-45 ${MARK_PILL_2.cx} ${MARK_PILL_2.cy})`}
+        fill={color}
+      />
+      <circle cx={MARK_DOT.cx} cy={MARK_DOT.cy} r={MARK.dotR} fill={dotColor} />
     </svg>
   );
 }
@@ -109,8 +109,8 @@ export default function IschaLogo({
       <IschaMark color={fg} size={s.icon} />
       {showWordmark && (
         <span
-          className={`font-display font-bold tracking-[-0.045em] leading-none lowercase ${s.text}`}
-          style={{ color: fg }}
+          className={`font-bold tracking-[-0.043em] leading-none lowercase ${s.text}`}
+          style={{ color: fg, fontFamily: "'Space Grotesk', sans-serif" }}
         >
           ischa
         </span>

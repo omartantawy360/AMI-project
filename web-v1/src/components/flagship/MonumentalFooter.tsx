@@ -629,21 +629,21 @@ export default function MonumentalFooter() {
                   fill="none"
                   aria-hidden="true"
                 >
-                  <rect x="20" y="45" width="38" height="13" rx="6.5" transform="rotate(-45 39 51.5)" fill="#0B0F17" />
-                  <rect x="34" y="59" width="38" height="13" rx="6.5" transform="rotate(-45 53 65.5)" fill="#0B0F17" />
+                  <rect x="-0.6" y="40.35" width="58" height="19" rx="9.5" transform="rotate(-45 28.4 49.85)" fill="#0B0F17" />
+                  <rect x="19.4" y="60.35" width="58" height="19" rx="9.5" transform="rotate(-45 48.4 69.85)" fill="#0B0F17" />
                   {pulseCount > 0 && (
                     <circle
                       key={pulseCount}
-                      cx="73"
-                      cy="27"
-                      r="7.5"
+                      cx="83.4"
+                      cy="18.35"
+                      r="11.5"
                       fill="none"
                       stroke="#FF3B30"
-                      strokeWidth="2"
+                      strokeWidth="2.5"
                       className="v2-domino-pulse"
                     />
                   )}
-                  <circle cx="73" cy="27" r="7.5" fill="#FF3B30" />
+                  <circle cx="83.4" cy="18.35" r="11.5" fill="#FF3B30" />
                 </svg>
               </span>
 
