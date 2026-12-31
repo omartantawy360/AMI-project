@@ -144,9 +144,24 @@
   .swiss-btn.red { background: var(--vermilion); color: var(--white); border-color: var(--vermilion); }
   .swiss-btn.red:hover { background: #B91C1C; border-color: #B91C1C; }
 
-  /* Aperture Pill sheen for Actor-Crimson when on Slide 01 */
+  /* Aperture Pill sheen & soft edge fade for Slide 01 Full-Width Cinema Aperture */
   #actor-crimson.is-pill {
-    box-shadow: 0 30px 68px -18px rgba(200, 30, 30, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    background-image: linear-gradient(180deg, rgba(255,255,255,0.11) 0%, rgba(255,255,255,0) 44%, rgba(0,0,0,0.10) 100%);
+    box-shadow: 0 34px 74px -22px rgba(200, 30, 30, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+  #actor-ecg-wrap.pill-fade {
+    mask-image: linear-gradient(90deg, transparent 0%, black 7%, black 93%, transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 7%, black 93%, transparent 100%);
+  }
+  .dot-72-white {
+    width: 7px; height: 7px; border-radius: 50%; background: #FFFFFF; display: inline-block; flex-shrink: 0;
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.55);
+    animation: pulse72w 0.833s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  @keyframes pulse72w {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.52); }
+    22% { transform: scale(1.35); box-shadow: 0 0 0 6px rgba(255, 255, 255, 0); }
+    42% { transform: scale(1.06); }
   }
 
   /* Actor 3: Circle -> Card Morphing Actors (node-1..4 & omi-1..3) */
@@ -452,21 +467,34 @@
 <!-- LAYER 2: 14-BEAT SLIDE DECK WITH .morph-slot ANCHORS -->
 <main id="deck">
 
-  <!-- ═══ BEAT 01 — ARCHETYPE 1: THE APERTURE PILL (APPLE x FRAMER 2026) ═══ -->
-  <section class="slide active" data-beat="0" data-label="01" style="justify-content:space-between; align-items:center; text-align:center;">
-    <div></div>
-    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(22px, 3.2vh, 38px); width:100%;">
-      <h1 id="s01-wordmark" style="font-weight:800; font-size:clamp(5.5rem, 13vw, 11.5rem); line-height:0.86; letter-spacing:-0.055em; color:var(--ink); user-select:none;">
-        ischa<sup style="font-size:0.24em; font-weight:800; color:var(--vermilion); letter-spacing:-0.01em; margin-left:4px; vertical-align:super;">v4</sup>
-      </h1>
-      <div style="position:relative; width:clamp(320px, 46vw, 640px); height:clamp(86px, 12vh, 120px);">
-        <div class="morph-slot" data-actor="crimson" data-radius="999px" data-bg="#C81E1E" data-pill="1" style="position:absolute; inset:0; width:100%; height:100%;"></div>
-        <div class="morph-slot" data-actor="ecg" data-ecgmode="pill-white" data-radius="999px" style="position:absolute; inset:0 18px; width:calc(100% - 36px); height:100%;"></div>
+  <!-- ═══ BEAT 01 — ARCHETYPE 1: FULL-WIDTH CINEMA APERTURE (WIDESCREEN EDITORIAL) ═══ -->
+  <section class="slide active" data-beat="0" data-label="01" style="padding:84px 4vw 38px 4vw; align-items:center; justify-content:space-between;">
+    <div style="width:min(92vw, 1520px); flex:1; display:flex; flex-direction:column; justify-content:center; gap:clamp(24px, 3.6vh, 42px);">
+      <!-- Above the Pill: Widescreen Asymmetric Editorial Row -->
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:28px; flex-wrap:wrap; width:100%;">
+        <h1 id="s01-wordmark" style="font-weight:800; font-size:clamp(5.8rem, 11.5vw, 10.5rem); line-height:0.85; letter-spacing:-0.05em; color:var(--ink); user-select:none; direction:ltr;">
+          ischa<sup style="font-size:0.24em; font-weight:800; color:var(--vermilion); letter-spacing:-0.01em; margin-left:4px; vertical-align:super;">v4</sup>
+        </h1>
+        <p class="serif-i" style="font-size:clamp(1.7rem, 2.7vw, 2.5rem); color:#2E313A; line-height:1.14; max-width:440px; text-align:end; padding-bottom:10px;" data-i18n="s01_sub">
+          Catching silent heart attacks before muscle dies.
+        </p>
       </div>
-      <p class="serif-i" style="font-size:clamp(1.5rem, 2.8vw, 2.45rem); color:#3B3E47; line-height:1.2;" data-i18n="s01_sub">Catching silent heart attacks before muscle dies.</p>
+
+      <!-- Centerpiece: Full-Width 92vw Cinema Aperture Capsule -->
+      <div style="position:relative; width:100%; height:clamp(135px, 22vh, 210px);">
+        <div class="morph-slot" data-actor="crimson" data-radius="44px" data-bg="#C81E1E" data-pill="1" style="position:absolute; inset:0; width:100%; height:100%;"></div>
+        <div class="morph-slot" data-actor="ecg" data-ecgmode="pill-white" data-radius="44px" style="position:absolute; inset:0; width:100%; height:100%;"></div>
+        <div style="position:absolute; top:16px; left:28px; right:28px; z-index:22; pointer-events:none; display:flex; justify-content:space-between; align-items:center; font-family:var(--font-mono); font-size:12px; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; color:rgba(255,255,255,0.74); direction:ltr;">
+          <span>4-LEAD &middot; 500 HZ &middot; OFFLINE EDGE-AI</span>
+          <span style="display:inline-flex; align-items:center; gap:9px;"><span class="dot-72-white"></span>SINUS &middot; 72 BPM</span>
+        </div>
+      </div>
     </div>
-    <div style="font-family:var(--font-mono); font-size:12px; letter-spacing:0.04em; color:var(--slate); border-top:1px solid var(--hair); padding-top:12px; width:100%; max-width:960px;" data-i18n="s01_disc">
-      Educational Research Prototype (Pre-Hardware Stage) &middot; Offline 4-Lead Edge-AI &middot; Never replaces 12-Lead ECG or Troponin.
+
+    <!-- Below the Pill: Full-Width 1px Hairline Disclaimer -->
+    <div style="width:min(92vw, 1520px); border-top:1px solid var(--hair-strong); padding-top:14px; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; font-family:var(--font-mono); font-size:12px; letter-spacing:0.04em; color:var(--slate);">
+      <span data-i18n="s01_disc_l">Educational Research Prototype (Pre-Hardware Stage)</span>
+      <span data-i18n="s01_disc_r">Never replaces 12-Lead ECG or Troponin.</span>
     </div>
   </section>
 
@@ -1027,8 +1055,9 @@
   ];
 
   const AR = {
-    s01_sub: 'فحص مبكر لجلطة القلب بالذكاء الاصطناعي بدون إنترنت.',
-    s01_disc: 'نموذج بحثي تعليمي (قبل مرحلة الهاردوير) — لا يغني أبداً عن رسم قلب 12 قطب أو تحليل التروبونين.',
+    s01_sub: 'اكتشاف الجلطات الصامتة قبل أن تموت عضلة القلب.',
+    s01_disc_l: 'نموذج بحثي تعليمي (قبل مرحلة الهاردوير)',
+    s01_disc_r: 'لا يغني أبداً عن رسم قلب 12 قطب أو تحليل التروبونين.',
     s02_tag: '02 // نافذة الـ 20 دقيقة', s02_title: 'عضلة القلب تبدأ بالموت خلال 20 دقيقة.',
     s02_body: 'انسداد الشريان التاجي الحاد (AMI / STEMI / NSTEMI / OMI) يغلق LAD أو RCA أو LCx قبل وصول المريض للطوارئ.',
     s03_tag: '03 // معمارية الهاردوير و PoC', s03_title: 'خمس وحدات أوفلاين. صفر سحابة.',
@@ -1086,7 +1115,10 @@
           actor.classList.toggle('as-band', slot.dataset.mode === 'band');
           actor.classList.toggle('on-red', slot.dataset.onred === '1');
         }
-        if (key === 'ecg') ecgMode = slot.dataset.ecgmode || 'pill-white';
+        if (key === 'ecg') {
+          ecgMode = slot.dataset.ecgmode || 'pill-white';
+          actor.classList.toggle('pill-fade', ecgMode === 'pill-white');
+        }
         if (key === 'metric') {
           const valEl = document.getElementById('actor-metric-val');
           const lblEl = document.getElementById('actor-metric-lbl');
@@ -1110,6 +1142,7 @@
       } else {
         // Smoothly glide off nearest edge & fade out
         const hideVars = { opacity: 0, scale: 0.85, duration: instant ? 0 : 0.55, ease: 'power2.inOut' };
+        if (key === 'ecg') actor.classList.remove('pill-fade');
         if (key.startsWith('node-') || key.startsWith('omi-')) actor.classList.remove('expanded');
         if (window.gsap) {
           if (instant) gsap.set(actor, hideVars);
@@ -1328,9 +1361,17 @@
     const w = ecgC.width, h = ecgC.height;
     if (ecgMode === 'pill-white') {
       ecgX.clearRect(0, 0, w, h);
-      ecgX.strokeStyle = 'rgba(255,255,255,0.22)'; ecgX.lineWidth = 2; ecgX.beginPath(); ecgX.moveTo(0, h*0.60); ecgX.lineTo(w, h*0.60); ecgX.stroke();
-      ecgX.strokeStyle = '#FFFFFF'; ecgX.lineWidth = 5; ecgX.lineCap = 'round'; ecgX.lineJoin = 'round'; ecgX.beginPath();
-      for (let x = 0; x < w; x += 3) { const ph = ((x/w)*2.6 + t*0.48)%1; const y = h*0.64 - ecg(ph, 0.02)*140; if (x===0) ecgX.moveTo(x,y); else ecgX.lineTo(x,y); }
+      // Faint luxury millimeter instrument grid inside the crimson capsule
+      ecgX.strokeStyle = 'rgba(255,255,255,0.06)'; ecgX.lineWidth = 1;
+      for (let x = 0; x < w; x += 28) { ecgX.beginPath(); ecgX.moveTo(x, 0); ecgX.lineTo(x, h); ecgX.stroke(); }
+      for (let y = 0; y < h; y += 28) { ecgX.beginPath(); ecgX.moveTo(0, y); ecgX.lineTo(w, y); ecgX.stroke(); }
+      ecgX.strokeStyle = 'rgba(255,255,255,0.11)';
+      for (let x = 0; x < w; x += 140) { ecgX.beginPath(); ecgX.moveTo(x, 0); ecgX.lineTo(x, h); ecgX.stroke(); }
+      // Subtle baseline reference
+      ecgX.strokeStyle = 'rgba(255,255,255,0.18)'; ecgX.lineWidth = 1.5; ecgX.beginPath(); ecgX.moveTo(0, h*0.66); ecgX.lineTo(w, h*0.66); ecgX.stroke();
+      // Continuous smooth white 500 Hz ECG waveform across 100% width (edge-faded via CSS mask-image)
+      ecgX.strokeStyle = '#FFFFFF'; ecgX.lineWidth = 3.6; ecgX.lineCap = 'round'; ecgX.lineJoin = 'round'; ecgX.beginPath();
+      for (let x = 0; x <= w; x += 2) { const ph = ((x/w)*4.6 + t*0.36)%1; const y = h*0.66 - ecg(ph, 0.02)*112; if (x===0) ecgX.moveTo(x,y); else ecgX.lineTo(x,y); }
       ecgX.stroke();
     } else if (ecgMode === 'stemi-white') {
       ecgX.clearRect(0, 0, w, h);
